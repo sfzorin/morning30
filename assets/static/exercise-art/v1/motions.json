@@ -179,6 +179,16 @@
     "kind": "movement",
     "cover": 2
   },
+  "D06": {
+    "frames": 2,
+    "kind": "movement",
+    "cover": 2
+  },
+  "D07": {
+    "frames": 2,
+    "kind": "movement",
+    "cover": 2
+  },
   "IT01": {
     "frames": 2,
     "kind": "sequence",
@@ -715,6 +725,11 @@
     "cover": 2
   },
   "L26": {
+    "frames": 2,
+    "kind": "movement",
+    "cover": 2
+  },
+  "L27": {
     "frames": 2,
     "kind": "movement",
     "cover": 2

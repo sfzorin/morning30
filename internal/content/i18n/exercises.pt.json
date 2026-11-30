@@ -6345,5 +6345,138 @@
    "Não balance rápido.",
    "Não force a amplitude."
   ]
+ },
+ "L27": {
+  "name": "Passo lateral com faixa",
+  "hint": "Dê um passo curto para o lado mantendo a faixa tensionada.",
+  "warning": "Use uma faixa leve e intacta. Pare se sentir dor.",
+  "desc": "Um passo lateral com faixa para trabalhar quadril e glúteos.",
+  "howTo": [
+   "Coloque a faixa em volta das coxas, logo acima dos joelhos, e dobre um pouco as pernas.",
+   "Dê um passo curto para o lado mantendo a faixa tensionada.",
+   "Traga o mesmo pé de volta. Troque de lado ao sinal."
+  ],
+  "correct": [
+   "Mantenha as pontas dos pés para a frente.",
+   "Alinhe os joelhos com os pés."
+  ],
+  "wrong": [
+   "Não cruze os pés.",
+   "Não deixe os joelhos cederem para dentro."
+  ],
+  "breathing": "Expire ao dar o passo e inspire ao voltar.",
+  "safety": "Use uma faixa leve e intacta. Pare se sentir dor.",
+  "voice": {
+   "start": "Coloque a faixa em volta das coxas, logo acima dos joelhos, e dobre um pouco as pernas.",
+   "mid": [
+    "Dê um passo curto para o lado mantendo a faixa tensionada."
+   ],
+   "finish": "Termine o passo e fique em pé."
+  }
+ },
+ "D06": {
+  "name": "Crucifixo invertido curvado",
+  "hint": "Mantenha as costas longas e retas.",
+  "warning": "Escolha um peso que você consiga controlar com boa técnica durante toda a série.",
+  "desc": "Levante os braços para os lados até a altura dos ombros e aperte as escápulas.",
+  "howTo": [
+   "Segure um halter em cada mão.",
+   "Incline o tronco a partir do quadril, com as costas retas e os joelhos levemente flexionados.",
+   "Deixe os braços pendurados sob os ombros.",
+   "Levante os braços para os lados até a altura dos ombros e aperte as escápulas.",
+   "Desça devagar."
+  ],
+  "correct": [
+   "Mantenha as costas longas e retas.",
+   "Pare na altura dos ombros.",
+   "Aperte as escápulas.",
+   "Mova os dois braços juntos."
+  ],
+  "wrong": [
+   "Não arredonde as costas.",
+   "Não balance os pesos.",
+   "Não levante acima dos ombros.",
+   "Não olhe para cima, forçando o pescoço."
+  ],
+  "breathing": "Expire enquanto os braços sobem.",
+  "safety": "Escolha um peso que você consiga controlar com boa técnica durante toda a série.",
+  "voice": {
+   "start": "Segure um halter em cada mão.",
+   "mid": [
+    "Braços abertos para os lados.",
+    "Aperte as escápulas."
+   ],
+   "finish": "Levante-se e largue os halteres."
+  }
+ },
+ "D07": {
+  "name": "Agachamento goblet",
+  "hint": "Mantenha os halteres junto ao peito.",
+  "warning": "Escolha um peso que você consiga controlar com boa técnica durante toda a série.",
+  "desc": "Leve o quadril para trás e dobre os joelhos.",
+  "howTo": [
+   "Segure os dois halteres juntos na frente do peito.",
+   "Fique com os pés mais ou menos na largura dos ombros.",
+   "Leve o quadril para trás e dobre os joelhos.",
+   "Mantenha os calcanhares no chão e o peito alto.",
+   "Levante-se sem deixar os pesos irem para a frente."
+  ],
+  "correct": [
+   "Mantenha os halteres junto ao peito.",
+   "Mantenha os calcanhares no chão.",
+   "Mantenha os joelhos alinhados com os pés.",
+   "Mantenha as costas alongadas."
+  ],
+  "wrong": [
+   "Não deixe os joelhos caírem para dentro.",
+   "Não levante os calcanhares.",
+   "Não deixe os halteres puxarem você para a frente.",
+   "Não quique no fundo do movimento."
+  ],
+  "breathing": "Inspire ao descer, expire ao subir.",
+  "safety": "Escolha um peso que você consiga controlar com boa técnica durante toda a série. Não salte com os halteres. Se um joelho doer, passe para o agachamento sem peso.",
+  "voice": {
+   "start": "Segure os dois halteres juntos na frente do peito.",
+   "mid": [
+    "Calcanhares no chão.",
+    "Joelhos alinhados com os pés."
+   ],
+   "finish": "Fique em pé, com a postura alta."
+  }
+ },
+ "D08": {
+  "name": "Sustentação tipo maleta",
+  "hint": "Fique em pé como se um fio puxasse o topo da cabeça.",
+  "warning": "Escolha um peso que você consiga controlar com boa técnica durante toda a série.",
+  "desc": "Mantenha a postura alta: não se incline para o lado do peso nem para o lado oposto.",
+  "howTo": [
+   "Segure um halter de um lado, com o braço junto à coxa.",
+   "Fique com os pés sob o quadril.",
+   "Mantenha a postura alta: não se incline para o lado do peso nem para o lado oposto.",
+   "Fique parado e respire.",
+   "Troque de mão para o outro lado."
+  ],
+  "correct": [
+   "Fique em pé como se um fio puxasse o topo da cabeça.",
+   "Mantenha os dois ombros nivelados.",
+   "Mantenha as costelas quietas.",
+   "Mantenha os joelhos macios, sem travar."
+  ],
+  "wrong": [
+   "Não se incline para o lado.",
+   "Não eleve o ombro do braço que segura o peso.",
+   "Não ande nem quique.",
+   "Não prenda a respiração."
+  ],
+  "breathing": "Respire com calma, inspirando e expirando pelo nariz, se puder.",
+  "safety": "Escolha um peso que você consiga controlar com boa técnica durante toda a série. Fique parado no lugar. Não ande, corra nem salte com o halter.",
+  "voice": {
+   "start": "Segure um halter de um lado, com o braço junto à coxa.",
+   "mid": [
+    "Não se incline.",
+    "Ombros nivelados."
+   ],
+   "finish": "Troque de mão."
+  }
  }
 }

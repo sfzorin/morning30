@@ -6345,5 +6345,138 @@
    "Ikke sving fort.",
    "Ikke tving bevegelsen."
   ]
+ },
+ "L27": {
+  "name": "Sidesteg med strikk",
+  "hint": "Ta et kort steg til siden og hold strikken stram.",
+  "warning": "Bruk en hel strikk med lett motstand. Stopp ved smerte.",
+  "desc": "Et steg til siden med strikk for hofter og sete.",
+  "howTo": [
+   "Sett strikken rundt lårene rett over knærne, og bøy beina litt.",
+   "Ta et kort steg til siden og hold strikken stram.",
+   "Før samme fot tilbake. Bytt side ved signalet."
+  ],
+  "correct": [
+   "La tærne peke framover.",
+   "Hold knærne i samme retning som tærne."
+  ],
+  "wrong": [
+   "Ikke kryss føttene.",
+   "Ikke la knærne falle innover."
+  ],
+  "breathing": "Pust ut på steget og inn på vei tilbake.",
+  "safety": "Bruk en hel strikk med lett motstand. Stopp ved smerte.",
+  "voice": {
+   "start": "Sett strikken rundt lårene rett over knærne, og bøy beina litt.",
+   "mid": [
+    "Ta et kort steg til siden og hold strikken stram."
+   ],
+   "finish": "Avslutt steget og stå oppreist."
+  }
+ },
+ "D06": {
+  "name": "Omvendt flyes i foroverbøyd stilling",
+  "hint": "Hold ryggen lang og flat.",
+  "warning": "Velg en vekt du kan kontrollere med god teknikk gjennom hele settet.",
+  "desc": "Løft armene ut til sidene opp til skulderhøyde og klem skulderbladene sammen.",
+  "howTo": [
+   "Hold en manual i hver hånd.",
+   "Len deg frem fra hoftene med rett rygg og myke knær.",
+   "La armene henge under skuldrene.",
+   "Løft armene ut til sidene opp til skulderhøyde og klem skulderbladene sammen.",
+   "Senk sakte."
+  ],
+  "correct": [
+   "Hold ryggen lang og flat.",
+   "Stopp i skulderhøyde.",
+   "Klem skulderbladene sammen.",
+   "Beveg begge armene samtidig."
+  ],
+  "wrong": [
+   "Rund ikke ryggen.",
+   "Sving ikke vektene.",
+   "Løft ikke over skuldrene.",
+   "Se ikke opp og knekk nakken."
+  ],
+  "breathing": "Pust ut når armene løftes.",
+  "safety": "Velg en vekt du kan kontrollere med god teknikk gjennom hele settet.",
+  "voice": {
+   "start": "Hold en manual i hver hånd.",
+   "mid": [
+    "Armene ut til sidene.",
+    "Klem skulderbladene sammen."
+   ],
+   "finish": "Reis deg og legg dem fra deg."
+  }
+ },
+ "D07": {
+  "name": "Goblet-knebøy",
+  "hint": "Hold håndvektene mot brystet.",
+  "warning": "Velg en vekt du kan kontrollere med god teknikk gjennom hele settet.",
+  "desc": "Skyv hoftene bakover og bøy knærne.",
+  "howTo": [
+   "Hold begge manualene samlet foran brystet.",
+   "Stå med føttene omtrent i skulderbredde.",
+   "Skyv hoftene bakover og bøy knærne.",
+   "Hold hælene nede og brystet høyt.",
+   "Reis deg uten at vektene dras fremover."
+  ],
+  "correct": [
+   "Hold håndvektene mot brystet.",
+   "Hold hælene i gulvet.",
+   "Hold knærne over tærne.",
+   "Hold ryggen lang."
+  ],
+  "wrong": [
+   "La ikke knærne falle innover.",
+   "Løft ikke hælene.",
+   "La ikke håndvektene dra deg fremover.",
+   "Sprett ikke opp fra bunnen."
+  ],
+  "breathing": "Pust inn ned, pust ut opp.",
+  "safety": "Velg en vekt du kan kontrollere med god teknikk gjennom hele settet. Ikke hopp med håndvektene. Hvis et kne gjør vondt, bytt til knebøy med kroppsvekt.",
+  "voice": {
+   "start": "Hold begge manualene samlet foran brystet.",
+   "mid": [
+    "Hælene ned.",
+    "Knærne over tærne."
+   ],
+   "finish": "Stå rett."
+  }
+ },
+ "D08": {
+  "name": "Koffert-hold",
+  "hint": "Stå som om en snor drar kronen på hodet oppover.",
+  "warning": "Velg en vekt du kan kontrollere med god teknikk gjennom hele settet.",
+  "desc": "Stå høyt: ikke len deg mot vekten eller bort fra den.",
+  "howTo": [
+   "Hold én manual på siden med armen langs låret.",
+   "Stå med føttene under hoftene.",
+   "Stå høyt: ikke len deg mot vekten eller bort fra den.",
+   "Hold deg stille og pust.",
+   "Bytt hånd for den andre siden."
+  ],
+  "correct": [
+   "Stå som om en snor drar kronen på hodet oppover.",
+   "Hold begge skuldrene i samme høyde.",
+   "Hold ribbeina rolige.",
+   "Hold knærne myke, ikke låste."
+  ],
+  "wrong": [
+   "Len ikke deg til siden.",
+   "Løft ikke skulderen på armen med vekten.",
+   "Gå ikke eller sprett.",
+   "Hold ikke pusten."
+  ],
+  "breathing": "Rolige pust inn og ut gjennom nesen hvis du kan.",
+  "safety": "Velg en vekt du kan kontrollere med god teknikk gjennom hele settet. Stå på stedet. Ikke gå, løp eller hopp med håndvekten.",
+  "voice": {
+   "start": "Hold én manual på siden med armen langs låret.",
+   "mid": [
+    "Ikke len deg.",
+    "Skuldrene i samme høyde."
+   ],
+   "finish": "Bytt hånd."
+  }
  }
 }

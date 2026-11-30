@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Támadólépések, sprawl, erős nyak fejhíd nélkül és törzs-állóképesség.",
   "title": "Birkózás és dzsúdó"
+ },
+ "homewalking": {
+  "about": "Könnyű kezdés felnőtteknek. Helyben járás és egyszerű álló mozdulatok, ugrás és matrac nélkül. A séta ideje fokozatosan nő.",
+  "title": "Séta otthon"
+ },
+ "nojumpcardio": {
+  "about": "Élénkebb tempóra vágyó felnőtteknek. Oldallépések, helyben járás és árnyékboksz. Olyan tempót válassz, amely mellett még tudsz beszélni.",
+  "title": "Kardió ugrások nélkül"
+ },
+ "strengthcardio": {
+  "about": "Az alapgyakorlatokat ismerő felnőtteknek. A lépések és az árnyékboksz guggolással és térdelő fekvőtámasszal váltakoznak. Ugrások és súlyzók nélkül.",
+  "title": "Erősítés és kardió otthon"
+ },
+ "gearcardio": {
+  "about": "Erősítés és kardió ugrás nélkül. Használj két jól irányítható kézisúlyzót és egy könnyű, rövid gumihurkot.",
+  "title": "Súlyzók, gumiszalag és kardió"
  }
 }

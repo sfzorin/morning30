@@ -2,6 +2,7 @@ package content
 
 import (
 	"errors"
+	"slices"
 	"testing"
 )
 
@@ -180,12 +181,13 @@ func TestCatalogTagsAndMatching(t *testing.T) {
 	jumps := map[string]bool{}
 	for _, p := range Catalog() {
 		jumps[p.Key] = p.Tags().Jumps
-		if want := p.Key == "pullups30" || p.Key == "climbing"; p.Tags().Equipment != want {
+		if want := p.Key == "pullups30" || p.Key == "climbing" || p.Key == "gearcardio"; p.Tags().Equipment != want {
 			t.Errorf("%s equipment = %v", p.Key, p.Tags().Equipment)
 		}
 	}
 	for key, want := range map[string]bool{"demo": false, "plank30": false, "abs30": false, "posture30": false, "slim30": true, "legs30": true,
 		"stretch30": false, "taichi30": false, "kidsagility": true, "jumpsports": true, "age50": false,
+		"homewalking": false, "nojumpcardio": false, "strengthcardio": false, "gearcardio": false,
 		"backcare": false, "scoliosis": false, "feet": false, "kidsfeet": false, "golf": false, "kidsball": true, "kidshockey": true} {
 		if jumps[key] != want {
 			t.Errorf("%s jumps = %v, want %v", key, jumps[key], want)
@@ -195,5 +197,30 @@ func TestCatalogTagsAndMatching(t *testing.T) {
 	edited.Days[0].Items[0].Value++
 	if MatchReady(edited) != "" || SameAsReady(edited, DemoKey) {
 		t.Fatal("edited program matched a ready one")
+	}
+}
+
+func TestKidsWorkoutInStartAndKidsCategories(t *testing.T) {
+	workout, ok := ReadyByKey("kids30")
+	if !ok || !workout.Kids || workout.Category != CatKids ||
+		!workout.InCategory(CatKids) || !workout.InCategory(CatStart) || !workout.InCategory("") ||
+		workout.InCategory(CatWeightLoss) {
+		t.Fatalf("unexpected category membership for the kids' workout: %+v", workout)
+	}
+	agility, _ := ReadyByKey("kidsagility")
+	if agility.InCategory(CatStart) {
+		t.Fatal("the kids' agility program should only be in its usual category")
+	}
+}
+
+func TestWeightLossCategoryKeepsTheTwoStrengthCoursesSeparate(t *testing.T) {
+	var keys []string
+	for _, p := range Catalog() {
+		if p.InCategory(CatWeightLoss) {
+			keys = append(keys, p.Key)
+		}
+	}
+	if want := []string{"slim30", "homewalking", "nojumpcardio", "strengthcardio", "gearcardio"}; !slices.Equal(keys, want) {
+		t.Errorf("weight loss courses = %v, want %v", keys, want)
 	}
 }

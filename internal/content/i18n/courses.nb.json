@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Skuddsteg, sprawls, sterk nakke uten hodebroer og kjerneutholdenhet.",
   "title": "Bryting og judo"
+ },
+ "homewalking": {
+  "about": "En rolig start for voksne. Gå på stedet og gjør enkle stående bevegelser, uten hopp eller matte. Gangtiden øker gradvis.",
+  "title": "Gåtrening hjemme"
+ },
+ "nojumpcardio": {
+  "about": "For voksne som vil bevege seg litt raskere. Sidesteg, gange på stedet og skyggeboksing. Velg et tempo der du fortsatt kan snakke.",
+  "title": "Kondisjon uten hopp"
+ },
+ "strengthcardio": {
+  "about": "For voksne som kjenner grunnøvelsene. Steg og skyggeboksing veksler med knebøy og armhevinger på knærne. Uten hopp eller manualer.",
+  "title": "Styrke og kondisjon hjemme"
+ },
+ "gearcardio": {
+  "about": "Styrke og kondisjon uten hopp. Bruk to manualer med en vekt du kan kontrollere, og en kort strikkløkke med lett motstand.",
+  "title": "Hantler, strikk og kondisjon"
  }
 }

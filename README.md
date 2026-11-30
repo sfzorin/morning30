@@ -25,10 +25,12 @@ small client-side workout engine.
   into that account's personal JSON on first load; cycle position and streaks
   stay put. Settings edit *this* account only — there is no Sergey/Vlad/Ilya
   picker.
-- **Ready programs.** A catalog of 50 ready 30-day programs in seven sections —
-  first steps (morning workout, 50+), strength (plank, abs, push-ups, arms,
-  pull-ups, legs), weight loss, stretching (seven programs, from splits to a
-  bedtime stretch), back and balance (posture, desk workers, tai chi, back care
+- **Ready programs.** A catalog of 54 ready 30-day programs in seven sections —
+  first steps (morning workout, 50+, kids' workout), strength (plank, abs,
+  push-ups, arms, pull-ups, legs), weight loss (five courses, including walking
+  at home, cardio without jumps and separate home workouts with and without
+  equipment), stretching (seven programs,
+  from splits to a bedtime stretch), back and balance (posture, desk workers, tai chi, back care
   for disc protrusions, back symmetry for scoliosis, healthy feet), kids
   (thirteen programs: general, agility, posture, tennis, football, swimming,
   wrestling and judo, karate, gymnastics, dance, hockey and skating,

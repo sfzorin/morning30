@@ -31,8 +31,8 @@ func TestSeries30IsSeparateFromExistingPrograms(t *testing.T) {
 			t.Errorf("CourseByKey(%s) failed", c.Key)
 		}
 	}
-	if len(seen) != 49 {
-		t.Errorf("want 49 courses, got %d", len(seen))
+	if len(seen) != 53 {
+		t.Errorf("want 53 courses, got %d", len(seen))
 	}
 	if _, ok := CourseByKey("demo"); ok {
 		t.Error("demo must not be a series course")
@@ -169,6 +169,28 @@ func TestSeries30Progression(t *testing.T) {
 		}
 		if est(peakDay) <= est(1) {
 			t.Errorf("%s: day 29 (%d s) is not longer than day 1 (%d s)", c.Key, est(peakDay), est(1))
+		}
+	}
+}
+
+func TestDumbbellsBandAndCardioUsesBothTypesOfEquipment(t *testing.T) {
+	course, ok := CourseByKey("gearcardio")
+	if !ok {
+		t.Fatal("missing strength and cardio course")
+	}
+	for _, day := range course.Resolve().Days {
+		hasBand, hasDumbbells := false, false
+		for _, item := range day.Items {
+			hasBand = hasBand || item.ID == "L27"
+			switch item.ID {
+			case "D06", "D07", "D08":
+				hasDumbbells = true
+			case "D01", "D02", "D03", "D04", "D05":
+				t.Errorf("day %d: %s uses the fixed-weight instruction from the kids' plan", day.Day, item.ID)
+			}
+		}
+		if want := !IsRecoveryDay(day.Day); hasBand != want || hasDumbbells != want {
+			t.Errorf("day %d: band = %v, dumbbells = %v, want both %v", day.Day, hasBand, hasDumbbells, want)
 		}
 	}
 }

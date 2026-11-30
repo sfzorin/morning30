@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Stegattacker, sprawls, en stark nacke utan bryggor på huvudet och bålens uthållighet.",
   "title": "Brottning och judo"
+ },
+ "homewalking": {
+  "about": "En lugn start för vuxna. Gå på stället och gör enkla rörelser stående, utan hopp eller matta. Gångtiden ökar stegvis.",
+  "title": "Promenera hemma"
+ },
+ "nojumpcardio": {
+  "about": "För vuxna som vill röra sig i lite högre tempo. Sidosteg, gång på stället och skuggboxning. Välj ett tempo där du fortfarande kan prata.",
+  "title": "Kondition utan hopp"
+ },
+ "strengthcardio": {
+  "about": "För vuxna som är vana vid grundövningar. Steg och skuggboxning varvas med knäböj och armhävningar på knä. Inga hopp eller hantlar.",
+  "title": "Styrka och kondition hemma"
+ },
+ "gearcardio": {
+  "about": "Styrka och kondition utan hopp. Använd två hantlar med en vikt du kan kontrollera och ett lätt miniband.",
+  "title": "Hantlar, band och kondition"
  }
 }

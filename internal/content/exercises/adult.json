@@ -26752,5 +26752,213 @@
     }
    }
   }
+ },
+ {
+  "id": "L27",
+  "slot": "main",
+  "unit": "reps",
+  "perSide": true,
+  "kneeLoad": "low",
+  "difficulty": 2,
+  "jumps": false,
+  "equipment": true,
+  "content": {
+   "ru": {
+    "name": "Приставной шаг с фитнес-резинкой",
+    "hint": "Сделайте короткий шаг в сторону, сохраняя натяжение резинки.",
+    "warning": "Возьмите целую резинку лёгкого сопротивления. При боли остановитесь.",
+    "desc": "Шаг в сторону с мини-резинкой для мышц бёдер и ягодиц.",
+    "howTo": [
+     "Наденьте резинку на оба бедра чуть выше колен и слегка согните ноги.",
+     "Сделайте короткий шаг в сторону, сохраняя натяжение резинки.",
+     "Верните ту же стопу. По сигналу смените сторону."
+    ],
+    "correct": [
+     "Носки смотрят вперёд.",
+     "Колени движутся в направлении носков."
+    ],
+    "wrong": [
+     "Не скрещивайте ноги.",
+     "Не заваливайте колени внутрь."
+    ],
+    "breathing": "Выдыхайте на шаге, вдыхайте на возврате.",
+    "safety": "Возьмите целую резинку лёгкого сопротивления. При боли остановитесь.",
+    "voice": {
+     "start": "Наденьте резинку на оба бедра чуть выше колен и слегка согните ноги.",
+     "mid": [
+      "Сделайте короткий шаг в сторону, сохраняя натяжение резинки."
+     ],
+     "finish": "Закончите шаг и выпрямитесь."
+    }
+   },
+   "en": {
+    "name": "Mini-band side step",
+    "hint": "Take a short step to the side, keeping tension on the band.",
+    "warning": "Use an undamaged light band. Stop if you feel pain.",
+    "desc": "Step sideways against a mini band to work the hips and glutes.",
+    "howTo": [
+     "Loop the band around both thighs just above the knees and soften your knees.",
+     "Take a short step to the side, keeping tension on the band.",
+     "Bring that foot back. Switch sides at the cue."
+    ],
+    "correct": [
+     "Point your toes forward.",
+     "Keep your knees tracking over your toes."
+    ],
+    "wrong": [
+     "Don't cross your feet.",
+     "Don't let your knees cave in."
+    ],
+    "breathing": "Exhale as you step out and inhale as you return.",
+    "safety": "Use an undamaged light band. Stop if you feel pain.",
+    "voice": {
+     "start": "Loop the band around both thighs just above the knees and soften your knees.",
+     "mid": [
+      "Take a short step to the side, keeping tension on the band."
+     ],
+     "finish": "Finish the step and stand tall."
+    }
+   },
+   "tr": {
+    "name": "Mini bantla yan adım",
+    "hint": "Bandın gerginliğini koruyarak yana kısa bir adım atın.",
+    "warning": "Hasarsız, hafif dirençli bir bant kullanın. Ağrı olursa durun.",
+    "desc": "Kalça kaslarını çalıştırmak için mini bantla yana adım atın.",
+    "howTo": [
+     "Bandı dizlerin hemen üstünde iki uyluğa takın ve dizleri hafifçe bükün.",
+     "Bandın gerginliğini koruyarak yana kısa bir adım atın.",
+     "Aynı ayağı geri getirin. Sinyalde taraf değiştirin."
+    ],
+    "correct": [
+     "Ayak uçları öne baksın.",
+     "Dizler ayak uçlarıyla aynı yöne baksın."
+    ],
+    "wrong": [
+     "Ayakları çaprazlamayın.",
+     "Dizleri içe düşürmeyin."
+    ],
+    "breathing": "Yana adımda nefes verin, dönüşte alın.",
+    "safety": "Hasarsız, hafif dirençli bir bant kullanın. Ağrı olursa durun.",
+    "voice": {
+     "start": "Bandı dizlerin hemen üstünde iki uyluğa takın ve dizleri hafifçe bükün.",
+     "mid": [
+      "Bandın gerginliğini koruyarak yana kısa bir adım atın."
+     ],
+     "finish": "Adımı bitirin ve dik durun."
+    }
+   },
+   "de": {
+    "name": "Seitwärtsschritt mit Miniband",
+    "hint": "Mache einen kurzen Seitwärtsschritt und halte das Band unter Spannung.",
+    "warning": "Verwende ein unbeschädigtes, leichtes Band. Bei Schmerzen stoppen.",
+    "desc": "Seitliche Schritte mit dem Miniband trainieren Hüfte und Gesäß.",
+    "howTo": [
+     "Lege das Band knapp über den Knien um beide Oberschenkel und beuge die Knie leicht.",
+     "Mache einen kurzen Seitwärtsschritt und halte das Band unter Spannung.",
+     "Führe denselben Fuß zurück. Wechsle auf das Signal die Seite."
+    ],
+    "correct": [
+     "Die Zehen zeigen nach vorn.",
+     "Die Knie folgen der Richtung der Zehen."
+    ],
+    "wrong": [
+     "Kreuze die Füße nicht.",
+     "Lass die Knie nicht nach innen kippen."
+    ],
+    "breathing": "Beim Schritt ausatmen, beim Zurückführen einatmen.",
+    "safety": "Verwende ein unbeschädigtes, leichtes Band. Bei Schmerzen stoppen.",
+    "voice": {
+     "start": "Lege das Band knapp über den Knien um beide Oberschenkel und beuge die Knie leicht.",
+     "mid": [
+      "Mache einen kurzen Seitwärtsschritt und halte das Band unter Spannung."
+     ],
+     "finish": "Beende den Schritt und richte dich auf."
+    }
+   },
+   "es": {
+    "name": "Paso lateral con minibanda",
+    "hint": "Da un paso corto de lado y mantén la tensión de la banda.",
+    "warning": "Usa una banda ligera y en buen estado. Para si notas dolor.",
+    "desc": "Da un paso lateral con minibanda para trabajar la cadera y los glúteos.",
+    "howTo": [
+     "Coloca la banda alrededor de ambos muslos, justo encima de las rodillas, y flexiona un poco las piernas.",
+     "Da un paso corto de lado y mantén la tensión de la banda.",
+     "Vuelve con ese pie. Cambia de lado al oír la señal."
+    ],
+    "correct": [
+     "Apunta los dedos de los pies hacia delante.",
+     "Alinea las rodillas con los pies."
+    ],
+    "wrong": [
+     "No cruces los pies.",
+     "No dejes que las rodillas caigan hacia dentro."
+    ],
+    "breathing": "Suelta el aire al dar el paso y toma aire al volver.",
+    "safety": "Usa una banda ligera y en buen estado. Para si notas dolor.",
+    "voice": {
+     "start": "Coloca la banda alrededor de ambos muslos, justo encima de las rodillas, y flexiona un poco las piernas.",
+     "mid": [
+      "Da un paso corto de lado y mantén la tensión de la banda."
+     ],
+     "finish": "Termina el paso y ponte de pie."
+    }
+   },
+   "fr": {
+    "name": "Pas latéral avec mini-élastique",
+    "hint": "Faites un petit pas de côté en gardant l’élastique tendu.",
+    "warning": "Utilisez un élastique léger en bon état. Arrêtez en cas de douleur.",
+    "desc": "Un pas de côté avec un élastique pour faire travailler les hanches et les fessiers.",
+    "howTo": [
+     "Passez l’élastique autour des cuisses, juste au-dessus des genoux, et pliez un peu les jambes.",
+     "Faites un petit pas de côté en gardant l’élastique tendu.",
+     "Ramenez ce pied. Changez de côté au signal."
+    ],
+    "correct": [
+     "Orientez les pointes de pied vers l’avant.",
+     "Gardez les genoux dans l’axe des pieds."
+    ],
+    "wrong": [
+     "Ne croisez pas les pieds.",
+     "Ne laissez pas les genoux rentrer vers l’intérieur."
+    ],
+    "breathing": "Expirez sur le pas et inspirez au retour.",
+    "safety": "Utilisez un élastique léger en bon état. Arrêtez en cas de douleur.",
+    "voice": {
+     "start": "Passez l’élastique autour des cuisses, juste au-dessus des genoux, et pliez un peu les jambes.",
+     "mid": [
+      "Faites un petit pas de côté en gardant l’élastique tendu."
+     ],
+     "finish": "Terminez le pas et redressez-vous."
+    }
+   },
+   "it": {
+    "name": "Passo laterale con mini elastico",
+    "hint": "Fai un passo corto di lato mantenendo l’elastico in tensione.",
+    "warning": "Usa un elastico leggero e integro. Fermati se provi dolore.",
+    "desc": "Un passo laterale con l’elastico per allenare anche e glutei.",
+    "howTo": [
+     "Metti l’elastico intorno alle cosce, appena sopra le ginocchia, e piega un po’ le gambe.",
+     "Fai un passo corto di lato mantenendo l’elastico in tensione.",
+     "Riporta lo stesso piede indietro. Cambia lato al segnale."
+    ],
+    "correct": [
+     "Tieni le punte dei piedi in avanti.",
+     "Allinea le ginocchia alla direzione dei piedi."
+    ],
+    "wrong": [
+     "Non incrociare i piedi.",
+     "Non far cedere le ginocchia verso l’interno."
+    ],
+    "breathing": "Espira nel passo e inspira al ritorno.",
+    "safety": "Usa un elastico leggero e integro. Fermati se provi dolore.",
+    "voice": {
+     "start": "Metti l’elastico intorno alle cosce, appena sopra le ginocchia, e piega un po’ le gambe.",
+     "mid": [
+      "Fai un passo corto di lato mantenendo l’elastico in tensione."
+     ],
+     "finish": "Finisci il passo e raddrizzati."
+    }
+   }
+  }
  }
 ]

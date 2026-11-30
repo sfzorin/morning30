@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Bước lao vào, sprawl, cổ khỏe mà không cần cầu đầu, và sức bền core.",
   "title": "Đấu vật và judo"
+ },
+ "homewalking": {
+  "about": "Khởi đầu nhẹ nhàng cho người lớn. Đi bộ tại chỗ và thực hiện các động tác đứng đơn giản, không nhảy, không cần thảm. Thời gian đi bộ tăng dần.",
+  "title": "Đi bộ tại nhà"
+ },
+ "nojumpcardio": {
+  "about": "Dành cho người lớn muốn vận động nhanh hơn. Bước ngang, đi bộ tại chỗ và đấm gió. Chọn nhịp độ mà bạn vẫn có thể trò chuyện.",
+  "title": "Cardio không bật nhảy"
+ },
+ "strengthcardio": {
+  "about": "Dành cho người lớn đã quen với các động tác cơ bản. Bước chân và đấm gió xen kẽ với squat và chống đẩy bằng đầu gối. Không bật nhảy, không cần tạ tay.",
+  "title": "Sức mạnh và cardio tại nhà"
+ },
+ "gearcardio": {
+  "about": "Tập sức mạnh và cardio không bật nhảy. Chuẩn bị hai tạ tay có trọng lượng vừa sức và một dây vòng ngắn có kháng lực nhẹ.",
+  "title": "Tạ tay, dây kháng lực và cardio"
  }
 }

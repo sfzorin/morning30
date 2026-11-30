@@ -6345,5 +6345,138 @@
    "Sving ikke hurtigt.",
    "Tving ikke bevægeligheden."
   ]
+ },
+ "L27": {
+  "name": "Sidetrin med elastik",
+  "hint": "Tag et kort trin til siden, mens du holder elastikken spændt.",
+  "warning": "Brug en hel elastik med let modstand. Stop ved smerte.",
+  "desc": "Et trin til siden med elastik træner hofter og balder.",
+  "howTo": [
+   "Sæt elastikken om lårene lige over knæene, og bøj benene lidt.",
+   "Tag et kort trin til siden, mens du holder elastikken spændt.",
+   "Før samme fod tilbage. Skift side ved signalet."
+  ],
+  "correct": [
+   "Lad tæerne pege fremad.",
+   "Hold knæene i samme retning som tæerne."
+  ],
+  "wrong": [
+   "Kryds ikke fødderne.",
+   "Lad ikke knæene falde indad."
+  ],
+  "breathing": "Pust ud ved trinnet, og træk vejret ind på vej tilbage.",
+  "safety": "Brug en hel elastik med let modstand. Stop ved smerte.",
+  "voice": {
+   "start": "Sæt elastikken om lårene lige over knæene, og bøj benene lidt.",
+   "mid": [
+    "Tag et kort trin til siden, mens du holder elastikken spændt."
+   ],
+   "finish": "Afslut trinnet, og ret dig op."
+  }
+ },
+ "D06": {
+  "name": "Omvendt flyes foroverbøjet",
+  "hint": "Hold ryggen lang og flad.",
+  "warning": "Vælg en vægt, du kan styre med god teknik gennem hele sættet.",
+  "desc": "Løft armene ud til siderne op til skulderhøjde, og pres skulderbladene sammen.",
+  "howTo": [
+   "Hold en håndvægt i hver hånd.",
+   "Hæld i hofterne med lige ryg og bløde knæ.",
+   "Lad armene hænge ned under skuldrene.",
+   "Løft armene ud til siderne op til skulderhøjde, og pres skulderbladene sammen.",
+   "Sænk langsomt."
+  ],
+  "correct": [
+   "Hold ryggen lang og flad.",
+   "Stop i skulderhøjde.",
+   "Pres skulderbladene sammen.",
+   "Bevæg begge arme sammen."
+  ],
+  "wrong": [
+   "Rund ikke ryggen.",
+   "Sving ikke med vægtene.",
+   "Løft ikke højere end skuldrene.",
+   "Se ikke op, så nakken knækker."
+  ],
+  "breathing": "Pust ud, mens armene løftes.",
+  "safety": "Vælg en vægt, du kan styre med god teknik gennem hele sættet.",
+  "voice": {
+   "start": "Hold en håndvægt i hver hånd.",
+   "mid": [
+    "Arme ud til siderne.",
+    "Pres skulderbladene sammen."
+   ],
+   "finish": "Rejs dig op og læg dem fra dig."
+  }
+ },
+ "D07": {
+  "name": "Goblet squat",
+  "hint": "Hold håndvægtene ved brystet.",
+  "warning": "Vælg en vægt, du kan styre med god teknik gennem hele sættet.",
+  "desc": "Sæt hofterne tilbage og bøj knæene.",
+  "howTo": [
+   "Hold begge håndvægte samlet foran brystet.",
+   "Stå med fødderne omtrent i skulderbredde.",
+   "Sæt hofterne tilbage og bøj knæene.",
+   "Hold hælene nede og brystet højt.",
+   "Rejs dig uden at lade vægtene trække fremad."
+  ],
+  "correct": [
+   "Hold håndvægtene ved brystet.",
+   "Hold hælene i gulvet.",
+   "Hold knæene over tæerne.",
+   "Hold ryggen lang."
+  ],
+  "wrong": [
+   "Lad ikke knæene falde indad.",
+   "Løft ikke hælene.",
+   "Lad ikke håndvægtene trække dig fremad.",
+   "Hop ikke op fra bunden."
+  ],
+  "breathing": "Træk vejret ind på vej ned, pust ud på vej op.",
+  "safety": "Vælg en vægt, du kan styre med god teknik gennem hele sættet. Hop ikke med håndvægtene. Hvis et knæ gør ondt, så skift til en squat uden vægte.",
+  "voice": {
+   "start": "Hold begge håndvægte samlet foran brystet.",
+   "mid": [
+    "Hælene nede.",
+    "Knæene over tæerne."
+   ],
+   "finish": "Stå rank."
+  }
+ },
+ "D08": {
+  "name": "Kuffertbæring",
+  "hint": "Stå, som om en snor trak dig op i issen.",
+  "warning": "Vælg en vægt, du kan styre med god teknik gennem hele sættet.",
+  "desc": "Stå rank: læn dig hverken mod vægten eller væk fra den.",
+  "howTo": [
+   "Hold én håndvægt ved siden med armen langs låret.",
+   "Stå med fødderne under hofterne.",
+   "Stå rank: læn dig hverken mod vægten eller væk fra den.",
+   "Hold stille og træk vejret.",
+   "Skift hånd til den anden side."
+  ],
+  "correct": [
+   "Stå, som om en snor trak dig op i issen.",
+   "Hold begge skuldre i samme højde.",
+   "Hold ribbenene rolige.",
+   "Hold knæene bløde, ikke låste."
+  ],
+  "wrong": [
+   "Læn dig ikke til siden.",
+   "Træk ikke skulderen op på den side, hvor du holder vægten.",
+   "Gå ikke og vip ikke.",
+   "Hold ikke vejret."
+  ],
+  "breathing": "Rolige vejrtrækninger ind og ud gennem næsen, hvis du kan.",
+  "safety": "Vælg en vægt, du kan styre med god teknik gennem hele sættet. Stå på stedet. Gå, løb eller hop ikke med håndvægten.",
+  "voice": {
+   "start": "Hold én håndvægt ved siden med armen langs låret.",
+   "mid": [
+    "Læn dig ikke.",
+    "Skuldrene i samme højde."
+   ],
+   "finish": "Skift hånd."
+  }
  }
 }

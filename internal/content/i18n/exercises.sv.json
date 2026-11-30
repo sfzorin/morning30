@@ -6345,5 +6345,138 @@
    "Svinga inte fort.",
    "Tvinga inte omfånget."
   ]
+ },
+ "L27": {
+  "name": "Sidosteg med miniband",
+  "hint": "Ta ett kort steg åt sidan och håll bandet spänt.",
+  "warning": "Använd ett helt, lätt band. Avbryt vid smärta.",
+  "desc": "Ett steg åt sidan med band för höfter och säte.",
+  "howTo": [
+   "Sätt bandet runt låren strax ovanför knäna och böj benen lite.",
+   "Ta ett kort steg åt sidan och håll bandet spänt.",
+   "För tillbaka samma fot. Byt sida vid signalen."
+  ],
+  "correct": [
+   "Låt tårna peka framåt.",
+   "Håll knäna i samma riktning som tårna."
+  ],
+  "wrong": [
+   "Korsa inte fötterna.",
+   "Låt inte knäna falla inåt."
+  ],
+  "breathing": "Andas ut vid steget och in på vägen tillbaka.",
+  "safety": "Använd ett helt, lätt band. Avbryt vid smärta.",
+  "voice": {
+   "start": "Sätt bandet runt låren strax ovanför knäna och böj benen lite.",
+   "mid": [
+    "Ta ett kort steg åt sidan och håll bandet spänt."
+   ],
+   "finish": "Avsluta steget och räta på dig."
+  }
+ },
+ "D06": {
+  "name": "Framåtlutad omvänd flugan",
+  "hint": "Håll ryggen lång och platt.",
+  "warning": "Välj en vikt som du kan kontrollera med god teknik under hela setet.",
+  "desc": "Lyft armarna ut åt sidorna upp till axelhöjd och tryck ihop skulderbladen.",
+  "howTo": [
+   "Håll en hantel i varje hand.",
+   "Böj dig framåt från höfterna med rak rygg och mjuka knän.",
+   "Låt armarna hänga under axlarna.",
+   "Lyft armarna ut åt sidorna upp till axelhöjd och tryck ihop skulderbladen.",
+   "Sänk långsamt."
+  ],
+  "correct": [
+   "Håll ryggen lång och platt.",
+   "Sluta på axelhöjd.",
+   "Tryck ihop skulderbladen.",
+   "Rör båda armarna tillsammans."
+  ],
+  "wrong": [
+   "Runda inte ryggen.",
+   "Svinga inte vikterna.",
+   "Lyft inte över axlarna.",
+   "Titta inte upp så att nacken viks."
+  ],
+  "breathing": "Andas ut när armarna lyfts.",
+  "safety": "Välj en vikt som du kan kontrollera med god teknik under hela setet.",
+  "voice": {
+   "start": "Håll en hantel i varje hand.",
+   "mid": [
+    "Armarna ut åt sidorna.",
+    "Tryck ihop skulderbladen."
+   ],
+   "finish": "Res dig och lägg ned dem."
+  }
+ },
+ "D07": {
+  "name": "Bägarknäböj",
+  "hint": "Håll hantlarna vid bröstet.",
+  "warning": "Välj en vikt som du kan kontrollera med god teknik under hela setet.",
+  "desc": "För höfterna bakåt och böj knäna.",
+  "howTo": [
+   "Håll båda hantlarna tillsammans framför bröstet.",
+   "Stå med fötterna ungefär axelbrett isär.",
+   "För höfterna bakåt och böj knäna.",
+   "Håll hälarna i golvet och bröstkorgen rak.",
+   "Res dig utan att vikterna glider framåt."
+  ],
+  "correct": [
+   "Håll hantlarna vid bröstet.",
+   "Håll hälarna i golvet.",
+   "Håll knäna över tårna.",
+   "Håll ryggen lång."
+  ],
+  "wrong": [
+   "Låt inte knäna falla inåt.",
+   "Lyft inte hälarna.",
+   "Låt inte hantlarna dra dig framåt.",
+   "Studsa inte upp ur botten."
+  ],
+  "breathing": "Andas in på väg ned, ut på väg upp.",
+  "safety": "Välj en vikt som du kan kontrollera med god teknik under hela setet. Hoppa inte med hantlarna. Om ett knä gör ont, byt till en vanlig knäböj utan vikt.",
+  "voice": {
+   "start": "Håll båda hantlarna tillsammans framför bröstet.",
+   "mid": [
+    "Hälarna ned.",
+    "Knäna över tårna."
+   ],
+   "finish": "Stå rak."
+  }
+ },
+ "D08": {
+  "name": "Bärhåll med hantel",
+  "hint": "Stå som om en lina drar hjässan uppåt.",
+  "warning": "Välj en vikt som du kan kontrollera med god teknik under hela setet.",
+  "desc": "Stå rak: luta dig varken mot vikten eller bort från den.",
+  "howTo": [
+   "Håll en hantel vid sidan, med armen intill låret.",
+   "Stå med fötterna under höfterna.",
+   "Stå rak: luta dig varken mot vikten eller bort från den.",
+   "Håll stilla och andas.",
+   "Byt hand för andra sidan."
+  ],
+  "correct": [
+   "Stå som om en lina drar hjässan uppåt.",
+   "Håll båda axlarna i nivå.",
+   "Håll revbenen stilla.",
+   "Håll knäna mjuka, inte spärrade."
+  ],
+  "wrong": [
+   "Luta dig inte åt sidan.",
+   "Dra inte upp axeln på den arm som bär vikten.",
+   "Gå eller studsa inte.",
+   "Håll inte andan."
+  ],
+  "breathing": "Lugna andetag in och ut genom näsan om du kan.",
+  "safety": "Välj en vikt som du kan kontrollera med god teknik under hela setet. Stå still. Gå, spring eller hoppa aldrig med hanteln.",
+  "voice": {
+   "start": "Håll en hantel vid sidan, med armen intill låret.",
+   "mid": [
+    "Luta inte.",
+    "Axlarna i nivå."
+   ],
+   "finish": "Byt hand."
+  }
  }
 }

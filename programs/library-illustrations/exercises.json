@@ -747,6 +747,35 @@
     ]
   },
   {
+    "id": "D06",
+    "name": "Bent-over dumbbell reverse fly",
+    "instruction": "Choose a weight you can control. Hold a dumbbell in each hand, hinge at the hips with a straight back and soft knees, and raise your arms out to shoulder height. Lower slowly.",
+    "frames": 2,
+    "phases": [
+      "Hip hinge with back long, knees soft, and one dumbbell hanging below each shoulder.",
+      "Both arms raised out to the sides near shoulder height, elbows soft, torso staying hinged."
+    ]
+  },
+  {
+    "id": "D07",
+    "name": "Dumbbell goblet squat",
+    "instruction": "Hold two dumbbells together at the chest. Choose a weight you can control, sit the hips back, and bend the knees. Keep your heels down and stand up without letting the weights drift forward.",
+    "frames": 2,
+    "phases": [
+      "Standing with feet slightly wider than hips, two dumbbells close together at chest height.",
+      "Same grip at the chest, squatting to a comfortable depth with heels down and knees over the toes."
+    ]
+  },
+  {
+    "id": "D08",
+    "name": "Dumbbell suitcase hold",
+    "instruction": "Hold one dumbbell at your side. Choose a weight you can hold while standing upright and breathing steadily. Keep both shoulders level and switch hands at the cue.",
+    "frames": 1,
+    "phases": [
+      "Stand upright, feet under hips, one dumbbell hanging from a straight arm beside the thigh, shoulders and pelvis level."
+    ]
+  },
+  {
     "id": "IT01",
     "name": "Easy walking",
     "instruction": "Stand comfortably with clear space around you. Walk in place, lifting your feet only a little. Let your arms move naturally with your steps. Keep an easy pace until the signal.",
@@ -2089,6 +2118,16 @@
     "phases": [
       "Stand tall near a wall, both heels lifted together, weight on forefeet.",
       "Rock back onto both heels, forefeet and toes raised, knees soft."
+    ]
+  },
+  {
+    "id": "L27",
+    "name": "Mini-band side step",
+    "instruction": "Loop a short, light resistance band around both thighs just above the knees. Stand with your knees slightly bent, then step out and back with the same foot. Keep the band under tension and the knees tracking over the toes. Switch sides at the cue.",
+    "frames": 2,
+    "phases": [
+      "Feet hip-width apart, knees soft, a single flat loop around both thighs above the knees.",
+      "One foot steps out to its side while the other stays in place. The loop stretches, both feet face forward, and both knees stay softly bent."
     ]
   },
   {

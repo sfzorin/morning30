@@ -6345,5 +6345,138 @@
    "Jangan mengayun cepat.",
    "Jangan paksa rentang gerak."
   ]
+ },
+ "L27": {
+  "name": "Langkah samping dengan pita elastis",
+  "hint": "Ambil satu langkah kecil ke samping sambil menjaga pita tetap tegang.",
+  "warning": "Pakai pita ringan yang utuh. Berhenti jika merasa nyeri.",
+  "desc": "Langkah ke samping dengan pita elastis melatih otot pinggul dan bokong.",
+  "howTo": [
+   "Lingkarkan pita pada kedua paha tepat di atas lutut dan tekuk lutut sedikit.",
+   "Ambil satu langkah kecil ke samping sambil menjaga pita tetap tegang.",
+   "Kembalikan kaki yang sama. Ganti sisi saat ada aba-aba."
+  ],
+  "correct": [
+   "Arahkan jari kaki ke depan.",
+   "Jaga lutut searah dengan jari kaki."
+  ],
+  "wrong": [
+   "Jangan silangkan kaki.",
+   "Jangan biarkan lutut masuk ke dalam."
+  ],
+  "breathing": "Embuskan napas saat melangkah dan tarik saat kembali.",
+  "safety": "Pakai pita ringan yang utuh. Berhenti jika merasa nyeri.",
+  "voice": {
+   "start": "Lingkarkan pita pada kedua paha tepat di atas lutut dan tekuk lutut sedikit.",
+   "mid": [
+    "Ambil satu langkah kecil ke samping sambil menjaga pita tetap tegang."
+   ],
+   "finish": "Selesaikan langkah dan berdiri tegak."
+  }
+ },
+ "D06": {
+  "name": "Reverse fly membungkuk",
+  "hint": "Jaga punggung tetap panjang dan datar.",
+  "warning": "Pilih beban yang bisa dikendalikan dengan teknik yang baik sepanjang set.",
+  "desc": "Angkat lengan ke samping sampai setinggi bahu dan jepit tulang belikat.",
+  "howTo": [
+   "Pegang satu dumbel di masing-masing tangan.",
+   "Condongkan badan dari pinggul dengan punggung lurus dan lutut sedikit tertekuk.",
+   "Biarkan lengan menggantung di bawah bahu.",
+   "Angkat lengan ke samping sampai setinggi bahu dan jepit tulang belikat.",
+   "Turunkan perlahan."
+  ],
+  "correct": [
+   "Jaga punggung tetap panjang dan datar.",
+   "Berhenti setinggi bahu.",
+   "Jepit tulang belikat.",
+   "Gerakkan kedua lengan bersamaan."
+  ],
+  "wrong": [
+   "Jangan membungkukkan punggung.",
+   "Jangan mengayunkan beban.",
+   "Jangan mengangkat lebih tinggi dari bahu.",
+   "Jangan mendongak sampai leher tertekuk."
+  ],
+  "breathing": "Embuskan napas saat lengan naik.",
+  "safety": "Pilih beban yang bisa dikendalikan dengan teknik yang baik sepanjang set.",
+  "voice": {
+   "start": "Pegang satu dumbel di masing-masing tangan.",
+   "mid": [
+    "Lengan ke samping.",
+    "Jepit tulang belikat."
+   ],
+   "finish": "Berdiri dan letakkan dumbelnya."
+  }
+ },
+ "D07": {
+  "name": "Goblet squat",
+  "hint": "Dumbel tetap di dada.",
+  "warning": "Pilih beban yang bisa dikendalikan dengan teknik yang baik sepanjang set.",
+  "desc": "Dorong pinggul ke belakang dan tekuk lutut.",
+  "howTo": [
+   "Pegang kedua dumbel rapat di depan dada.",
+   "Berdiri dengan kaki selebar bahu.",
+   "Dorong pinggul ke belakang dan tekuk lutut.",
+   "Jaga tumit tetap di lantai dan dada tegak.",
+   "Berdiri kembali tanpa membiarkan beban bergeser ke depan."
+  ],
+  "correct": [
+   "Dumbel tetap di dada.",
+   "Tumit tetap di lantai.",
+   "Lutut sejajar dengan jari kaki.",
+   "Punggung tetap panjang."
+  ],
+  "wrong": [
+   "Jangan biarkan lutut tertekuk ke dalam.",
+   "Jangan mengangkat tumit.",
+   "Jangan biarkan dumbel menarik tubuh ke depan.",
+   "Jangan memantul dari posisi bawah."
+  ],
+  "breathing": "Tarik napas saat turun, embuskan saat naik.",
+  "safety": "Pilih beban yang bisa dikendalikan dengan teknik yang baik sepanjang set. Jangan melompat sambil memegang dumbel. Jika lutut sakit, ganti dengan squat tanpa beban.",
+  "voice": {
+   "start": "Pegang kedua dumbel rapat di depan dada.",
+   "mid": [
+    "Tumit di lantai.",
+    "Lutut sejajar jari kaki."
+   ],
+   "finish": "Berdiri tegak."
+  }
+ },
+ "D08": {
+  "name": "Tahan koper",
+  "hint": "Berdirilah seolah ada tali yang menarik ubun-ubun ke atas.",
+  "warning": "Pilih beban yang bisa dikendalikan dengan teknik yang baik sepanjang set.",
+  "desc": "Tetap tegak: jangan condong ke arah beban maupun menjauhinya.",
+  "howTo": [
+   "Pegang satu dumbel di samping, lengan di sisi paha.",
+   "Berdiri dengan kaki di bawah pinggul.",
+   "Tetap tegak: jangan condong ke arah beban maupun menjauhinya.",
+   "Tahan diam dan bernapaslah.",
+   "Ganti tangan untuk sisi lainnya."
+  ],
+  "correct": [
+   "Berdirilah seolah ada tali yang menarik ubun-ubun ke atas.",
+   "Jaga kedua bahu tetap sejajar.",
+   "Tulang rusuk tetap tenang.",
+   "Lutut sedikit tertekuk, tidak terkunci."
+  ],
+  "wrong": [
+   "Jangan condong ke samping.",
+   "Jangan mengangkat bahu di sisi yang memegang beban.",
+   "Jangan berjalan atau memantul.",
+   "Jangan menahan napas."
+  ],
+  "breathing": "Bernapas tenang, masuk dan keluar lewat hidung jika bisa.",
+  "safety": "Pilih beban yang bisa dikendalikan dengan teknik yang baik sepanjang set. Berdiri di tempat. Jangan berjalan, berlari, atau melompat sambil memegang dumbel.",
+  "voice": {
+   "start": "Pegang satu dumbel di samping, lengan di sisi paha.",
+   "mid": [
+    "Jangan condong.",
+    "Bahu sejajar."
+   ],
+   "finish": "Ganti tangan."
+  }
  }
 }

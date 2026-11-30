@@ -6345,5 +6345,138 @@
    "Nie machaj szybko.",
    "Nie forsuj zakresu."
   ]
+ },
+ "L27": {
+  "name": "Krok w bok z gumą",
+  "hint": "Zrób krótki krok w bok, utrzymując napięcie gumy.",
+  "warning": "Użyj lekkiej, nieuszkodzonej gumy. Przerwij, jeśli poczujesz ból.",
+  "desc": "Krok w bok z gumą angażuje biodra i pośladki.",
+  "howTo": [
+   "Załóż gumę na uda tuż nad kolanami i lekko ugnij nogi.",
+   "Zrób krótki krok w bok, utrzymując napięcie gumy.",
+   "Cofnij tę samą stopę. Zmień stronę na sygnał."
+  ],
+  "correct": [
+   "Skieruj palce stóp do przodu.",
+   "Prowadź kolana w kierunku palców stóp."
+  ],
+  "wrong": [
+   "Nie krzyżuj stóp.",
+   "Nie kieruj kolan do środka."
+  ],
+  "breathing": "Wydychaj przy kroku i wdychaj przy powrocie.",
+  "safety": "Użyj lekkiej, nieuszkodzonej gumy. Przerwij, jeśli poczujesz ból.",
+  "voice": {
+   "start": "Załóż gumę na uda tuż nad kolanami i lekko ugnij nogi.",
+   "mid": [
+    "Zrób krótki krok w bok, utrzymując napięcie gumy."
+   ],
+   "finish": "Zakończ krok i wyprostuj się."
+  }
+ },
+ "D06": {
+  "name": "Odwodzenie ramion w opadzie tułowia",
+  "hint": "Trzymaj plecy długie i płaskie.",
+  "warning": "Wybierz ciężar, przy którym zachowasz dobrą technikę przez całą serię.",
+  "desc": "Unieś ręce na boki do wysokości barków i ściśnij łopatki.",
+  "howTo": [
+   "Weź po jednym hantlu do każdej ręki.",
+   "Pochyl tułów w biodrach, z prostymi plecami i miękkimi kolanami.",
+   "Pozwól rękom zwisać pod barkami.",
+   "Unieś ręce na boki do wysokości barków i ściśnij łopatki.",
+   "Powoli opuść."
+  ],
+  "correct": [
+   "Trzymaj plecy długie i płaskie.",
+   "Zatrzymaj się na wysokości barków.",
+   "Ściśnij łopatki.",
+   "Poruszaj obiema rękami razem."
+  ],
+  "wrong": [
+   "Nie zaokrąglaj pleców.",
+   "Nie wymachuj ciężarkami.",
+   "Nie unoś rąk powyżej barków.",
+   "Nie patrz w górę, wyginając kark."
+  ],
+  "breathing": "Wydychaj powietrze, gdy ręce idą w górę.",
+  "safety": "Wybierz ciężar, przy którym zachowasz dobrą technikę przez całą serię.",
+  "voice": {
+   "start": "Weź po jednym hantlu do każdej ręki.",
+   "mid": [
+    "Ręce na boki.",
+    "Ściśnij łopatki."
+   ],
+   "finish": "Wyprostuj się i odłóż hantle."
+  }
+ },
+ "D07": {
+  "name": "Przysiad z kettlem",
+  "hint": "Trzymaj hantle przy klatce piersiowej.",
+  "warning": "Wybierz ciężar, przy którym zachowasz dobrą technikę przez całą serię.",
+  "desc": "Odsuń biodra do tyłu i zegnij kolana.",
+  "howTo": [
+   "Trzymaj oba hantle razem przed klatką piersiową.",
+   "Stań w rozkroku mniej więcej na szerokość barków.",
+   "Odsuń biodra do tyłu i zegnij kolana.",
+   "Trzymaj pięty na podłodze i klatkę piersiową wyprostowaną.",
+   "Wstań, nie pozwalając ciężarkom odpłynąć do przodu."
+  ],
+  "correct": [
+   "Trzymaj hantle przy klatce piersiowej.",
+   "Trzymaj pięty na podłodze.",
+   "Trzymaj kolana nad palcami stóp.",
+   "Trzymaj plecy długie."
+  ],
+  "wrong": [
+   "Nie pozwól, by kolana zapadały się do środka.",
+   "Nie unoś pięt.",
+   "Nie pozwól, by hantle ciągnęły cię do przodu.",
+   "Nie podbijaj się z dołu."
+  ],
+  "breathing": "Wdech w dół, wydech w górę.",
+  "safety": "Wybierz ciężar, przy którym zachowasz dobrą technikę przez całą serię. Nie skacz z hantlami. Jeśli kolano boli, przejdź na przysiad bez obciążenia.",
+  "voice": {
+   "start": "Trzymaj oba hantle razem przed klatką piersiową.",
+   "mid": [
+    "Pięty w dół.",
+    "Kolana nad palcami stóp."
+   ],
+   "finish": "Wyprostuj się."
+  }
+ },
+ "D08": {
+  "name": "Marsz z ciężarem w jednej ręce",
+  "hint": "Stój tak, jakby sznurek ciągnął czubek głowy w górę.",
+  "warning": "Wybierz ciężar, przy którym zachowasz dobrą technikę przez całą serię.",
+  "desc": "Stój prosto: nie przechylaj się w stronę ciężarka ani od niego.",
+  "howTo": [
+   "Trzymaj jeden hantel z boku, z ramieniem wzdłuż uda.",
+   "Stań ze stopami pod biodrami.",
+   "Stój prosto: nie przechylaj się w stronę ciężarka ani od niego.",
+   "Utrzymaj pozycję i oddychaj.",
+   "Zmień rękę na drugą stronę."
+  ],
+  "correct": [
+   "Stój tak, jakby sznurek ciągnął czubek głowy w górę.",
+   "Trzymaj oba barki na jednym poziomie.",
+   "Trzymaj żebra spokojnie.",
+   "Trzymaj kolana miękkie, nie zablokowane."
+  ],
+  "wrong": [
+   "Nie przechylaj się na bok.",
+   "Nie unoś barku ręki z ciężarkiem.",
+   "Nie chodź ani nie podskakuj.",
+   "Nie wstrzymuj oddechu."
+  ],
+  "breathing": "Spokojne wdechy i wydechy, jeśli możesz, nosem.",
+  "safety": "Wybierz ciężar, przy którym zachowasz dobrą technikę przez całą serię. Stój w miejscu. Nie chodź, nie biegaj ani nie skacz z hantlem.",
+  "voice": {
+   "start": "Trzymaj jeden hantel z boku, z ramieniem wzdłuż uda.",
+   "mid": [
+    "Nie przechylaj się.",
+    "Barki równo."
+   ],
+   "finish": "Zmień rękę."
+  }
  }
 }

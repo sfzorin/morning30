@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Výpady do podhmatu, sprawly, silný krk bez zápasnických mostů a vytrvalost středu těla.",
   "title": "Zápas a judo"
+ },
+ "homewalking": {
+  "about": "Klidný začátek pro dospělé. Chůze na místě a jednoduché pohyby ve stoje, bez poskoků a podložky. Doba chůze se postupně prodlužuje.",
+  "title": "Chůze doma"
+ },
+ "nojumpcardio": {
+  "about": "Pro dospělé, kteří chtějí svižnější pohyb. Úkroky, chůze na místě a stínový box. Zvolte tempo, při kterém ještě dokážete mluvit.",
+  "title": "Kardio bez poskoků"
+ },
+ "strengthcardio": {
+  "about": "Pro dospělé, kteří znají základní cviky. Kroky a stínový box se střídají s dřepy a kliky s oporou o kolena. Bez poskoků a činek.",
+  "title": "Síla a kardio doma"
+ },
+ "gearcardio": {
+  "about": "Silový trénink a kardio bez poskoků. Použijte dvě činky o vhodné váze a krátkou kruhovou gumu s lehkým odporem.",
+  "title": "Činky, guma a kardio"
  }
 }

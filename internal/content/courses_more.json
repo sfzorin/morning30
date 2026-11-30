@@ -1,4 +1,84 @@
 {
+ "homewalking": {
+  "title": {
+   "ru": "Ходьба дома",
+   "en": "Walking at Home",
+   "tr": "Evde Yürüyüş",
+   "de": "Gehen zu Hause",
+   "es": "Caminar en casa",
+   "fr": "Marche à la maison",
+   "it": "Camminata a casa"
+  },
+  "about": {
+   "ru": "Спокойный старт для взрослых. Шаги на месте и простые движения стоя. Без прыжков и коврика, время ходьбы увеличивается постепенно.",
+   "en": "An easy start for adults. March in place and do simple standing moves, with no jumps or mat. Walking time builds gradually.",
+   "tr": "Yetişkinler için rahat bir başlangıç. Yerinde yürüyüş ve ayakta basit hareketler. Zıplama ve mat yok, yürüyüş süresi kademeli artar.",
+   "de": "Ein leichter Einstieg für Erwachsene. Gehen auf der Stelle und einfache Übungen im Stehen. Ohne Sprünge oder Matte, mit allmählich längeren Gehphasen.",
+   "es": "Un comienzo suave para adultos. Marcha en el sitio y movimientos sencillos de pie, sin saltos ni esterilla. El tiempo de marcha aumenta poco a poco.",
+   "fr": "Un début en douceur pour adultes. Marche sur place et mouvements simples debout, sans sauts ni tapis. Le temps de marche augmente progressivement.",
+   "it": "Un inizio tranquillo per adulti. Marcia sul posto e movimenti semplici in piedi, senza salti né tappetino. Il tempo di camminata aumenta gradualmente."
+  }
+ },
+ "nojumpcardio": {
+  "title": {
+   "ru": "Кардио без прыжков",
+   "en": "Cardio Without Jumps",
+   "tr": "Zıplamasız Kardiyo",
+   "de": "Cardio ohne Sprünge",
+   "es": "Cardio sin saltos",
+   "fr": "Cardio sans sauts",
+   "it": "Cardio senza salti"
+  },
+  "about": {
+   "ru": "Для взрослых, которым хочется двигаться бодрее. Приставные шаги, ходьба на месте и бой с тенью. Выбирайте темп, в котором можете говорить.",
+   "en": "For adults ready to pick up the pace. Side steps, marching and shadowboxing. Choose a pace at which you can still talk.",
+   "tr": "Temposunu artırmak isteyen yetişkinler için. Yan adımlar, yerinde yürüyüş ve gölge boksu. Konuşabileceğiniz bir tempo seçin.",
+   "de": "Für Erwachsene, die etwas schneller in Bewegung kommen möchten. Seitwärtsschritte, Gehen auf der Stelle und Schattenboxen. Wähle ein Tempo, bei dem du noch sprechen kannst.",
+   "es": "Para adultos que quieren moverse con más ritmo. Pasos laterales, marcha en el sitio y boxeo de sombra. Elige un ritmo que te permita hablar.",
+   "fr": "Pour les adultes qui veulent bouger à un rythme plus soutenu. Pas latéraux, marche sur place et boxe dans le vide. Choisissez un rythme qui vous permet de parler.",
+   "it": "Per adulti che vogliono muoversi a un ritmo più vivace. Passi laterali, marcia sul posto e pugilato a vuoto. Scegli un ritmo che ti permetta di parlare."
+  }
+ },
+ "strengthcardio": {
+  "title": {
+   "ru": "Сила и кардио дома",
+   "en": "Strength and Cardio at Home",
+   "tr": "Evde Kuvvet ve Kardiyo",
+   "de": "Kraft und Cardio zu Hause",
+   "es": "Fuerza y cardio en casa",
+   "fr": "Renforcement et cardio à la maison",
+   "it": "Forza e cardio a casa"
+  },
+  "about": {
+   "ru": "Для взрослых, которым уже привычны базовые упражнения. Шаги и бой с тенью чередуются с приседаниями и отжиманиями с колен. Без прыжков и гантелей.",
+   "en": "For adults familiar with basic exercises. Steps and shadowboxing alternate with squats and knee push-ups. No jumps or dumbbells.",
+   "tr": "Temel hareketlere alışkın yetişkinler için. Adımlar ve gölge boksu, squat ve diz üstü şınavla dönüşümlü yapılır. Zıplama ve dambıl yok.",
+   "de": "Für Erwachsene, die Grundübungen kennen. Schritte und Schattenboxen wechseln mit Kniebeugen und Liegestützen auf den Knien ab. Ohne Sprünge oder Hanteln.",
+   "es": "Para adultos que ya conocen los ejercicios básicos. Alterna pasos y boxeo de sombra con sentadillas y flexiones de rodillas. Sin saltos ni mancuernas.",
+   "fr": "Pour les adultes qui connaissent les exercices de base. Pas et boxe dans le vide alternent avec squats et pompes sur les genoux. Sans sauts ni haltères.",
+   "it": "Per adulti che conoscono gli esercizi di base. Passi e pugilato a vuoto si alternano a squat e piegamenti sulle ginocchia. Senza salti né manubri."
+  }
+ },
+ "gearcardio": {
+  "title": {
+   "ru": "Гантели, резинка и кардио",
+   "en": "Dumbbells, Band and Cardio",
+   "tr": "Dambıl, Bant ve Kardiyo",
+   "de": "Hanteln, Band und Cardio",
+   "es": "Mancuernas, banda y cardio",
+   "fr": "Haltères, élastique et cardio",
+   "it": "Manubri, elastico e cardio"
+  },
+  "about": {
+   "ru": "Силовые и кардио без прыжков. Понадобятся две гантели подходящего веса и короткая кольцевая фитнес-резинка лёгкого сопротивления.",
+   "en": "Strength and cardio without jumping. Use two dumbbells of a weight you can control and a light mini loop band.",
+   "tr": "Zıplamasız kuvvet ve kardiyo. Kontrol edebileceğin ağırlıkta iki dambıl ve hafif dirençli bir mini bant kullan.",
+   "de": "Kraft und Cardio ohne Sprünge. Du brauchst zwei gut kontrollierbare Hanteln und ein leichtes Miniband.",
+   "es": "Fuerza y cardio sin saltos. Usa dos mancuernas de un peso que puedas controlar y una minibanda circular ligera.",
+   "fr": "Renforcement et cardio sans sauts. Prévoyez deux haltères d’un poids que vous maîtrisez et un mini-élastique en boucle de faible résistance.",
+   "it": "Forza e cardio senza salti. Usa due manubri di peso gestibile e un mini elastico ad anello leggero."
+  }
+ },
  "arms30": {
   "title": {
    "ru": "Руки за 30 дней",

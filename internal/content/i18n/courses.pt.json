@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Passos de entrada, sprawls, pescoço forte sem pontes sobre a cabeça e resistência do core.",
   "title": "Luta e judô"
+ },
+ "homewalking": {
+  "about": "Um começo tranquilo para adultos. Marcha no lugar e movimentos simples em pé, sem saltos nem colchonete. O tempo de caminhada aumenta aos poucos.",
+  "title": "Caminhada em casa"
+ },
+ "nojumpcardio": {
+  "about": "Para adultos que querem se mexer num ritmo mais vivo. Passos laterais, marcha no lugar e boxe no ar. Escolha um ritmo em que ainda consiga conversar.",
+  "title": "Cardio sem saltos"
+ },
+ "strengthcardio": {
+  "about": "Para adultos que já conhecem os exercícios básicos. Passos e boxe no ar se alternam com agachamentos e flexões com apoio dos joelhos. Sem saltos nem halteres.",
+  "title": "Força e cardio em casa"
+ },
+ "gearcardio": {
+  "about": "Força e cardio sem saltos. Use dois halteres de um peso que você consiga controlar e uma faixa elástica circular leve.",
+  "title": "Halteres, faixa e cardio"
  }
 }

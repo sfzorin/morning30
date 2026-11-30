@@ -6345,5 +6345,138 @@
    "Nu te balansa repede.",
    "Nu forța amplitudinea."
   ]
+ },
+ "L27": {
+  "name": "Pas lateral cu bandă",
+  "hint": "Fă un pas scurt în lateral păstrând banda întinsă.",
+  "warning": "Folosește o bandă ușoară și intactă. Oprește-te dacă simți durere.",
+  "desc": "Un pas lateral cu bandă pentru mușchii șoldurilor și fesieri.",
+  "howTo": [
+   "Pune banda în jurul coapselor, chiar deasupra genunchilor, și îndoaie ușor picioarele.",
+   "Fă un pas scurt în lateral păstrând banda întinsă.",
+   "Adu același picior înapoi. Schimbă partea la semnal."
+  ],
+  "correct": [
+   "Ține vârfurile picioarelor îndreptate înainte.",
+   "Ține genunchii în direcția vârfurilor."
+  ],
+  "wrong": [
+   "Nu încrucișa picioarele.",
+   "Nu lăsa genunchii să cadă spre interior."
+  ],
+  "breathing": "Expiră la pas și inspiră la revenire.",
+  "safety": "Folosește o bandă ușoară și intactă. Oprește-te dacă simți durere.",
+  "voice": {
+   "start": "Pune banda în jurul coapselor, chiar deasupra genunchilor, și îndoaie ușor picioarele.",
+   "mid": [
+    "Fă un pas scurt în lateral păstrând banda întinsă."
+   ],
+   "finish": "Termină pasul și îndreaptă-te."
+  }
+ },
+ "D06": {
+  "name": "Fluturări inverse aplecat",
+  "hint": "Ține spatele lung și drept.",
+  "warning": "Alege o greutate pe care o poți controla cu tehnică bună toată seria.",
+  "desc": "Ridică brațele în lateral până la înălțimea umerilor și strânge omoplații.",
+  "howTo": [
+   "Ține câte o ganteră în fiecare mână.",
+   "Apleacă-te din șolduri, cu spatele drept și genunchii ușor îndoiți.",
+   "Lasă brațele să atârne sub umeri.",
+   "Ridică brațele în lateral până la înălțimea umerilor și strânge omoplații.",
+   "Coboară încet."
+  ],
+  "correct": [
+   "Ține spatele lung și drept.",
+   "Oprește-te la înălțimea umerilor.",
+   "Strânge omoplații.",
+   "Mișcă ambele brațe împreună."
+  ],
+  "wrong": [
+   "Nu rotunji spatele.",
+   "Nu balansa greutățile.",
+   "Nu ridica brațele peste umeri.",
+   "Nu privi în sus, încordând gâtul."
+  ],
+  "breathing": "Expiră când brațele urcă.",
+  "safety": "Alege o greutate pe care o poți controla cu tehnică bună toată seria.",
+  "voice": {
+   "start": "Ține câte o ganteră în fiecare mână.",
+   "mid": [
+    "Brațele în lateral.",
+    "Strânge omoplații."
+   ],
+   "finish": "Ridică-te și pune-le jos."
+  }
+ },
+ "D07": {
+  "name": "Genuflexiune goblet",
+  "hint": "Ține halterele la piept.",
+  "warning": "Alege o greutate pe care o poți controla cu tehnică bună toată seria.",
+  "desc": "Împinge șoldurile înapoi și îndoaie genunchii.",
+  "howTo": [
+   "Ține cele două gantere împreună în fața pieptului.",
+   "Stai cu picioarele la lățimea umerilor.",
+   "Împinge șoldurile înapoi și îndoaie genunchii.",
+   "Ține călcâiele jos și pieptul ridicat.",
+   "Ridică-te fără să lași greutățile să se ducă înainte."
+  ],
+  "correct": [
+   "Ține halterele la piept.",
+   "Ține călcâiele pe podea.",
+   "Ține genunchii deasupra degetelor de la picioare.",
+   "Ține spatele lung."
+  ],
+  "wrong": [
+   "Nu lăsa genunchii să cadă spre interior.",
+   "Nu ridica călcâiele.",
+   "Nu lăsa halterele să te tragă înainte.",
+   "Nu te săltă din poziția de jos."
+  ],
+  "breathing": "Inspiră la coborâre, expiră la ridicare.",
+  "safety": "Alege o greutate pe care o poți controla cu tehnică bună toată seria. Nu sări cu halterele. Dacă te doare un genunchi, fă genuflexiuni fără greutăți.",
+  "voice": {
+   "start": "Ține cele două gantere împreună în fața pieptului.",
+   "mid": [
+    "Călcâiele jos.",
+    "Genunchii deasupra degetelor."
+   ],
+   "finish": "Stai drept."
+  }
+ },
+ "D08": {
+  "name": "Menținere valiză",
+  "hint": "Stai ca și cum un fir te trage de creștetul capului.",
+  "warning": "Alege o greutate pe care o poți controla cu tehnică bună toată seria.",
+  "desc": "Rămâi drept: nu te înclina spre greutate și nici în partea opusă.",
+  "howTo": [
+   "Ține o ganteră într-o mână, cu brațul pe lângă coapsă.",
+   "Stai cu picioarele sub șolduri.",
+   "Rămâi drept: nu te înclina spre greutate și nici în partea opusă.",
+   "Stai nemișcat și respiră.",
+   "Schimbă mâna pentru cealaltă parte."
+  ],
+  "correct": [
+   "Stai ca și cum un fir te trage de creștetul capului.",
+   "Ține ambii umeri la același nivel.",
+   "Ține coastele liniștite.",
+   "Ține genunchii ușor îndoiți, nu blocați."
+  ],
+  "wrong": [
+   "Nu te înclina într-o parte.",
+   "Nu ridica umărul brațului cu greutate.",
+   "Nu merge și nu te salta.",
+   "Nu ține respirația."
+  ],
+  "breathing": "Respirații calme pe nas, dacă poți.",
+  "safety": "Alege o greutate pe care o poți controla cu tehnică bună toată seria. Stai pe loc. Nu merge, nu alerga și nu sări cu haltera.",
+  "voice": {
+   "start": "Ține o ganteră într-o mână, cu brațul pe lângă coapsă.",
+   "mid": [
+    "Nu te înclina.",
+    "Umerii la același nivel."
+   ],
+   "finish": "Schimbă mâna."
+  }
  }
 }

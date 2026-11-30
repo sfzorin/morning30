@@ -6345,5 +6345,138 @@
    "Đừng xoay nhanh.",
    "Đừng ép quá biên độ."
   ]
+ },
+ "L27": {
+  "name": "Bước ngang với dây vòng",
+  "hint": "Bước ngắn sang bên, giữ dây luôn căng.",
+  "warning": "Dùng dây nhẹ còn nguyên vẹn. Dừng nếu thấy đau.",
+  "desc": "Bước ngang với dây vòng để tập cơ hông và cơ mông.",
+  "howTo": [
+   "Vòng dây quanh hai đùi ngay phía trên đầu gối rồi hơi khuỵu gối.",
+   "Bước ngắn sang bên, giữ dây luôn căng.",
+   "Đưa chân vừa bước về chỗ cũ. Đổi bên khi có tín hiệu."
+  ],
+  "correct": [
+   "Hướng mũi chân về trước.",
+   "Giữ đầu gối cùng hướng với mũi chân."
+  ],
+  "wrong": [
+   "Đừng bắt chéo hai chân.",
+   "Đừng để đầu gối đổ vào trong."
+  ],
+  "breathing": "Thở ra khi bước, hít vào khi thu chân.",
+  "safety": "Dùng dây nhẹ còn nguyên vẹn. Dừng nếu thấy đau.",
+  "voice": {
+   "start": "Vòng dây quanh hai đùi ngay phía trên đầu gối rồi hơi khuỵu gối.",
+   "mid": [
+    "Bước ngắn sang bên, giữ dây luôn căng."
+   ],
+   "finish": "Kết thúc bước chân và đứng thẳng."
+  }
+ },
+ "D06": {
+  "name": "Dang tay ngược cúi người",
+  "hint": "Giữ lưng dài và phẳng.",
+  "warning": "Chọn mức tạ cho phép duy trì kỹ thuật đúng trong suốt hiệp.",
+  "desc": "Nâng hai tay sang hai bên đến ngang vai và siết xương bả vai lại.",
+  "howTo": [
+   "Cầm một quả tạ ở mỗi tay.",
+   "Gập người từ hông, lưng thẳng, đầu gối hơi mềm.",
+   "Để hai tay buông thõng dưới vai.",
+   "Nâng hai tay sang hai bên đến ngang vai và siết xương bả vai lại.",
+   "Hạ xuống từ từ."
+  ],
+  "correct": [
+   "Giữ lưng dài và phẳng.",
+   "Dừng ở ngang vai.",
+   "Siết hai xương bả vai lại.",
+   "Di chuyển hai tay cùng lúc."
+  ],
+  "wrong": [
+   "Đừng cong lưng.",
+   "Đừng vung tạ.",
+   "Đừng nâng cao hơn vai.",
+   "Đừng ngẩng đầu làm cổ bị gập."
+  ],
+  "breathing": "Thở ra khi nâng tay lên.",
+  "safety": "Chọn mức tạ cho phép duy trì kỹ thuật đúng trong suốt hiệp.",
+  "voice": {
+   "start": "Cầm một quả tạ ở mỗi tay.",
+   "mid": [
+    "Dang tay sang hai bên.",
+    "Siết hai xương bả vai."
+   ],
+   "finish": "Đứng thẳng lên và đặt tạ xuống."
+  }
+ },
+ "D07": {
+  "name": "Squat ôm tạ",
+  "hint": "Giữ tạ ở ngang ngực.",
+  "warning": "Chọn mức tạ cho phép duy trì kỹ thuật đúng trong suốt hiệp.",
+  "desc": "Đẩy hông ra sau và gập đầu gối.",
+  "howTo": [
+   "Giữ hai quả tạ sát nhau trước ngực.",
+   "Đứng hai chân rộng bằng vai.",
+   "Đẩy hông ra sau và gập đầu gối.",
+   "Giữ gót chân chạm sàn và ngực thẳng.",
+   "Đứng lên mà không để tạ bị kéo về phía trước."
+  ],
+  "correct": [
+   "Giữ tạ ở ngang ngực.",
+   "Giữ gót chân chạm sàn.",
+   "Giữ đầu gối thẳng hướng với mũi chân.",
+   "Giữ lưng dài."
+  ],
+  "wrong": [
+   "Đừng để đầu gối chụm vào trong.",
+   "Đừng nhấc gót chân.",
+   "Đừng để tạ kéo bạn đổ về phía trước.",
+   "Đừng nảy người lên từ vị trí thấp nhất."
+  ],
+  "breathing": "Hít vào khi xuống, thở ra khi lên.",
+  "safety": "Chọn mức tạ cho phép duy trì kỹ thuật đúng trong suốt hiệp. Không nhảy khi cầm tạ. Nếu đầu gối đau, hãy chuyển sang squat không tạ.",
+  "voice": {
+   "start": "Giữ hai quả tạ sát nhau trước ngực.",
+   "mid": [
+    "Gót chân chạm sàn.",
+    "Đầu gối thẳng hướng mũi chân."
+   ],
+   "finish": "Đứng thẳng."
+  }
+ },
+ "D08": {
+  "name": "Xách tạ một bên",
+  "hint": "Đứng như có sợi dây kéo đỉnh đầu lên.",
+  "warning": "Chọn mức tạ cho phép duy trì kỹ thuật đúng trong suốt hiệp.",
+  "desc": "Giữ người thẳng: đừng nghiêng về phía tạ hay ngược lại.",
+  "howTo": [
+   "Cầm một quả tạ ở một bên, tay buông dọc theo đùi.",
+   "Đứng hai chân dưới hông.",
+   "Giữ người thẳng: đừng nghiêng về phía tạ hay ngược lại.",
+   "Giữ yên và thở.",
+   "Đổi tay để tập bên còn lại."
+  ],
+  "correct": [
+   "Đứng như có sợi dây kéo đỉnh đầu lên.",
+   "Giữ hai vai ngang nhau.",
+   "Giữ xương sườn yên.",
+   "Giữ đầu gối mềm, không khóa cứng."
+  ],
+  "wrong": [
+   "Đừng nghiêng người sang một bên.",
+   "Đừng nhấc vai bên cầm tạ lên.",
+   "Đừng đi lại hay nảy người.",
+   "Đừng nín thở."
+  ],
+  "breathing": "Hít vào và thở ra bình tĩnh bằng mũi nếu có thể.",
+  "safety": "Chọn mức tạ cho phép duy trì kỹ thuật đúng trong suốt hiệp. Đứng yên tại chỗ. Không đi, chạy hay nhảy khi cầm tạ.",
+  "voice": {
+   "start": "Cầm một quả tạ ở một bên, tay buông dọc theo đùi.",
+   "mid": [
+    "Đừng nghiêng người.",
+    "Hai vai ngang nhau."
+   ],
+   "finish": "Đổi tay."
+  }
  }
 }

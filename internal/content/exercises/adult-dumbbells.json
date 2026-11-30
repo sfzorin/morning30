@@ -1,0 +1,755 @@
+[
+ {
+  "slot": "main",
+  "unit": "reps",
+  "perSide": false,
+  "kneeLoad": "none",
+  "difficulty": 2,
+  "replacement": "B05",
+  "id": "D06",
+  "equipment": true,
+  "content": {
+   "ru": {
+    "name": "Разведение гантелей в наклоне",
+    "hint": "Ровная спина, руки поднимаются до уровня плеч.",
+    "warning": "Подберите вес, с которым сохраняете технику до конца подхода.",
+    "desc": "Упражнение для задней части плеч и верха спины.",
+    "howTo": [
+     "Возьмите по гантели в каждую руку.",
+     "Слегка согните колени и наклонитесь от таза.",
+     "Разведите руки в стороны до уровня плеч.",
+     "Плавно опустите гантели."
+    ],
+    "correct": [
+     "Держите спину ровно.",
+     "Двигайте обеими руками одновременно."
+    ],
+    "wrong": [
+     "Не раскачивайте корпус.",
+     "Не поднимайте гантели выше плеч."
+    ],
+    "breathing": "Выдох, когда руки поднимаются.",
+    "safety": "Подберите вес, с которым сохраняете технику до конца подхода.",
+    "voice": {
+     "start": "Возьмите по гантели в каждую руку.",
+     "mid": [
+      "Разведите руки плавно."
+     ],
+     "finish": "Выпрямитесь и положите гантели."
+    }
+   },
+   "en": {
+    "name": "Bent-over reverse fly",
+    "hint": "Keep the back long and flat.",
+    "warning": "Choose a weight you can control with good form for the whole set.",
+    "desc": "Raise the arms out to the sides up to shoulder height and squeeze the shoulder blades.",
+    "howTo": [
+     "Hold a dumbbell in each hand.",
+     "Hinge at the hips with a straight back and soft knees.",
+     "Let the arms hang under the shoulders.",
+     "Raise the arms out to the sides up to shoulder height and squeeze the shoulder blades.",
+     "Lower slowly."
+    ],
+    "correct": [
+     "Keep the back long and flat.",
+     "Stop at shoulder height.",
+     "Squeeze the shoulder blades.",
+     "Move both arms together."
+    ],
+    "wrong": [
+     "Don't round the back.",
+     "Don't swing the weights.",
+     "Don't lift above the shoulders.",
+     "Don't look up and crunch the neck."
+    ],
+    "breathing": "Exhale as the arms rise.",
+    "safety": "Choose a weight you can control with good form for the whole set.",
+    "voice": {
+     "start": "Hold a dumbbell in each hand.",
+     "mid": [
+      "Arms out to the sides.",
+      "Squeeze the shoulder blades."
+     ],
+     "finish": "Stand up and put them down."
+    }
+   },
+   "tr": {
+    "name": "Eğilerek reverse fly",
+    "hint": "Sırt uzun ve düz.",
+    "warning": "Set boyunca formunu koruyabileceğin bir ağırlık seç.",
+    "desc": "Kolları yanlara omuz hizasına kadar kaldır ve kürek kemiklerini sık.",
+    "howTo": [
+     "Her eline bir dambıl al.",
+     "Kalçadan eğil, sırt düz, dizler yumuşak.",
+     "Kollar omuzların altında sarksın.",
+     "Kolları yanlara omuz hizasına kadar kaldır ve kürek kemiklerini sık.",
+     "Yavaşça indir."
+    ],
+    "correct": [
+     "Sırt uzun ve düz.",
+     "Omuz hizasında dur.",
+     "Kürek kemiklerini sık.",
+     "İki kol birlikte."
+    ],
+    "wrong": [
+     "Sırtı kamburlaştırma.",
+     "Ağırlıkları savurma.",
+     "Omuzların üzerine çıkarma.",
+     "Başını kaldırma."
+    ],
+    "breathing": "Kollar kalkarken nefes ver.",
+    "safety": "Set boyunca formunu koruyabileceğin bir ağırlık seç.",
+    "voice": {
+     "start": "Her eline bir dambıl al.",
+     "mid": [
+      "Kollar yana.",
+      "Kürek kemiklerini sık."
+     ],
+     "finish": "Doğrul ve bırak."
+    }
+   },
+   "de": {
+    "name": "Reverse Fly im Vornüberbeugen",
+    "hint": "Den Rücken lang und flach halten.",
+    "warning": "Wähle ein Gewicht, mit dem die Technik über den ganzen Satz sauber bleibt.",
+    "desc": "Die Arme seitlich bis auf Schulterhöhe heben und die Schulterblätter zusammenziehen.",
+    "howTo": [
+     "Nimm eine Hantel in jede Hand.",
+     "Aus der Hüfte beugen, Rücken gerade, Knie weich.",
+     "Die Arme hängen unter den Schultern.",
+     "Die Arme seitlich bis auf Schulterhöhe heben und die Schulterblätter zusammenziehen.",
+     "Langsam senken."
+    ],
+    "correct": [
+     "Den Rücken lang und flach halten.",
+     "Bei Schulterhöhe stoppen.",
+     "Die Schulterblätter zusammenziehen.",
+     "Beide Arme zusammen bewegen."
+    ],
+    "wrong": [
+     "Mach den Rücken nicht rund.",
+     "Schwing die Gewichte nicht.",
+     "Heb nicht über Schulterhöhe.",
+     "Heb den Kopf nicht."
+    ],
+    "breathing": "Ausatmen, wenn die Arme steigen.",
+    "safety": "Wähle ein Gewicht, mit dem die Technik über den ganzen Satz sauber bleibt.",
+    "voice": {
+     "start": "Nimm eine Hantel in jede Hand.",
+     "mid": [
+      "Arme zur Seite.",
+      "Schulterblätter zusammen."
+     ],
+     "finish": "Aufrichten und ablegen."
+    }
+   },
+   "es": {
+    "name": "Aperturas invertidas inclinadas",
+    "hint": "Espalda larga y plana.",
+    "warning": "Elige un peso que puedas controlar con buena técnica durante toda la serie.",
+    "desc": "Sube los brazos a los lados hasta la altura de los hombros y junta las escápulas.",
+    "howTo": [
+     "Sujeta una mancuerna en cada mano.",
+     "Inclínate desde las caderas, espalda recta, rodillas blandas.",
+     "Los brazos cuelgan bajo los hombros.",
+     "Sube los brazos a los lados hasta la altura de los hombros y junta las escápulas.",
+     "Baja despacio."
+    ],
+    "correct": [
+     "Espalda larga y plana.",
+     "Para a la altura de los hombros.",
+     "Junta las escápulas.",
+     "Los dos brazos a la vez."
+    ],
+    "wrong": [
+     "No redondees la espalda.",
+     "No balancees el peso.",
+     "No subas por encima de los hombros.",
+     "No levantes la cabeza."
+    ],
+    "breathing": "Exhala al subir los brazos.",
+    "safety": "Elige un peso que puedas controlar con buena técnica durante toda la serie.",
+    "voice": {
+     "start": "Sujeta una mancuerna en cada mano.",
+     "mid": [
+      "Brazos a los lados.",
+      "Junta las escápulas."
+     ],
+     "finish": "Levántate y déjalas."
+    }
+   },
+   "fr": {
+    "name": "Oiseau penché",
+    "hint": "Dos long et plat.",
+    "warning": "Choisissez une charge que vous maîtrisez en gardant le bon geste pendant toute la série.",
+    "desc": "Élève les bras sur les côtés jusqu'à hauteur d'épaules et serre les omoplates.",
+    "howTo": [
+     "Prenez un haltère dans chaque main.",
+     "Penche-toi depuis les hanches, dos droit, genoux souples.",
+     "Les bras pendent sous les épaules.",
+     "Élève les bras sur les côtés jusqu'à hauteur d'épaules et serre les omoplates.",
+     "Redescends lentement."
+    ],
+    "correct": [
+     "Dos long et plat.",
+     "S'arrêter à hauteur d'épaules.",
+     "Serrer les omoplates.",
+     "Les deux bras ensemble."
+    ],
+    "wrong": [
+     "Ne rondis pas le dos.",
+     "Ne balance pas les poids.",
+     "Ne monte pas au-dessus des épaules.",
+     "Ne relève pas la tête."
+    ],
+    "breathing": "Expire quand les bras montent.",
+    "safety": "Choisissez une charge que vous maîtrisez en gardant le bon geste pendant toute la série.",
+    "voice": {
+     "start": "Prenez un haltère dans chaque main.",
+     "mid": [
+      "Bras sur les côtés.",
+      "Serre les omoplates."
+     ],
+     "finish": "Redresse-toi et pose-les."
+    }
+   },
+   "it": {
+    "name": "Reverse fly piegato",
+    "hint": "Schiena lunga e piatta.",
+    "warning": "Scegli un peso che puoi controllare con una buona tecnica per tutta la serie.",
+    "desc": "Alza le braccia ai lati fino all'altezza delle spalle e stringi le scapole.",
+    "howTo": [
+     "Prendi un manubrio in ogni mano.",
+     "Piega dalle anche, schiena dritta, ginocchia morbide.",
+     "Le braccia pendono sotto le spalle.",
+     "Alza le braccia ai lati fino all'altezza delle spalle e stringi le scapole.",
+     "Scendi lentamente."
+    ],
+    "correct": [
+     "Schiena lunga e piatta.",
+     "Fermati all'altezza delle spalle.",
+     "Stringi le scapole.",
+     "Entrambe le braccia insieme."
+    ],
+    "wrong": [
+     "Non arrotondare la schiena.",
+     "Non dondolare i pesi.",
+     "Non salire sopra le spalle.",
+     "Non alzare la testa."
+    ],
+    "breathing": "Espira quando le braccia salgono.",
+    "safety": "Scegli un peso che puoi controllare con una buona tecnica per tutta la serie.",
+    "voice": {
+     "start": "Prendi un manubrio in ogni mano.",
+     "mid": [
+      "Braccia ai lati.",
+      "Stringi le scapole."
+     ],
+     "finish": "Rialzati e appoggiali."
+    }
+   }
+  }
+ },
+ {
+  "slot": "main",
+  "unit": "reps",
+  "perSide": false,
+  "kneeLoad": "medium",
+  "difficulty": 2,
+  "replacement": "L10",
+  "id": "D07",
+  "equipment": true,
+  "content": {
+   "ru": {
+    "name": "Присед с гантелями у груди",
+    "hint": "Гантели у груди, пятки остаются на полу.",
+    "warning": "Подберите вес, с которым сохраняете технику до конца подхода.",
+    "desc": "Приседание с гантелями у груди для мышц ног и ягодиц.",
+    "howTo": [
+     "Держите две гантели вместе у груди.",
+     "Поставьте стопы примерно на ширине плеч.",
+     "Отведите таз назад и согните колени.",
+     "Плавно выпрямитесь, сохраняя гантели у груди."
+    ],
+    "correct": [
+     "Пятки на полу.",
+     "Колени движутся по линии носков."
+    ],
+    "wrong": [
+     "Не заваливайте колени внутрь.",
+     "Не выносите гантели вперёд."
+    ],
+    "breathing": "Вдох вниз, выдох вверх.",
+    "safety": "Подберите вес, с которым сохраняете технику до конца подхода. При боли остановитесь.",
+    "voice": {
+     "start": "Держите две гантели вместе у груди.",
+     "mid": [
+      "Пятки на полу."
+     ],
+     "finish": "Выпрямитесь и положите гантели."
+    }
+   },
+   "en": {
+    "name": "Goblet squat",
+    "hint": "Keep the dumbbells at the chest.",
+    "warning": "Choose a weight you can control with good form for the whole set.",
+    "desc": "Sit the hips back and bend the knees.",
+    "howTo": [
+     "Hold two dumbbells together at your chest.",
+     "Stand with feet about shoulder-width apart.",
+     "Sit the hips back and bend the knees.",
+     "Keep the heels down and the chest tall.",
+     "Stand up without letting the weights drift forward."
+    ],
+    "correct": [
+     "Keep the dumbbells at the chest.",
+     "Keep the heels on the floor.",
+     "Keep the knees over the toes.",
+     "Keep the back long."
+    ],
+    "wrong": [
+     "Don't let the knees cave in.",
+     "Don't lift the heels.",
+     "Don't let the dumbbells pull you forward.",
+     "Don't bounce out of the bottom."
+    ],
+    "breathing": "Inhale down, exhale up.",
+    "safety": "Choose a weight you can control with good form for the whole set. Don't jump with the dumbbells. If a knee hurts, switch to a bodyweight squat.",
+    "voice": {
+     "start": "Hold two dumbbells together at your chest.",
+     "mid": [
+      "Heels down.",
+      "Knees over the toes."
+     ],
+     "finish": "Stand tall."
+    }
+   },
+   "tr": {
+    "name": "Goblet squat",
+    "hint": "Dambıllar göğüste kalsın.",
+    "warning": "Set boyunca formunu koruyabileceğin bir ağırlık seç.",
+    "desc": "Kalçayı geri at, dizleri bük.",
+    "howTo": [
+     "İki dambılı göğsünün önünde birleştir.",
+     "Ayaklar yaklaşık omuz genişliğinde.",
+     "Kalçayı geri at, dizleri bük.",
+     "Topuklar yerde, göğüs açık.",
+     "Ağırlıklar öne kaçmadan kalk."
+    ],
+    "correct": [
+     "Dambıllar göğüste kalsın.",
+     "Topuklar yerde.",
+     "Dizler ayak ucuyla aynı yönde.",
+     "Sırt uzun."
+    ],
+    "wrong": [
+     "Dizleri içe düşürme.",
+     "Topukları kaldırma.",
+     "Dambılların seni öne çekmesine izin verme.",
+     "Alttan zıplama."
+    ],
+    "breathing": "İnerken nefes al, kalkarken ver.",
+    "safety": "Set boyunca formunu koruyabileceğin bir ağırlık seç. Dambıllarla zıplama. Diz ağırırsa ağırlıksız squat.",
+    "voice": {
+     "start": "İki dambılı göğsünün önünde birleştir.",
+     "mid": [
+      "Topuklar yerde.",
+      "Dizler ayak ucunda."
+     ],
+     "finish": "Dik dur."
+    }
+   },
+   "de": {
+    "name": "Goblet-Kniebeuge",
+    "hint": "Hanteln bleiben an der Brust.",
+    "warning": "Wähle ein Gewicht, mit dem die Technik über den ganzen Satz sauber bleibt.",
+    "desc": "Becken nach hinten, Knie beugen.",
+    "howTo": [
+     "Halte beide Hanteln zusammen vor der Brust.",
+     "Füße etwa schulterbreit.",
+     "Becken nach hinten, Knie beugen.",
+     "Fersen am Boden, Brust offen.",
+     "Aufrichten, ohne dass die Hanteln nach vorn ziehen."
+    ],
+    "correct": [
+     "Hanteln bleiben an der Brust.",
+     "Fersen am Boden.",
+     "Knie über den Zehen.",
+     "Rücken lang."
+    ],
+    "wrong": [
+     "Knie nicht nach innen fallen lassen.",
+     "Fersen nicht heben.",
+     "Hanteln nicht nach vorn ziehen lassen.",
+     "Nicht aus der Tiefe springen."
+    ],
+    "breathing": "Einatmen nach unten, ausatmen nach oben.",
+    "safety": "Wähle ein Gewicht, mit dem die Technik über den ganzen Satz sauber bleibt. Nicht mit Hanteln springen. Bei Knieschmerz Körpergewicht-Kniebeuge.",
+    "voice": {
+     "start": "Halte beide Hanteln zusammen vor der Brust.",
+     "mid": [
+      "Fersen unten.",
+      "Knie über den Zehen."
+     ],
+     "finish": "Aufrichten."
+    }
+   },
+   "es": {
+    "name": "Sentadilla goblet",
+    "hint": "Las mancuernas siguen en el pecho.",
+    "warning": "Elige un peso que puedas controlar con buena técnica durante toda la serie.",
+    "desc": "Caderas atrás y dobla las rodillas.",
+    "howTo": [
+     "Sujeta las dos mancuernas juntas delante del pecho.",
+     "Pies más o menos a la anchura de los hombros.",
+     "Caderas atrás y dobla las rodillas.",
+     "Talones en el suelo, pecho alto.",
+     "Levántate sin dejar que el peso se vaya hacia delante."
+    ],
+    "correct": [
+     "Las mancuernas siguen en el pecho.",
+     "Talones en el suelo.",
+     "Rodillas en la línea de los pies.",
+     "Espalda larga."
+    ],
+    "wrong": [
+     "No dejes que las rodillas se hundan hacia dentro.",
+     "No levantes los talones.",
+     "No dejes que las mancuernas te tiren hacia delante.",
+     "No rebotes abajo."
+    ],
+    "breathing": "Inhala al bajar, exhala al subir.",
+    "safety": "Elige un peso que puedas controlar con buena técnica durante toda la serie. No saltes con las mancuernas. Si duele la rodilla, sentadilla sin peso.",
+    "voice": {
+     "start": "Sujeta las dos mancuernas juntas delante del pecho.",
+     "mid": [
+      "Talones abajo.",
+      "Rodillas en línea."
+     ],
+     "finish": "Ponte derecho."
+    }
+   },
+   "fr": {
+    "name": "Squat goblet",
+    "hint": "Haltères contre la poitrine.",
+    "warning": "Choisissez une charge que vous maîtrisez en gardant le bon geste pendant toute la série.",
+    "desc": "Recule les hanches et plie les genoux.",
+    "howTo": [
+     "Tenez les deux haltères ensemble devant la poitrine.",
+     "Pieds à peu près à largeur d'épaules.",
+     "Recule les hanches et plie les genoux.",
+     "Talons au sol, poitrine ouverte.",
+     "Remonte sans laisser les poids partir en avant."
+    ],
+    "correct": [
+     "Haltères contre la poitrine.",
+     "Talons au sol.",
+     "Genoux dans l'axe des orteils.",
+     "Dos long."
+    ],
+    "wrong": [
+     "Ne laisse pas les genoux rentrer.",
+     "Ne lève pas les talons.",
+     "Ne te laisse pas tirer en avant.",
+     "Ne rebondis pas en bas."
+    ],
+    "breathing": "Inspire en descendant, expire en montant.",
+    "safety": "Choisissez une charge que vous maîtrisez en gardant le bon geste pendant toute la série. Ne saute pas avec les haltères. Si le genou fait mal, squat sans poids.",
+    "voice": {
+     "start": "Tenez les deux haltères ensemble devant la poitrine.",
+     "mid": [
+      "Talons au sol.",
+      "Genoux dans l'axe."
+     ],
+     "finish": "Tiens-toi droit."
+    }
+   },
+   "it": {
+    "name": "Goblet squat",
+    "hint": "I manubri restano al petto.",
+    "warning": "Scegli un peso che puoi controllare con una buona tecnica per tutta la serie.",
+    "desc": "Anche indietro e piega le ginocchia.",
+    "howTo": [
+     "Tieni i due manubri uniti davanti al petto.",
+     "Piedi circa alla larghezza delle spalle.",
+     "Anche indietro e piega le ginocchia.",
+     "Talloni a terra, petto aperto.",
+     "Risali senza far andare i pesi in avanti."
+    ],
+    "correct": [
+     "I manubri restano al petto.",
+     "Talloni a terra.",
+     "Ginocchia in linea con le punte.",
+     "Schiena lunga."
+    ],
+    "wrong": [
+     "Non far cadere le ginocchia verso l'interno.",
+     "Non staccare i talloni.",
+     "Non farti trascinare in avanti.",
+     "Non rimbalzare dal basso."
+    ],
+    "breathing": "Inspira in discesa, espira in salita.",
+    "safety": "Scegli un peso che puoi controllare con una buona tecnica per tutta la serie. Non saltare con i manubri. Se il ginocchio fa male, squat a corpo libero.",
+    "voice": {
+     "start": "Tieni i due manubri uniti davanti al petto.",
+     "mid": [
+      "Talloni a terra.",
+      "Ginocchia in linea."
+     ],
+     "finish": "Stai dritto."
+    }
+   }
+  }
+ },
+ {
+  "slot": "main",
+  "unit": "seconds",
+  "perSide": true,
+  "kneeLoad": "none",
+  "difficulty": 2,
+  "replacement": "C07",
+  "id": "D08",
+  "equipment": true,
+  "content": {
+   "ru": {
+    "name": "Удержание гантели в одной руке",
+    "hint": "Плечи на одном уровне, корпус ровный.",
+    "warning": "Подберите вес, с которым сохраняете технику до конца подхода.",
+    "desc": "Стойка с гантелью сбоку для устойчивости корпуса.",
+    "howTo": [
+     "Возьмите гантель в одну руку и опустите руку вдоль бедра.",
+     "Поставьте стопы под тазом и слегка согните колени.",
+     "Стойте ровно и спокойно дышите.",
+     "По сигналу смените руку."
+    ],
+    "correct": [
+     "Плечи на одном уровне.",
+     "Стопы остаются на полу."
+    ],
+    "wrong": [
+     "Не наклоняйте корпус.",
+     "Не поднимайте плечо с гантелью."
+    ],
+    "breathing": "Спокойный вдох и выдох.",
+    "safety": "Подберите вес, с которым сохраняете технику до конца подхода. Удерживайте гантель стоя на месте.",
+    "voice": {
+     "start": "Возьмите гантель в одну руку и опустите руку вдоль бедра.",
+     "mid": [
+      "Плечи ровно."
+     ],
+     "finish": "Аккуратно положите гантель."
+    }
+   },
+   "en": {
+    "name": "Suitcase hold",
+    "hint": "Stand as if a string pulls the crown up.",
+    "warning": "Choose a weight you can control with good form for the whole set.",
+    "desc": "Stay tall: don't lean toward the weight or away from it.",
+    "howTo": [
+     "Hold one dumbbell at your side with your arm by your thigh.",
+     "Stand with feet under the hips.",
+     "Stay tall: don't lean toward the weight or away from it.",
+     "Hold still and breathe.",
+     "Switch hands for the other side."
+    ],
+    "correct": [
+     "Stand as if a string pulls the crown up.",
+     "Keep both shoulders level.",
+     "Keep the ribs quiet.",
+     "Keep the knees soft, not locked."
+    ],
+    "wrong": [
+     "Don't lean sideways.",
+     "Don't hike the shoulder of the weighted arm.",
+     "Don't walk or bounce.",
+     "Don't hold your breath."
+    ],
+    "breathing": "Calm breaths in and out through the nose if you can.",
+    "safety": "Choose a weight you can control with good form for the whole set. Stand in place. Don't walk, run or jump with the dumbbell.",
+    "voice": {
+     "start": "Hold one dumbbell at your side with your arm by your thigh.",
+     "mid": [
+      "Don't lean.",
+      "Shoulders level."
+     ],
+     "finish": "Switch hands."
+    }
+   },
+   "tr": {
+    "name": "Valiz tutuşu",
+    "hint": "Tepe yukarı.",
+    "warning": "Set boyunca formunu koruyabileceğin bir ağırlık seç.",
+    "desc": "Dik dur: ne ağırlığa ne karşı tarafa yat.",
+    "howTo": [
+     "Bir dambılı yanında tut, kolun uyluğunun yanında kalsın.",
+     "Ayaklar kalçanın altında.",
+     "Dik dur: ne ağırlığa ne karşı tarafa yat.",
+     "Hareketsiz tut ve nefes al.",
+     "Sonra el değiştir."
+    ],
+    "correct": [
+     "Tepe yukarı.",
+     "Omuzlar aynı seviyede.",
+     "Kaburgalar sakin.",
+     "Dizler yumuşak, kilitli değil."
+    ],
+    "wrong": [
+     "Yana yatma.",
+     "Dambıllı omuzu kaldırma.",
+     "Yürüme veya zıplama.",
+     "Nefesi tutma."
+    ],
+    "breathing": "Sakin nefes.",
+    "safety": "Set boyunca formunu koruyabileceğin bir ağırlık seç. Yerinde dur. Dambılla yürüme, koşma, zıplama.",
+    "voice": {
+     "start": "Bir dambılı yanında tut, kolun uyluğunun yanında kalsın.",
+     "mid": [
+      "Yana yatma.",
+      "Omuzlar eşit."
+     ],
+     "finish": "El değiştir."
+    }
+   },
+   "de": {
+    "name": "Kofferhalten",
+    "hint": "Scheitel nach oben.",
+    "warning": "Wähle ein Gewicht, mit dem die Technik über den ganzen Satz sauber bleibt.",
+    "desc": "Aufrecht bleiben: nicht zum Gewicht und nicht weglehnen.",
+    "howTo": [
+     "Halte eine Hantel seitlich am Oberschenkel.",
+     "Füße unter der Hüfte.",
+     "Aufrecht bleiben: nicht zum Gewicht und nicht weglehnen.",
+     "Stillhalten und atmen.",
+     "Dann die Hand wechseln."
+    ],
+    "correct": [
+     "Scheitel nach oben.",
+     "Schultern auf einer Höhe.",
+     "Rippen ruhig.",
+     "Knie weich, nicht durchgedrückt."
+    ],
+    "wrong": [
+     "Nicht zur Seite lehnen.",
+     "Die belastete Schulter nicht hochziehen.",
+     "Nicht gehen oder hüpfen.",
+     "Nicht die Luft anhalten."
+    ],
+    "breathing": "Ruhig ein- und ausatmen.",
+    "safety": "Wähle ein Gewicht, mit dem die Technik über den ganzen Satz sauber bleibt. Auf der Stelle stehen. Nicht gehen, laufen oder springen mit der Hantel.",
+    "voice": {
+     "start": "Halte eine Hantel seitlich am Oberschenkel.",
+     "mid": [
+      "Nicht lehnen.",
+      "Schultern eben."
+     ],
+     "finish": "Hand wechseln."
+    }
+   },
+   "es": {
+    "name": "Sostén de maleta",
+    "hint": "Coronilla hacia arriba.",
+    "warning": "Elige un peso que puedas controlar con buena técnica durante toda la serie.",
+    "desc": "Mantente alto: no te inclines hacia el peso ni hacia el otro lado.",
+    "howTo": [
+     "Sujeta una mancuerna a un lado, con el brazo junto al muslo.",
+     "Pies bajo las caderas.",
+     "Mantente alto: no te inclines hacia el peso ni hacia el otro lado.",
+     "Quédate quieto y respira.",
+     "Cambia de mano."
+    ],
+    "correct": [
+     "Coronilla hacia arriba.",
+     "Hombros a la misma altura.",
+     "Costillas quietas.",
+     "Rodillas blandas, no bloqueadas."
+    ],
+    "wrong": [
+     "No te inclines de lado.",
+     "No subas el hombro de la mancuerna.",
+     "No camines ni rebotes.",
+     "No aguantes la respiración."
+    ],
+    "breathing": "Respiración calmada.",
+    "safety": "Elige un peso que puedas controlar con buena técnica durante toda la serie. Quédate en el sitio. No camines, corras ni saltes con la mancuerna.",
+    "voice": {
+     "start": "Sujeta una mancuerna a un lado, con el brazo junto al muslo.",
+     "mid": [
+      "No te inclines.",
+      "Hombros nivelados."
+     ],
+     "finish": "Cambia de mano."
+    }
+   },
+   "fr": {
+    "name": "Hold valise",
+    "hint": "Sommet du crâne vers le haut.",
+    "warning": "Choisissez une charge que vous maîtrisez en gardant le bon geste pendant toute la série.",
+    "desc": "Reste grand : ne penche ni vers le poids ni de l'autre côté.",
+    "howTo": [
+     "Tenez un haltère d’un côté, le bras le long de la cuisse.",
+     "Pieds sous les hanches.",
+     "Reste grand : ne penche ni vers le poids ni de l'autre côté.",
+     "Reste immobile et respire.",
+     "Change de main."
+    ],
+    "correct": [
+     "Sommet du crâne vers le haut.",
+     "Épaules au même niveau.",
+     "Côtes calmes.",
+     "Genoux souples, pas verrouillés."
+    ],
+    "wrong": [
+     "Ne penche pas sur le côté.",
+     "Ne hausse pas l'épaule du côté chargé.",
+     "Ne marche pas et ne rebondis pas.",
+     "Ne bloque pas ta respiration."
+    ],
+    "breathing": "Respiration calme.",
+    "safety": "Choisissez une charge que vous maîtrisez en gardant le bon geste pendant toute la série. Reste sur place. Ne marche pas, ne cours pas, ne saute pas avec l'haltère.",
+    "voice": {
+     "start": "Tenez un haltère d’un côté, le bras le long de la cuisse.",
+     "mid": [
+      "Ne penche pas.",
+      "Épaules au même niveau."
+     ],
+     "finish": "Change de main."
+    }
+   },
+   "it": {
+    "name": "Tenuta valigia",
+    "hint": "Cima della testa verso l'alto.",
+    "warning": "Scegli un peso che puoi controllare con una buona tecnica per tutta la serie.",
+    "desc": "Resta alto: non piegarti verso il peso né dall'altra parte.",
+    "howTo": [
+     "Tieni un manubrio al fianco, con il braccio lungo la coscia.",
+     "Piedi sotto i fianchi.",
+     "Resta alto: non piegarti verso il peso né dall'altra parte.",
+     "Resta fermo e respira.",
+     "Poi cambia mano."
+    ],
+    "correct": [
+     "Cima della testa verso l'alto.",
+     "Spalle alla stessa altezza.",
+     "Costole calme.",
+     "Ginocchia morbide, non bloccate."
+    ],
+    "wrong": [
+     "Non piegarti di lato.",
+     "Non alzare la spalla del manubrio.",
+     "Non camminare né rimbalzare.",
+     "Non trattenere il respiro."
+    ],
+    "breathing": "Respiro calmo.",
+    "safety": "Scegli un peso che puoi controllare con una buona tecnica per tutta la serie. Resta sul posto. Non camminare, correre o saltare con il manubrio.",
+    "voice": {
+     "start": "Tieni un manubrio al fianco, con il braccio lungo la coscia.",
+     "mid": [
+      "Non piegarti.",
+      "Spalle in linea."
+     ],
+     "finish": "Cambia mano."
+    }
+   }
+  }
+ }
+]

@@ -6345,5 +6345,138 @@
    "Älä heiluta nopeasti.",
    "Älä pakota liikelaajuutta."
   ]
+ },
+ "L27": {
+  "name": "Sivuaskel kuminauhalla",
+  "hint": "Ota lyhyt askel sivulle ja pidä nauha kireällä.",
+  "warning": "Käytä ehjää, kevyttä nauhaa. Lopeta, jos tunnet kipua.",
+  "desc": "Sivuaskel kuminauhalla harjoittaa lonkien ja pakaroiden lihaksia.",
+  "howTo": [
+   "Aseta nauha reisien ympärille polvien yläpuolelle ja koukista polvia hieman.",
+   "Ota lyhyt askel sivulle ja pidä nauha kireällä.",
+   "Palauta sama jalka. Vaihda puolta merkistä."
+  ],
+  "correct": [
+   "Pidä varpaat eteenpäin.",
+   "Pidä polvet varpaiden suuntaisina."
+  ],
+  "wrong": [
+   "Älä risti jalkoja.",
+   "Älä anna polvien painua sisäänpäin."
+  ],
+  "breathing": "Hengitä askeltaessa ulos ja palatessa sisään.",
+  "safety": "Käytä ehjää, kevyttä nauhaa. Lopeta, jos tunnet kipua.",
+  "voice": {
+   "start": "Aseta nauha reisien ympärille polvien yläpuolelle ja koukista polvia hieman.",
+   "mid": [
+    "Ota lyhyt askel sivulle ja pidä nauha kireällä."
+   ],
+   "finish": "Viimeistele askel ja nouse suoraksi."
+  }
+ },
+ "D06": {
+  "name": "Etunojassa käänteinen levitys",
+  "hint": "Pidä selkä pitkänä ja suorana.",
+  "warning": "Valitse paino, jolla hyvä tekniikka säilyy koko sarjan ajan.",
+  "desc": "Nosta kädet sivuille hartiakorkeuteen ja purista lapaluita yhteen.",
+  "howTo": [
+   "Ota käsipaino kumpaankin käteen.",
+   "Taivuta lantiosta, selkä suorana ja polvet pehmeinä.",
+   "Anna käsien roikkua hartioiden alla.",
+   "Nosta kädet sivuille hartiakorkeuteen ja purista lapaluita yhteen.",
+   "Laske hitaasti."
+  ],
+  "correct": [
+   "Pidä selkä pitkänä ja suorana.",
+   "Pysäytä liike hartiakorkeudelle.",
+   "Purista lapaluita yhteen.",
+   "Liikuta molempia käsiä yhdessä."
+  ],
+  "wrong": [
+   "Älä pyöristä selkää.",
+   "Älä heiluta painoja.",
+   "Älä nosta hartioiden yläpuolelle.",
+   "Älä katso ylös niskaa rutistaen."
+  ],
+  "breathing": "Hengitä ulos, kun kädet nousevat.",
+  "safety": "Valitse paino, jolla hyvä tekniikka säilyy koko sarjan ajan.",
+  "voice": {
+   "start": "Ota käsipaino kumpaankin käteen.",
+   "mid": [
+    "Kädet sivuille.",
+    "Purista lapaluita yhteen."
+   ],
+   "finish": "Nouse ylös ja laske painot alas."
+  }
+ },
+ "D07": {
+  "name": "Goblet-kyykky",
+  "hint": "Pidä käsipainot rinnan edessä.",
+  "warning": "Valitse paino, jolla hyvä tekniikka säilyy koko sarjan ajan.",
+  "desc": "Työnnä lantiota taakse ja taivuta polvia.",
+  "howTo": [
+   "Pidä käsipainot yhdessä rinnan edessä.",
+   "Seiso jalat noin hartioiden leveydellä.",
+   "Työnnä lantiota taakse ja taivuta polvia.",
+   "Pidä kantapäät maassa ja rinta pystyssä.",
+   "Nouse ylös antamatta painojen vetää eteen."
+  ],
+  "correct": [
+   "Pidä käsipainot rinnan edessä.",
+   "Pidä kantapäät lattiassa.",
+   "Pidä polvet varpaiden päällä.",
+   "Pidä selkä pitkänä."
+  ],
+  "wrong": [
+   "Älä anna polvien painua sisäänpäin.",
+   "Älä nosta kantapäitä.",
+   "Älä anna käsipainojen vetää itseäsi eteen.",
+   "Älä kimmota ylös alaasennosta."
+  ],
+  "breathing": "Hengitä sisään alas mennessä, ulos ylös noustessa.",
+  "safety": "Valitse paino, jolla hyvä tekniikka säilyy koko sarjan ajan. Älä hyppää käsipainojen kanssa. Jos polveen sattuu, tee kyykky ilman painoja.",
+  "voice": {
+   "start": "Pidä käsipainot yhdessä rinnan edessä.",
+   "mid": [
+    "Kantapäät alas.",
+    "Polvet varpaiden päällä."
+   ],
+   "finish": "Seiso suorana."
+  }
+ },
+ "D08": {
+  "name": "Matkalaukkukanto",
+  "hint": "Seiso kuin naru vetäisi päälakea ylöspäin.",
+  "warning": "Valitse paino, jolla hyvä tekniikka säilyy koko sarjan ajan.",
+  "desc": "Pysy suorana: älä nojaa painoa kohti äläkä siitä poispäin.",
+  "howTo": [
+   "Pidä yhtä käsipainoa sivulla, käsivarsi reiden vieressä.",
+   "Seiso jalat lantion alla.",
+   "Pysy suorana: älä nojaa painoa kohti äläkä siitä poispäin.",
+   "Pysy paikallaan ja hengitä.",
+   "Vaihda kättä toista puolta varten."
+  ],
+  "correct": [
+   "Seiso kuin naru vetäisi päälakea ylöspäin.",
+   "Pidä molemmat hartiat samalla tasolla.",
+   "Pidä kylkiluut rauhallisina.",
+   "Pidä polvet pehmeinä, älä lukitse niitä."
+  ],
+  "wrong": [
+   "Älä nojaa sivulle.",
+   "Älä nosta painoa kantavan käden hartiaa.",
+   "Älä kävele tai pomppaa.",
+   "Älä pidätä hengitystä."
+  ],
+  "breathing": "Rauhallisia hengityksiä sisään ja ulos nenän kautta, jos pystyt.",
+  "safety": "Valitse paino, jolla hyvä tekniikka säilyy koko sarjan ajan. Seiso paikallasi. Älä kävele, juokse tai hyppää käsipainon kanssa.",
+  "voice": {
+   "start": "Pidä yhtä käsipainoa sivulla, käsivarsi reiden vieressä.",
+   "mid": [
+    "Älä nojaa.",
+    "Hartiat samalla tasolla."
+   ],
+   "finish": "Vaihda kättä."
+  }
  }
 }

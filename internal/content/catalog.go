@@ -35,6 +35,12 @@ type ReadyProgram struct {
 	Build    func() Resolved
 }
 
+// InCategory reports whether the catalog should show the program in a section.
+// The empty category is the unfiltered catalog.
+func (p ReadyProgram) InCategory(category string) bool {
+	return category == "" || p.Category == category || (p.Key == "kids30" && category == CatStart)
+}
+
 // TitleIn returns the title in language l, falling back to English.
 func (p ReadyProgram) TitleIn(l string) string {
 	if t := p.Title[l]; t != "" {
@@ -91,7 +97,7 @@ var jumpIDs = map[string]bool{"J01": true, "J03": true, "J05": true, "J06": true
 func IsJump(id string) bool { return jumpIDs[id] || bundledDefs[id].Jumps }
 
 // NeedsEquipment reports whether a built-in exercise needs equipment: the
-// light dumbbells of the D group, or a bundled exercise that says so.
+// dumbbells of the D group, or a bundled exercise that says so.
 func NeedsEquipment(id string) bool {
 	return (len(id) == 3 && id[0] == 'D') || bundledDefs[id].Equipment
 }

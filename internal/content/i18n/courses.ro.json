@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Pași de atac, sprawl, un gât puternic fără poduri pe cap și rezistența trunchiului.",
   "title": "Lupte și judo"
+ },
+ "homewalking": {
+  "about": "Un început lejer pentru adulți. Mers pe loc și mișcări simple în picioare, fără sărituri sau saltea. Durata mersului crește treptat.",
+  "title": "Mers pe jos acasă"
+ },
+ "nojumpcardio": {
+  "about": "Pentru adulții care vor un ritm mai alert. Pași laterali, mers pe loc și box în aer. Alege un ritm la care încă poți vorbi.",
+  "title": "Cardio fără sărituri"
+ },
+ "strengthcardio": {
+  "about": "Pentru adulții familiarizați cu exercițiile de bază. Pașii și boxul în aer alternează cu genuflexiuni și flotări pe genunchi. Fără sărituri sau gantere.",
+  "title": "Forță și cardio acasă"
+ },
+ "gearcardio": {
+  "about": "Forță și cardio fără sărituri. Folosește două gantere de o greutate pe care o poți controla și o bandă circulară scurtă, cu rezistență ușoară.",
+  "title": "Gantere, bandă și cardio"
  }
 }

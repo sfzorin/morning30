@@ -6345,5 +6345,138 @@
    "Zwaai niet snel.",
    "Forceer het bereik niet."
   ]
+ },
+ "L27": {
+  "name": "Zijwaartse stap met miniband",
+  "hint": "Zet een korte stap opzij en houd spanning op de band.",
+  "warning": "Gebruik een onbeschadigde lichte band. Stop bij pijn.",
+  "desc": "Een zijstap met een miniband voor je heupen en bilspieren.",
+  "howTo": [
+   "Doe de band om je bovenbenen net boven je knieën en buig je benen een beetje.",
+   "Zet een korte stap opzij en houd spanning op de band.",
+   "Breng dezelfde voet terug. Wissel van kant bij het signaal."
+  ],
+  "correct": [
+   "Laat je tenen naar voren wijzen.",
+   "Laat je knieën in de richting van je tenen bewegen."
+  ],
+  "wrong": [
+   "Kruis je voeten niet.",
+   "Laat je knieën niet naar binnen zakken."
+  ],
+  "breathing": "Adem uit bij de stap en in bij het terugkomen.",
+  "safety": "Gebruik een onbeschadigde lichte band. Stop bij pijn.",
+  "voice": {
+   "start": "Doe de band om je bovenbenen net boven je knieën en buig je benen een beetje.",
+   "mid": [
+    "Zet een korte stap opzij en houd spanning op de band."
+   ],
+   "finish": "Maak de stap af en ga rechtop staan."
+  }
+ },
+ "D06": {
+  "name": "Voorovergebogen reverse fly",
+  "hint": "Houd je rug lang en vlak.",
+  "warning": "Kies een gewicht waarmee je de hele set je techniek kunt behouden.",
+  "desc": "Til je armen zijwaarts tot schouderhoogte en knijp je schouderbladen samen.",
+  "howTo": [
+   "Neem een halter in elke hand.",
+   "Buig voorover vanuit je heupen met een rechte rug en zachte knieën.",
+   "Laat je armen onder je schouders hangen.",
+   "Til je armen zijwaarts tot schouderhoogte en knijp je schouderbladen samen.",
+   "Zak langzaam terug."
+  ],
+  "correct": [
+   "Houd je rug lang en vlak.",
+   "Stop op schouderhoogte.",
+   "Knijp je schouderbladen samen.",
+   "Beweeg beide armen tegelijk."
+  ],
+  "wrong": [
+   "Rond je rug niet.",
+   "Zwaai niet met de gewichten.",
+   "Til niet hoger dan je schouders.",
+   "Kijk niet omhoog en knijp je nek niet in."
+  ],
+  "breathing": "Adem uit terwijl je armen omhoog gaan.",
+  "safety": "Kies een gewicht waarmee je de hele set je techniek kunt behouden.",
+  "voice": {
+   "start": "Neem een halter in elke hand.",
+   "mid": [
+    "Armen zijwaarts.",
+    "Knijp je schouderbladen samen."
+   ],
+   "finish": "Kom omhoog en leg ze neer."
+  }
+ },
+ "D07": {
+  "name": "Goblet squat",
+  "hint": "Houd de dumbbells tegen je borst.",
+  "warning": "Kies een gewicht waarmee je de hele set je techniek kunt behouden.",
+  "desc": "Zak met je heupen naar achteren en buig je knieën.",
+  "howTo": [
+   "Houd beide halters samen voor je borst.",
+   "Sta met je voeten ongeveer op schouderbreedte.",
+   "Zak met je heupen naar achteren en buig je knieën.",
+   "Houd je hielen op de grond en je borst omhoog.",
+   "Kom omhoog zonder dat de gewichten naar voren zakken."
+  ],
+  "correct": [
+   "Houd de dumbbells tegen je borst.",
+   "Houd je hielen op de vloer.",
+   "Houd je knieën boven je tenen.",
+   "Houd je rug lang."
+  ],
+  "wrong": [
+   "Laat je knieën niet naar binnen zakken.",
+   "Til je hielen niet op.",
+   "Laat de dumbbells je niet naar voren trekken.",
+   "Veer niet omhoog uit de onderste positie."
+  ],
+  "breathing": "Adem in tijdens het zakken, adem uit tijdens het omhoog komen.",
+  "safety": "Kies een gewicht waarmee je de hele set je techniek kunt behouden. Spring niet met de dumbbells. Doet een knie pijn, doe dan een squat zonder gewicht.",
+  "voice": {
+   "start": "Houd beide halters samen voor je borst.",
+   "mid": [
+    "Hielen omlaag.",
+    "Knieën boven je tenen."
+   ],
+   "finish": "Sta rechtop."
+  }
+ },
+ "D08": {
+  "name": "Koffer vasthouden",
+  "hint": "Sta alsof een touwtje je kruin omhoog trekt.",
+  "warning": "Kies een gewicht waarmee je de hele set je techniek kunt behouden.",
+  "desc": "Blijf lang: leun niet naar het gewicht toe en ook niet ervan weg.",
+  "howTo": [
+   "Houd één halter naast je, met je arm langs je dij.",
+   "Sta met je voeten onder je heupen.",
+   "Blijf lang: leun niet naar het gewicht toe en ook niet ervan weg.",
+   "Houd stil en blijf ademen.",
+   "Wissel van hand voor de andere kant."
+  ],
+  "correct": [
+   "Sta alsof een touwtje je kruin omhoog trekt.",
+   "Houd beide schouders gelijk.",
+   "Houd je ribben rustig.",
+   "Houd je knieën zacht, niet op slot."
+  ],
+  "wrong": [
+   "Leun niet opzij.",
+   "Trek de schouder van de arm met het gewicht niet omhoog.",
+   "Loop of veer niet.",
+   "Houd je adem niet in."
+  ],
+  "breathing": "Adem rustig in en uit, door je neus als dat lukt.",
+  "safety": "Kies een gewicht waarmee je de hele set je techniek kunt behouden. Blijf op één plek staan. Loop, ren of spring niet met de dumbbell.",
+  "voice": {
+   "start": "Houd één halter naast je, met je arm langs je dij.",
+   "mid": [
+    "Niet leunen.",
+    "Schouders gelijk."
+   ],
+   "finish": "Wissel van hand."
+  }
  }
 }

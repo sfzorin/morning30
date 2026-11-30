@@ -8,8 +8,8 @@ import (
 
 // More ready programs: arms, pull-ups, 50+, office, tai chi, seven stretching
 // programs, five for children (on the kids' exercises with their own
-// drawings) and six for athletes. Titles and descriptions in every language
-// live in courses_more.json.
+// drawings), six for athletes and several at-home fitness courses. Titles and
+// descriptions live in courses_more.json.
 
 //go:embed courses_more.json
 var moreCoursesText []byte
@@ -34,6 +34,38 @@ var (
 )
 
 var moreCourses = []Course{
+	{Key: "homewalking", Slug: "walking-at-home", Category: CatWeightLoss, plan: coursePlan{
+		warmup: set("W01", 15, "W09", 20, "W10", 6, "W07", 15), cooldown: set("ST16", 20, "ST17", 20, "ST20", 20, "ST18", 20),
+		a:        []dose{d("J02", 40, 100), d("L26", 8, 14), d("BL02", 20, 40), d("W09", 20, 35)},
+		b:        []dose{d("W08", 20, 35), d("J02", 45, 110), d("W12", 15, 25), d("L07", 8, 14)},
+		c:        []dose{d("BL02", 20, 40), d("J02", 45, 110), d("W13", 15, 25), d("L26", 8, 14)},
+		recovery: []dose{d("J02", 25, 40), d("L26", 6, 8), d("W09", 15, 20)},
+		final:    set("J02", 110, "BL02", 40, "L26", 14, "W09", 35),
+	}},
+	{Key: "nojumpcardio", Slug: "cardio-without-jumps", Category: CatWeightLoss, plan: coursePlan{
+		warmup: set("W01", 15, "W09", 20, "W08", 20, "J02", 25, "W05", 6), cooldown: set("ST16", 25, "ST17", 25, "ST20", 20, "ST18", 25),
+		a:        []dose{d("J02", 35, 65), d("J12", 25, 55), d("J18", 20, 40), d("L07", 8, 15), ds("W11", 20, 35, 8)},
+		b:        []dose{d("J12", 30, 60), d("J02", 35, 65), d("J13", 5, 9), d("J18", 20, 40)},
+		c:        []dose{d("J18", 20, 45), d("J02", 40, 70), d("J12", 25, 55), d("W11", 20, 35), ds("J13", 5, 9, 10)},
+		recovery: []dose{d("J02", 25, 35), d("W09", 15, 25), d("L26", 6, 10)},
+		final:    set("J02", 65, "J12", 60, "J18", 45, "J13", 9, "W11", 35),
+	}},
+	{Key: "strengthcardio", Slug: "strength-and-cardio-at-home", Category: CatWeightLoss, plan: coursePlan{
+		warmup: set("W01", 15, "W09", 20, "J02", 25, "W04", 8, "W05", 6), cooldown: set("CD01", 25, "CD02", 25, "CD03", 25, "CD07", 25),
+		a:        []dose{d("J02", 30, 55), d("L10", 8, 14), d("P09", 5, 10), d("B03", 6, 12), d("C16", 4, 8)},
+		b:        []dose{d("J12", 25, 50), d("L03", 8, 14), d("L05", 5, 10), d("C12", 5, 10), d("P09", 5, 10)},
+		c:        []dose{d("J18", 20, 40), d("L11", 5, 9), d("B03", 6, 12), d("C17", 15, 30), ds("J02", 30, 50, 10)},
+		recovery: []dose{d("J02", 20, 30), d("L06", 6, 10), d("C12", 4, 6)},
+		final:    set("J12", 50, "L10", 14, "P09", 10, "B03", 12, "L05", 10, "C16", 8),
+	}},
+	{Key: "gearcardio", Slug: "dumbbells-band-and-cardio", Category: CatWeightLoss, plan: coursePlan{
+		warmup: set("W01", 15, "W09", 20, "J02", 25, "W04", 8, "W05", 6), cooldown: set("CD01", 25, "CD02", 25, "CD03", 25, "CD07", 25),
+		a:        []dose{d("J02", 30, 55), d("D07", 6, 12), d("D06", 6, 12), d("L27", 4, 8), d("C16", 4, 7)},
+		b:        []dose{d("J12", 25, 50), d("L27", 4, 8), d("D08", 15, 25), d("P09", 5, 10), d("L06", 6, 12)},
+		c:        []dose{d("J02", 30, 55), d("D07", 6, 12), d("L27", 4, 8), d("D06", 6, 12), d("C17", 15, 25)},
+		recovery: []dose{d("J02", 20, 30), d("L06", 6, 10), d("C12", 4, 6)},
+		final:    set("J12", 50, "D07", 12, "L27", 8, "D06", 12, "P09", 10, "L06", 12),
+	}},
 	{Key: "arms30", Slug: "arms-in-30-days", Category: CatStrength, plan: coursePlan{
 		warmup: set("W01", 20, "W02", 30, "W09", 20, "W03", 6, "W04", 8, "W06", 20), cooldown: set("ST17", 25, "ST18", 25, "CD01", 30, "NK07", 30),
 		a:        []dose{d("P09", 6, 14), d("A01", 8, 14), d("A05", 6, 14), d("A02", 15, 30), d("B08", 15, 35)},

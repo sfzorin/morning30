@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Kroki do ataku, sprawl, mocna szyja bez mostków na głowie i wytrzymałość korpusu.",
   "title": "Zapasy i judo"
+ },
+ "homewalking": {
+  "about": "Spokojny początek dla dorosłych. Marsz w miejscu i proste ruchy na stojąco, bez skoków i maty. Czas marszu stopniowo się wydłuża.",
+  "title": "Chodzenie w domu"
+ },
+ "nojumpcardio": {
+  "about": "Dla dorosłych gotowych na żywsze tempo. Kroki w bok, marsz w miejscu i boks w powietrzu. Wybierz tempo, w którym możesz rozmawiać.",
+  "title": "Cardio bez podskoków"
+ },
+ "strengthcardio": {
+  "about": "Dla dorosłych znających podstawowe ćwiczenia. Kroki i boks w powietrzu przeplatają się z przysiadami i pompkami na kolanach. Bez skoków i hantli.",
+  "title": "Siła i cardio w domu"
+ },
+ "gearcardio": {
+  "about": "Ćwiczenia siłowe i cardio bez skoków. Przygotuj dwa hantle o odpowiedniej wadze i krótką gumę o lekkim oporze.",
+  "title": "Hantle, guma i cardio"
  }
 }

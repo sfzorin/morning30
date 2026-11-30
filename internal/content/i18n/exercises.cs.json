@@ -6345,5 +6345,138 @@
    "Nemávejte rychle.",
    "Nenuťte rozsah pohybu."
   ]
+ },
+ "L27": {
+  "name": "Úkrok s minibandem",
+  "hint": "Udělejte krátký krok do strany a udržujte gumu napnutou.",
+  "warning": "Použijte nepoškozenou lehkou gumu. Při bolesti přestaňte.",
+  "desc": "Úkrok s gumou zapojuje svaly kyčlí a hýždí.",
+  "howTo": [
+   "Nasaďte gumu kolem stehen těsně nad koleny a mírně pokrčte nohy.",
+   "Udělejte krátký krok do strany a udržujte gumu napnutou.",
+   "Vraťte stejnou nohu. Na signál vyměňte stranu."
+  ],
+  "correct": [
+   "Špičky směřují vpřed.",
+   "Držte kolena ve směru špiček."
+  ],
+  "wrong": [
+   "Nekřižte chodidla.",
+   "Nenechte kolena padat dovnitř."
+  ],
+  "breathing": "Při úkroku vydechněte, při návratu se nadechněte.",
+  "safety": "Použijte nepoškozenou lehkou gumu. Při bolesti přestaňte.",
+  "voice": {
+   "start": "Nasaďte gumu kolem stehen těsně nad koleny a mírně pokrčte nohy.",
+   "mid": [
+    "Udělejte krátký krok do strany a udržujte gumu napnutou."
+   ],
+   "finish": "Dokončete krok a narovnejte se."
+  }
+ },
+ "D06": {
+  "name": "Zapažování v předklonu",
+  "hint": "Držte záda dlouhá a rovná.",
+  "warning": "Zvolte váhu, se kterou udržíte správnou techniku po celou sérii.",
+  "desc": "Zvedejte paže do stran až do výšky ramen a stáhněte k sobě lopatky.",
+  "howTo": [
+   "Vezměte do každé ruky jednu činku.",
+   "Předkloňte se v bocích s rovnými zády a měkkými koleny.",
+   "Nechte paže viset pod rameny.",
+   "Zvedejte paže do stran až do výšky ramen a stáhněte k sobě lopatky.",
+   "Pomalu spusťte."
+  ],
+  "correct": [
+   "Držte záda dlouhá a rovná.",
+   "Zastavte ve výšce ramen.",
+   "Stahujte lopatky k sobě.",
+   "Pohybujte oběma pažemi společně."
+  ],
+  "wrong": [
+   "Nekulaťte záda.",
+   "Nehoďte činkami.",
+   "Nezvedejte paže nad ramena.",
+   "Nedívejte se nahoru a nezkracujte krk."
+  ],
+  "breathing": "Vydechněte při zvedání paží.",
+  "safety": "Zvolte váhu, se kterou udržíte správnou techniku po celou sérii.",
+  "voice": {
+   "start": "Vezměte do každé ruky jednu činku.",
+   "mid": [
+    "Paže do stran.",
+    "Stáhněte lopatky k sobě."
+   ],
+   "finish": "Vzpřimte se a odložte je."
+  }
+ },
+ "D07": {
+  "name": "Dřep s činkou u hrudi",
+  "hint": "Držte činky u hrudníku.",
+  "warning": "Zvolte váhu, se kterou udržíte správnou techniku po celou sérii.",
+  "desc": "Posuňte boky dozadu a pokrčte kolena.",
+  "howTo": [
+   "Držte obě činky u sebe před hrudníkem.",
+   "Stůjte s nohama asi na šířku ramen.",
+   "Posuňte boky dozadu a pokrčte kolena.",
+   "Držte paty na zemi a hrudník vzpřímený.",
+   "Vstaňte, aniž by vás činky táhly dopředu."
+  ],
+  "correct": [
+   "Držte činky u hrudníku.",
+   "Držte paty na podlaze.",
+   "Držte kolena nad špičkami.",
+   "Držte záda dlouhá."
+  ],
+  "wrong": [
+   "Nenechte kolena padat dovnitř.",
+   "Nezvedejte paty.",
+   "Nenechte se činkami stáhnout dopředu.",
+   "Neodrážejte se ze spodní polohy."
+  ],
+  "breathing": "Nádech dolů, výdech nahoru.",
+  "safety": "Zvolte váhu, se kterou udržíte správnou techniku po celou sérii. S činkami neskákejte. Pokud vás bolí koleno, přejděte na dřep bez zátěže.",
+  "voice": {
+   "start": "Držte obě činky u sebe před hrudníkem.",
+   "mid": [
+    "Paty dole.",
+    "Kolena nad špičkami."
+   ],
+   "finish": "Stůjte zpříma."
+  }
+ },
+ "D08": {
+  "name": "Výdrž s činkou v jedné ruce",
+  "hint": "Stůjte, jako by vás provázek táhl za temeno.",
+  "warning": "Zvolte váhu, se kterou udržíte správnou techniku po celou sérii.",
+  "desc": "Zůstaňte vzpřímení: nenaklánějte se k závaží ani od něj.",
+  "howTo": [
+   "Držte jednu činku u boku, paži podél stehna.",
+   "Stůjte s chodidly pod boky.",
+   "Zůstaňte vzpřímení: nenaklánějte se k závaží ani od něj.",
+   "Vydržte v klidu a dýchejte.",
+   "Vyměňte ruce pro druhou stranu."
+  ],
+  "correct": [
+   "Stůjte, jako by vás provázek táhl za temeno.",
+   "Držte obě ramena ve stejné výšce.",
+   "Udržujte žebra v klidu.",
+   "Držte kolena měkká, ne zamčená."
+  ],
+  "wrong": [
+   "Nenaklánějte se do strany.",
+   "Nezvedejte rameno zatížené paže.",
+   "Nechoďte ani nepodskakujte.",
+   "Nezadržujte dech."
+  ],
+  "breathing": "Klidně dýchejte nosem dovnitř i ven, pokud to jde.",
+  "safety": "Zvolte váhu, se kterou udržíte správnou techniku po celou sérii. Stůjte na místě. S činkou nechoďte, neběhejte ani neskákejte.",
+  "voice": {
+   "start": "Držte jednu činku u boku, paži podél stehna.",
+   "mid": [
+    "Nenaklánějte se.",
+    "Ramena ve stejné výšce."
+   ],
+   "finish": "Vyměňte ruce."
+  }
  }
 }

@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Hyökkäysaskeleet, sprawlit, vahva niska ilman päällä siltaamista ja keskivartalon kestävyys.",
   "title": "Paini ja judo"
+ },
+ "homewalking": {
+  "about": "Rauhallinen aloitus aikuisille. Kävelyä paikallaan ja helppoja liikkeitä seisten, ilman hyppyjä tai mattoa. Kävelyaika pitenee vähitellen.",
+  "title": "Kävelytreeni kotona"
+ },
+ "nojumpcardio": {
+  "about": "Aikuisille, jotka haluavat liikkua reippaammin. Sivuaskelia, paikallaan kävelyä ja varjonyrkkeilyä. Valitse vauhti, jossa pystyt yhä puhumaan.",
+  "title": "Kuntotreeni ilman hyppyjä"
+ },
+ "strengthcardio": {
+  "about": "Perusliikkeet tunteville aikuisille. Askeleet ja varjonyrkkeily vuorottelevat kyykkyjen ja polvipunnerrusten kanssa. Ei hyppyjä tai käsipainoja.",
+  "title": "Voima ja kestävyys kotona"
+ },
+ "gearcardio": {
+  "about": "Voima- ja kestävyysharjoittelua ilman hyppyjä. Käytä kahta sopivan painoista käsipainoa ja lyhyttä, kevyttä lenkkikuminauhaa.",
+  "title": "Käsipainot, kuminauha ja kestävyys"
  }
 }

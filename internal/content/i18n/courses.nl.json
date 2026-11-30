@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Aanvalspassen, sprawls, een sterke nek zonder hoofdbruggen en uithoudingsvermogen van de core.",
   "title": "Worstelen en judo"
+ },
+ "homewalking": {
+  "about": "Een rustige start voor volwassenen. Op de plaats marcheren en eenvoudige staande bewegingen, zonder sprongen of mat. De wandeltijd neemt geleidelijk toe.",
+  "title": "Thuis wandelen"
+ },
+ "nojumpcardio": {
+  "about": "Voor volwassenen die wat sneller willen bewegen. Zijstappen, marcheren op de plaats en schaduwboksen. Kies een tempo waarin je kunt blijven praten.",
+  "title": "Cardio zonder springen"
+ },
+ "strengthcardio": {
+  "about": "Voor volwassenen die de basisoefeningen kennen. Stappen en schaduwboksen wisselen af met squats en push-ups op de knieën. Zonder sprongen of halters.",
+  "title": "Kracht en cardio thuis"
+ },
+ "gearcardio": {
+  "about": "Kracht en cardio zonder springen. Gebruik twee halters met een gewicht dat je kunt beheersen en een lichte, korte lusband.",
+  "title": "Halters, band en cardio"
  }
 }

@@ -198,5 +198,21 @@
  "wrestling": {
   "about": "Langkah shot, sprawl, leher yang kuat tanpa head bridge, dan daya tahan inti.",
   "title": "Gulat dan Judo"
+ },
+ "homewalking": {
+  "about": "Awal yang ringan untuk orang dewasa. Jalan di tempat dan gerakan berdiri sederhana, tanpa lompatan atau matras. Durasi berjalan bertambah perlahan.",
+  "title": "Jalan kaki di rumah"
+ },
+ "nojumpcardio": {
+  "about": "Untuk orang dewasa yang siap bergerak lebih cepat. Langkah ke samping, jalan di tempat, dan tinju bayangan. Pilih tempo yang masih memungkinkan Anda berbicara.",
+  "title": "Kardio tanpa lompatan"
+ },
+ "strengthcardio": {
+  "about": "Untuk orang dewasa yang terbiasa dengan gerakan dasar. Langkah dan tinju bayangan diselingi squat dan push-up bertumpu pada lutut. Tanpa lompatan atau dumbel.",
+  "title": "Latihan kekuatan dan kardio di rumah"
+ },
+ "gearcardio": {
+  "about": "Latihan kekuatan dan kardio tanpa lompatan. Siapkan dua dumbel dengan berat yang bisa dikendalikan dan satu pita elastis lingkar pendek dengan resistansi ringan.",
+  "title": "Dumbel, pita elastis, dan kardio"
  }
 }

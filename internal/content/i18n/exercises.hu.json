@@ -6345,5 +6345,138 @@
    "Ne lendülj gyorsan.",
    "Ne erőltesd a mozgástartományt."
   ]
+ },
+ "L27": {
+  "name": "Oldallépés gumiszalaggal",
+  "hint": "Lépj rövidet oldalra, miközben feszes marad a szalag.",
+  "warning": "Használj ép, könnyű szalagot. Fájdalom esetén állj meg.",
+  "desc": "Az oldallépés gumiszalaggal a csípő és a far izmait dolgoztatja.",
+  "howTo": [
+   "Tedd a szalagot a combokra közvetlenül a térd fölé, és hajlítsd be kissé a térded.",
+   "Lépj rövidet oldalra, miközben feszes marad a szalag.",
+   "Hozd vissza ugyanazt a lábad. Jelzésre válts oldalt."
+  ],
+  "correct": [
+   "A lábujjak előre néznek.",
+   "A térded a lábujjak irányába mozogjon."
+  ],
+  "wrong": [
+   "Ne keresztezd a lábad.",
+   "Ne engedd befelé dőlni a térded."
+  ],
+  "breathing": "Lépéskor fújd ki a levegőt, visszatéréskor szívd be.",
+  "safety": "Használj ép, könnyű szalagot. Fájdalom esetén állj meg.",
+  "voice": {
+   "start": "Tedd a szalagot a combokra közvetlenül a térd fölé, és hajlítsd be kissé a térded.",
+   "mid": [
+    "Lépj rövidet oldalra, miközben feszes marad a szalag."
+   ],
+   "finish": "Fejezd be a lépést, és egyenesedj fel."
+  }
+ },
+ "D06": {
+  "name": "Előrehajolt hátsó vállemelés",
+  "hint": "Tartsd hosszan és laposan a hátadat.",
+  "warning": "Olyan súlyt válassz, amellyel végig meg tudod tartani a helyes technikát.",
+  "desc": "Emeld oldalra a karodat vállmagasságig, és szorítsd össze a lapockáidat.",
+  "howTo": [
+   "Fogj egy-egy kézisúlyzót mindkét kezedbe.",
+   "Hajolj előre a csípődből, egyenes háttal és puha térddel.",
+   "Hagyd lelógni a karodat a válladad alatt.",
+   "Emeld oldalra a karodat vállmagasságig, és szorítsd össze a lapockáidat.",
+   "Lassan engedd vissza."
+  ],
+  "correct": [
+   "Tartsd hosszan és laposan a hátadat.",
+   "Vállmagasságban állj meg.",
+   "Szorítsd össze a lapockáidat.",
+   "Mindkét karodat együtt mozgasd."
+  ],
+  "wrong": [
+   "Ne görbítsd a hátadat.",
+   "Ne lendítsd a súlyokat.",
+   "Ne emeld a vállad fölé.",
+   "Ne nézz fel, és ne nyomd össze a nyakadat."
+  ],
+  "breathing": "Kifúváskor emeld a karodat.",
+  "safety": "Olyan súlyt válassz, amellyel végig meg tudod tartani a helyes technikát.",
+  "voice": {
+   "start": "Fogj egy-egy kézisúlyzót mindkét kezedbe.",
+   "mid": [
+    "Karok oldalra.",
+    "Szorítsd össze a lapockáidat."
+   ],
+   "finish": "Állj fel, és tedd le őket."
+  }
+ },
+ "D07": {
+  "name": "Goblet guggolás",
+  "hint": "Tartsd a súlyzókat a mellkasodnál.",
+  "warning": "Olyan súlyt válassz, amellyel végig meg tudod tartani a helyes technikát.",
+  "desc": "Told hátra a csípődet, és hajlítsd be a térdedet.",
+  "howTo": [
+   "Tartsd a két súlyzót együtt a mellkasod előtt.",
+   "Állj vállszélességű terpeszben.",
+   "Told hátra a csípődet, és hajlítsd be a térdedet.",
+   "Tartsd lent a sarkadat, és magasan a mellkasodat.",
+   "Állj fel úgy, hogy a súlyok ne húzzanak előre."
+  ],
+  "correct": [
+   "Tartsd a súlyzókat a mellkasodnál.",
+   "Tartsd a padlón a sarkadat.",
+   "Tartsd a térdedet a lábujjaid felett.",
+   "Tartsd hosszan a hátadat."
+  ],
+  "wrong": [
+   "Ne engedd befelé esni a térdedet.",
+   "Ne emeld fel a sarkadat.",
+   "Ne hagyd, hogy a súlyzók előre húzzanak.",
+   "Ne pattanj fel az alsó helyzetből."
+  ],
+  "breathing": "Lefelé belégzés, felfelé kilégzés.",
+  "safety": "Olyan súlyt válassz, amellyel végig meg tudod tartani a helyes technikát. Ne ugorj a súlyzókkal. Ha fáj a térded, válts testsúlyos guggolásra.",
+  "voice": {
+   "start": "Tartsd a két súlyzót együtt a mellkasod előtt.",
+   "mid": [
+    "Sarok lent.",
+    "Térd a lábujjak felett."
+   ],
+   "finish": "Állj fel egyenesen."
+  }
+ },
+ "D08": {
+  "name": "Bőröndtartás",
+  "hint": "Állj úgy, mintha egy zsinór húzná fel a fejed búbját.",
+  "warning": "Olyan súlyt válassz, amellyel végig meg tudod tartani a helyes technikát.",
+  "desc": "Maradj egyenes: ne dőlj a súly felé, se tőle el.",
+  "howTo": [
+   "Tarts egy súlyzót oldalt, a karod a combod mellett.",
+   "Állj úgy, hogy a lábad a csípőd alatt van.",
+   "Maradj egyenes: ne dőlj a súly felé, se tőle el.",
+   "Tartsd mozdulatlanul, és lélegezz.",
+   "A másik oldalhoz váltsd a kezet."
+  ],
+  "correct": [
+   "Állj úgy, mintha egy zsinór húzná fel a fejed búbját.",
+   "Tartsd egy szinten a vállaidat.",
+   "Tartsd nyugodtan a bordáidat.",
+   "Tartsd puhán a térdedet, ne feszítsd be."
+  ],
+  "wrong": [
+   "Ne dőlj oldalra.",
+   "Ne húzd fel a súlyt tartó kar vállát.",
+   "Ne sétálj, és ne pattogj.",
+   "Ne tartsd vissza a lélegzeted."
+  ],
+  "breathing": "Nyugodt be- és kilégzés, ha tudod, orron át.",
+  "safety": "Olyan súlyt válassz, amellyel végig meg tudod tartani a helyes technikát. Állj egy helyben. Ne sétálj, ne fuss és ne ugorj a súlyzóval.",
+  "voice": {
+   "start": "Tarts egy súlyzót oldalt, a karod a combod mellett.",
+   "mid": [
+    "Ne dőlj meg.",
+    "Vállak egy szinten."
+   ],
+   "finish": "Válts kezet."
+  }
  }
 }
