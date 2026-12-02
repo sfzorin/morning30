@@ -23,7 +23,11 @@
       if (reminder === null) {
         try { reminder = JSON.parse(window.localStorage.getItem(KEY)).reminder; } catch (_) {}
       }
-      save({ platform: "android", reminder: reminder || "" });
+      save({ platform: "android", reminder: reminder || "", confirmReminder: q.get("confirmReminder") === "1" });
+      if (fragment.has("reminder")) {
+        q.delete("reminderChanged");
+        window.history.replaceState(window.history.state, "", window.location.pathname + "?" + q);
+      }
     }
     if (window.morning30App && window.morning30App.platform) return window.morning30App;
     try { return JSON.parse(window.localStorage.getItem(KEY) || "null"); } catch (_) { return null; }
@@ -99,7 +103,13 @@
       return;
     }
     if (app.platform === "android") {
-      var query = "time=" + encodeURIComponent(time) + "&title=" + encodeURIComponent(msg.title) + "&body=" + encodeURIComponent(msg.body);
+      var query = "time=" + encodeURIComponent(time);
+      if (app.confirmReminder) {
+        var language = row.closest("[lang]");
+        if (language) query += "&lang=" + encodeURIComponent(language.lang);
+      } else {
+        query += "&title=" + encodeURIComponent(msg.title) + "&body=" + encodeURIComponent(msg.body);
+      }
       window.location.href = "intent://reminder?" + query + "#Intent;scheme=morning30;package=" + (data.androidPackage || "com.morning30.app") + ";end";
     }
   }
@@ -112,7 +122,24 @@
   var select = row.querySelector("select");
   row.classList.remove("hidden");
   select.value = app.reminder || "";
+  if (app.confirmReminder && !window.__m30ReminderSync) {
+    window.__m30ReminderSync = true;
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KEY || !e.newValue) return;
+      var current = document.querySelector("[data-app-reminder] select");
+      if (current) {
+        try { current.value = JSON.parse(e.newValue).reminder || ""; } catch (_) {}
+      }
+    });
+  }
   select.addEventListener("change", function () {
+    if (app.confirmReminder) {
+      var requested = select.value;
+      var confirmed = load();
+      select.value = confirmed && confirmed.reminder || "";
+      send(app, requested);
+      return;
+    }
     app.reminder = select.value;
     if (window.morning30App) window.morning30App.reminder = select.value;
     save(app);

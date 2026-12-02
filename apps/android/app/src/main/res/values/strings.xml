@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name" translatable="false">morning30</string>
     <string name="channel_name">Morning reminder</string>
+    <string name="set_reminder">Set a daily workout reminder for %1$s?</string>
+    <string name="turn_off_reminder">Turn off the daily workout reminder?</string>
+    <string name="confirm">Confirm</string>
+    <string name="notifications_off">Enable morning30 notifications in Android settings to set a reminder.</string>
     <string name="save_workout">Save this workout to Health Connect?</string>
     <string name="workout">Workout</string>
     <string name="workout_details">%1$s\n%2$s · %3$d min</string>

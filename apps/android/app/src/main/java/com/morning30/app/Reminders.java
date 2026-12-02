@@ -7,7 +7,6 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
 
 import java.util.Calendar;
 
@@ -28,11 +27,9 @@ final class Reminders {
         return prefs(c).getString("time", "");
     }
 
-    static void save(Context c, String time, String title, String body) {
-        SharedPreferences.Editor e = prefs(c).edit().putString("time", time == null ? "" : time);
-        if (title != null && !title.isEmpty()) e.putString("title", title);
-        if (body != null && !body.isEmpty()) e.putString("body", body);
-        e.apply();
+    static void save(Context c, String time, String language) {
+        prefs(c).edit().putString("time", time).putString("language", language)
+                .remove("title").remove("body").apply();
     }
 
     private static PendingIntent alarmIntent(Context c) {
@@ -64,7 +61,6 @@ final class Reminders {
     }
 
     static void ensureChannel(Context c) {
-        if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(new NotificationChannel(CHANNEL, c.getString(R.string.channel_name), NotificationManager.IMPORTANCE_DEFAULT));

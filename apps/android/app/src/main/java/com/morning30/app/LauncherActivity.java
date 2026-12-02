@@ -11,10 +11,11 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
         if (!home.getScheme().equals(url.getScheme()) || !home.getAuthority().equals(url.getAuthority())) {
             url = home;
         }
-        Uri.Builder launch = url.buildUpon().appendQueryParameter("app", "android");
+        Uri.Builder launch = url.buildUpon().appendQueryParameter("app", "android")
+                .appendQueryParameter("confirmReminder", "1");
         if (url.getFragment() == null) {
             // Fragments are available to the app bridge without being sent to the server.
-            launch.fragment("reminder=" + Reminders.time(this));
+            launch.encodedFragment("reminder=" + Uri.encode(Reminders.time(this)));
         }
         return launch.build();
     }

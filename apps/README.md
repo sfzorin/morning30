@@ -22,8 +22,10 @@ A Trusted Web Activity (Chrome full screen) plus a small native part:
 
 - `LauncherActivity` opens the site with `?app=android#reminder=HH:MM`;
 - `ReminderActivity` receives the time from the site
-  (`intent://reminder?…#Intent;scheme=morning30;…`), asks for notification
-  permission and schedules the reminder;
+  (`intent://reminder?…#Intent;scheme=morning30;…`) and shows a native
+  confirmation before setting or disabling the alarm. Enabling also requires
+  notification permission. Settings then shows the saved time. The notification
+  uses translations bundled with the app;
 - `ReminderReceiver` shows the notification and restores it after a reboot;
 - `HealthActivity` receives a finished workout
   (`intent://health?start=…&end=…&kind=…&title=…`) and writes an

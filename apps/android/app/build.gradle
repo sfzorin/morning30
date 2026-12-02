@@ -14,9 +14,32 @@ if (keystoreFile.exists()) {
     keystoreFile.withInputStream { keystoreProps.load(it) }
 }
 
+// Package only the two notification strings from each of the site's supported locales.
+def reminderLocales = rootProject.fileTree("../../internal/i18n/locales") { include "*.json" }
+def reminderAssets = layout.buildDirectory.dir("generated/reminderAssets")
+def prepareReminderCopy = tasks.register("prepareReminderCopy") {
+    inputs.files(reminderLocales)
+    outputs.dir(reminderAssets)
+    doLast {
+        def copy = [:]
+        reminderLocales.files.sort().each { locale ->
+            def messages = new groovy.json.JsonSlurper().parse(locale, "UTF-8").ui
+            def strings = [messages["reminder.title"], messages["reminder.body"]]
+            if (!strings.every { it instanceof String && it.trim() }) {
+                throw new GradleException("Missing reminder translation in " + locale.name)
+            }
+            copy[locale.name - ".json"] = strings
+        }
+        def output = reminderAssets.get().file("reminders.json").asFile
+        output.parentFile.mkdirs()
+        output.setText(groovy.json.JsonOutput.toJson(copy), "UTF-8")
+    }
+}
+
 android {
     namespace "com.morning30.app"
     compileSdk 36
+    sourceSets.main.assets.srcDir(reminderAssets)
 
     defaultConfig {
         applicationId "com.morning30.app"
@@ -59,6 +82,8 @@ android {
         jvmTarget = "17"
     }
 }
+
+tasks.named("preBuild").configure { dependsOn prepareReminderCopy }
 
 dependencies {
     implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"

@@ -7,7 +7,6 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
@@ -15,7 +14,7 @@ import android.os.Build;
 public class ReminderReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
-        if (Reminders.ACTION.equals(intent.getAction())) {
+        if (Reminders.ACTION.equals(intent.getAction()) && Reminders.parse(Reminders.time(c)) != null) {
             show(c);
         }
         Reminders.schedule(c);
@@ -27,15 +26,13 @@ public class ReminderReceiver extends BroadcastReceiver {
             return;
         }
         Reminders.ensureChannel(c);
-        SharedPreferences p = Reminders.prefs(c);
+        String[] copy = ReminderCopy.forLanguage(c, Reminders.prefs(c).getString("language", null));
         Intent open = new Intent(c, LauncherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent tap = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(c, Reminders.channel())
-                : new Notification.Builder(c);
+        Notification.Builder b = new Notification.Builder(c, Reminders.channel());
         Notification n = b.setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(p.getString("title", c.getString(R.string.app_name)))
-                .setContentText(p.getString("body", ""))
+                .setContentTitle(copy[0])
+                .setContentText(copy[1])
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .build();
