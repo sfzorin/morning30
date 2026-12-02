@@ -5,7 +5,7 @@ workflow and a few conventions.
 
 ## Prerequisites
 
-- Go ≥ 1.25
+- Go ≥ 1.26
 - The pinned `gox` CLI binary in `.tooling/bin/` (it ships with the repo; it
   cannot be `go install`ed because its version must match the
   `github.com/doors-dev/gox` module in `go.mod`).

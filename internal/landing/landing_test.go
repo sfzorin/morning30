@@ -145,3 +145,19 @@ func TestPrivacyAndAssetLinks(t *testing.T) {
 		t.Errorf("assetlinks: %s", rec.Body.String())
 	}
 }
+
+func TestStoreHelpPages(t *testing.T) {
+	mux := newMux(t)
+	for _, path := range []string{"/support", "/delete-account", "/privacy"} {
+		rec := get(mux, "GET", path+"?lang=ru", "Accept-Language", "en")
+		body := rec.Body.String()
+		for _, want := range []string{`<html lang="ru"`, `rel="canonical" href="` + Origin + path + `"`, `href="mailto:s.f.zorin@gmail.com"`} {
+			if rec.Code != http.StatusOK || !strings.Contains(body, want) {
+				t.Errorf("%s: %d, missing %q", path, rec.Code, want)
+			}
+		}
+		if path == "/delete-account" && !strings.Contains(body, `href="/settings"`) {
+			t.Error("missing link to account settings")
+		}
+	}
+}

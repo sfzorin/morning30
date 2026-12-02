@@ -1,11 +1,11 @@
 module morning30
 
-go 1.25.1
+go 1.26.0
 
 require (
 	github.com/doors-dev/doors v0.13.9
 	github.com/doors-dev/gox v0.1.36
-	golang.org/x/crypto v0.53.0
+	golang.org/x/crypto v0.59.0
 	modernc.org/sqlite v1.52.0
 )
 
@@ -23,7 +23,7 @@ require (
 	github.com/tdewolff/minify/v2 v2.24.13 // indirect
 	github.com/tdewolff/parse/v2 v2.8.13 // indirect
 	github.com/zeebo/xxh3 v1.1.0 // indirect
-	golang.org/x/sys v0.46.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 	modernc.org/libc v1.72.3 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.11.0 // indirect

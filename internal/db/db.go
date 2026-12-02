@@ -204,6 +204,14 @@ CREATE TABLE IF NOT EXISTS coach_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_coach_messages_user ON coach_messages(user_id, program_id);
 
+-- Preserve the reported reply for operator review even after normal chat pruning.
+CREATE TABLE IF NOT EXISTS coach_reports (
+    message_id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reply TEXT NOT NULL,
+    reported_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 DROP TABLE IF EXISTS progress;
 `
 	if _, err := d.sql.Exec(schema); err != nil {

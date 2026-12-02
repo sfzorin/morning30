@@ -26,6 +26,9 @@ node_modules/
 body/web/models/*.fbx
 # Local pose exports from the Blender and schematic figure tools.
 /body/out/
+/body/chars/review/
+*.blend1
+__pycache__/
 # (glb committed; only fbx ignored)
 
 # Python tooling venv for scripts/

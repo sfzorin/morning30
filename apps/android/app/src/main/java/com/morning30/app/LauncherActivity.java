@@ -7,9 +7,15 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
     @Override
     protected Uri getLaunchingUrl() {
         Uri url = super.getLaunchingUrl();
-        return url.buildUpon()
-                .appendQueryParameter("app", "android")
-                .appendQueryParameter("reminder", Reminders.time(this))
-                .build();
+        Uri home = Uri.parse(getString(R.string.launch_url));
+        if (!home.getScheme().equals(url.getScheme()) || !home.getAuthority().equals(url.getAuthority())) {
+            url = home;
+        }
+        Uri.Builder launch = url.buildUpon().appendQueryParameter("app", "android");
+        if (url.getFragment() == null) {
+            // Fragments are available to the app bridge without being sent to the server.
+            launch.fragment("reminder=" + Reminders.time(this));
+        }
+        return launch.build();
     }
 }

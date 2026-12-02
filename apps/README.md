@@ -8,8 +8,8 @@ Shared with the site:
 
 - `assets/app-bridge.js` — tells the site it runs inside an app, shows the
   app-only "Reminder" row in Settings and hands the chosen time to the phone.
-- Settings → Delete account — required by both stores; works everywhere.
-- `/privacy` — the privacy policy for the store listings.
+- Settings → Delete account removes the account. The public page `/delete-account` also provides a way to request deletion after uninstalling the app.
+- `/privacy` and `/support` are the privacy and support URLs for both stores.
 - `/.well-known/assetlinks.json` — set `ANDROID_CERT_SHA256` as a GitHub Actions variable (see the main README).
 - Finished workouts: `assets/player.js` fires `m30:workout` (start, end, program
   title, kind strength/stretch); `app-bridge.js` hands it to the phone once
@@ -20,7 +20,7 @@ Shared with the site:
 
 A Trusted Web Activity (Chrome full screen) plus a small native part:
 
-- `LauncherActivity` opens the site with `?app=android&reminder=HH:MM`;
+- `LauncherActivity` opens the site with `?app=android#reminder=HH:MM`;
 - `ReminderActivity` receives the time from the site
   (`intent://reminder?…#Intent;scheme=morning30;…`), asks for notification
   permission and schedules the reminder;
@@ -28,7 +28,8 @@ A Trusted Web Activity (Chrome full screen) plus a small native part:
 - `HealthActivity` receives a finished workout
   (`intent://health?start=…&end=…&kind=…&title=…`) and writes an
   `ExerciseSessionRecord` (calisthenics or stretching) to Health Connect,
-  asking for the write-exercise permission the first time. Chrome opens
+  after the person confirms the session. Health Connect asks for write
+  permission the first time. Chrome opens
   `intent://` links only right after a tap, so a workout that ends on a timer
   is sent on the next tap (the done screen's button);
 - `PrivacyActivity` is what Health Connect opens from "privacy policy"
@@ -38,6 +39,9 @@ Health Connect needs `minSdk 26`, `compileSdk 36` and Android Gradle plugin
 8.10+. In Play Console fill in the Health Connect declaration: the app writes
 Exercise only, for workout history in the user's health app.
 
+The [Google Play release materials](android/play/README.md) include English
+and Russian listings, phone screenshots, artwork, review notes and form answers.
+
 Build (JDK 17, Android SDK):
 
 ```bash
@@ -46,7 +50,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradl
 JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew bundleRelease   # opens https://morning30.com
 ```
 
-Release signing: create an upload key once and keep it outside the repository,
+Use the upload key registered for this Play app. For a first release with no registered upload key, create one and keep it outside the repository.
 
 ```bash
 keytool -genkeypair -v -keystore ~/morning30-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
@@ -62,9 +66,11 @@ keyPassword=…
 ```
 
 Upload `app/build/outputs/bundle/release/app-release.aab` to Google Play
-Console. In Play Console → Setup → App signing, copy the SHA-256 fingerprints
-(the app signing key and the upload key) into `ANDROID_CERT_SHA256` on the
-server, comma-separated; without it Android shows an address bar.
+Console. In Play Console → App integrity → App signing, copy the SHA-256
+fingerprint under **App signing key certificate** into the GitHub Actions
+variable `ANDROID_CERT_SHA256`. Run Deploy again and check the public
+assetlinks.json before testing the Play-installed app. Include other Play
+app-signing certificates only if they sign builds still distributed to users.
 
 ## iPhone (`apps/ios`)
 
@@ -79,9 +85,7 @@ A UIKit app around a WKWebView (`WebViewController`):
 - writes each finished workout to Apple Health (`Health.swift`, HealthKit
   entitlement in `project.yml`, usage texts in `Info.plist` and
   `*.lproj/InfoPlist.strings`); the permission sheet asks only to write
-  Workouts. In App Store Connect add the HealthKit capability to the App ID
-  and answer the privacy questions: Health & Fitness data, used for app
-  functionality, written to Apple Health only.
+  Workouts. Enable HealthKit for the App ID used to sign the release.
 
 Debug builds take `MORNING30_URL` (another dev server) and
 `MORNING30_TEST_WORKOUT=1` (save a 15-minute test workout at launch), e.g.
@@ -99,10 +103,10 @@ Capabilities, Product → Archive, then Distribute App → App Store Connect.
 
 ## Store listings
 
-- Privacy policy URL: https://morning30.com/privacy
-- Data collection: email and name (account), workout history and settings,
-  and if the person fills them in: age, height, weight, concerns and fitness
-  test results (app functionality); not linked to tracking; no third-party
-  sharing. Workouts are written to Apple Health / Health Connect with
-  permission; nothing is read from them.
-- Account deletion: Settings → Delete account (in the app and on the site).
+- [Google Play release checklist, copy and screenshots](android/play/README.md)
+- [App Store Connect release checklist, copy and screenshots](ios/app-store/README.md)
+- Contact for user support and privacy requests: s.f.zorin@gmail.com.
+- [Privacy policy](https://morning30.com/privacy) · [Support](https://morning30.com/support) · [Account deletion](https://morning30.com/delete-account).
+- Account details, guest or account identifiers, optional fitness profiles, workouts, preferences, custom programs and coach conversations are stored on the server to provide the user's program. Check the current policy when completing both stores' privacy forms.
+- The optional AI coach sends conversation and program context to OpenRouter and its configured model provider after consent. Check the live providers and their data practices before submitting privacy declarations.
+- With permission, adult workouts can be written to the phone's health store. The integration reads no records. Child profiles, known ages below 18 and children's programs are excluded from workout export and cloud coaching.

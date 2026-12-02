@@ -26,81 +26,138 @@ type privacySection struct {
 var privacyTexts = map[string]privacyText{
 	"en": {
 		Title:   "Privacy policy",
-		Updated: "Last updated: 26 November 2026",
+		Updated: "Last updated: 2 December 2026",
 		Sections: []privacySection{
 			{"Who we are", []string{"morning30.com is a free, open-source home workout app (website and apps for iPhone and Android). The code is public at github.com/sfzorin/morning30."}},
 			{"What we store", []string{
 				"If you sign up: your email, a one-way hash of your password, the name you enter and the language you choose.",
 				"If you continue without signing up: an anonymous guest account tied to a cookie on your device.",
 				"For everyone: your settings (voice, figure, rest times, difficulty, rounds), your programs and your own exercises, and the days you worked out, so the app can show your streak and continue your program.",
-				"If you fill in \"About you\" or take the fitness test: your age, height, weight, what bothers you (back, knees, blood pressure, feet) and your test results. They are used only to pick a program and its load for you.",
-				"A session cookie that keeps you signed in. We use no advertising, no analytics and no tracking cookies, and we do not sell or share your data.",
+				"If you fill in \"About you\" or take the fitness test: your age, height, weight, what bothers you (back, knees, blood pressure, feet) and your test results. We use these details to recommend a program and an appropriate load. The optional AI coach can also use them with your permission.",
+				"A session cookie that keeps you signed in. The app does not sell data or use advertising, analytics or tracking cookies.",
 			}},
 			{"On your phone", []string{
-				"The apps keep the morning reminder time on your phone and schedule the notification there; it is never sent to us.",
+				"The apps keep the morning reminder time on your phone and schedule the notification there. Older Android app versions also include this time in the URL when opening morning30.com.",
 				"Voice cues are spoken by your phone's built-in speech engine.",
-				"With your permission the apps write each finished workout (start, end, type) to Apple Health on iPhone or Health Connect on Android. They only write workouts there and never read your health data; nothing from Apple Health or Health Connect is sent to us.",
+				"With your permission the apps write each finished workout (start, end, type) to Apple Health on iPhone or Health Connect on Android. The app can include your program title when writing the workout. It cannot read records from Apple Health or Health Connect. The app skips health export for recognized child profiles and children’s programs. You can manage or delete exported records in the health app.",
 			}},
-			{"AI coach", []string{"If you write to the AI coach, your message, your first name, your current program and your \"About you\" answers are sent to the AI model's maker (DeepSeek or Alibaba Qwen, through OpenRouter) to prepare the answer. Your email and other programs are not sent. The conversation is kept with the program and deleted with your account."}},
+			{"AI coach", []string{"When you open the coach, it asks for permission to share data and names the AI services that will receive it. Sending a message shares that message, recent chat, profile name, current program, workout progress, fitness index and any age, height, weight or health concerns you entered. The providers use this information to generate an answer and suggest program edits. Leave the coach to stop sending new messages. We store the conversation with your program. Reporting a reply saves it for developer review."}},
 			{"How long we keep it", []string{"Until you delete your account. You can do that at any time in Settings → Delete account, on the website and in the apps. Deleting removes your account and all its data from our database at once."}},
-			{"Health information", []string{"Workouts, notes about how they went and your fitness answers are used only to run the app for you. The app does not give medical advice; programs for back and foot problems are not a treatment."}},
-			{"Children", []string{"Programs for children are meant to be used with a parent. We do not knowingly collect any personal data from children beyond an anonymous guest account."}},
-			{"Contact", []string{"Questions or requests: open an issue at github.com/sfzorin/morning30."}},
+			{"Health information", []string{"Workouts, notes about how they went and your fitness answers are used only to run the app for you. This is a general fitness app, not a medical device. It does not diagnose or treat conditions. Consult a qualified healthcare professional about medical concerns or before starting exercise for a health condition."}},
+			{"Children", []string{"Programs for children are meant to be used with a parent. If you enter a child’s details or fitness results, we store them with the account used for the program, including guest accounts. The AI coach does not send requests for recognized child profiles or children’s programs. Parents can delete this information by deleting the account."}},
+			{"Contact", []string{"For privacy questions or requests, email s.f.zorin@gmail.com."}},
 		},
 	},
 	"ru": {
 		Title:   "Политика конфиденциальности",
-		Updated: "Обновлено 26 ноября 2026 г.",
+		Updated: "Обновлено 2 декабря 2026 г.",
 		Sections: []privacySection{
 			{"Кто мы", []string{"morning30.com — бесплатное приложение с открытым кодом для домашних тренировок: сайт и приложения для iPhone и Android. Код открыт на github.com/sfzorin/morning30."}},
 			{"Что мы храним", []string{
 				"Если вы зарегистрировались: эл. почту, необратимый хеш пароля, имя, которое вы указали, и выбранный язык.",
 				"Если вы занимаетесь без регистрации: анонимный гостевой аккаунт, привязанный к cookie на вашем устройстве.",
 				"Для всех: ваши настройки (голос, фигура, паузы, сложность, круги), ваши программы и свои упражнения, а также дни тренировок — чтобы показывать серию и продолжать программу.",
-				"Если вы заполнили «О себе» или прошли тест формы: возраст, рост, вес, что беспокоит (спина, колени, давление, стопы) и результаты теста. Они нужны только для подбора программы и нагрузки.",
-				"Cookie сессии, чтобы вы оставались в аккаунте. Мы не используем рекламу, аналитику и следящие cookie, не продаём и не передаём ваши данные.",
+				"Если вы заполнили «О себе» или прошли тест формы: возраст, рост, вес, что беспокоит (спина, колени, давление, стопы) и результаты теста. По ним мы подбираем программу и нагрузку. С вашего разрешения эти сведения также может использовать ИИ-тренер.",
+				"Cookie сессии, чтобы вы оставались в аккаунте. Мы не продаём данные и не используем рекламу, аналитику или следящие cookie.",
 			}},
 			{"На вашем телефоне", []string{
-				"Время утреннего напоминания хранится на телефоне, и уведомление ставит сам телефон; к нам оно не отправляется.",
+				"Время утреннего напоминания хранится на телефоне, и уведомление планирует сам телефон. В более ранних версиях приложения для Android время напоминания также передаётся в адресе при открытии morning30.com.",
 				"Голосовые подсказки произносит встроенный синтезатор речи телефона.",
-				"С вашего разрешения приложения записывают каждую завершённую тренировку (начало, конец, вид) в «Здоровье» на iPhone или в Health Connect на Android. Они только записывают тренировки и никогда не читают ваши данные о здоровье; из «Здоровья» и Health Connect к нам ничего не попадает.",
+				"С вашего разрешения приложения записывают каждую завершённую тренировку (начало, конец, вид) в «Здоровье» на iPhone или в Health Connect на Android. Запись также может содержать название вашей программы. Приложение не читает записи из «Здоровья» или Health Connect. Для распознанных детских профилей и детских программ приложение пропускает экспорт. Ранее записанные тренировки можно удалить в соответствующем приложении.",
 			}},
-			{"ИИ-тренер", []string{"Если вы пишете ИИ-тренеру, ваше сообщение, имя, текущая программа и ответы из «О себе» отправляются разработчику модели ИИ (DeepSeek или Alibaba Qwen, через OpenRouter), чтобы подготовить ответ. Эл. почта и другие программы не отправляются. Переписка хранится вместе с программой и удаляется вместе с аккаунтом."}},
+			{"ИИ-тренер", []string{"При открытии чата тренер запрашивает разрешение на передачу данных и показывает, какие ИИ-сервисы их получат. Когда вы отправляете сообщение, им передаются его текст, недавняя переписка, имя из профиля, текущая программа, прогресс, индекс формы и указанные вами возраст, рост, вес и жалобы на здоровье. По этим данным сервисы готовят ответ и предлагают изменения в программе. Закройте чат, чтобы прекратить отправку новых сообщений. Мы храним переписку вместе с программой. Если вы пожалуетесь на ответ, мы сохраним его для проверки разработчиком."}},
 			{"Сколько мы храним данные", []string{"Пока вы не удалите аккаунт. Это можно сделать в любой момент: Настройки → Удалить аккаунт, на сайте и в приложениях. Удаление сразу стирает аккаунт и все его данные из нашей базы."}},
-			{"Данные о здоровье", []string{"Тренировки, отметки о самочувствии и ответы о себе используются только для работы приложения. Приложение не даёт медицинских советов; программы для спины и стоп не заменяют лечение."}},
-			{"Дети", []string{"Детские программы рассчитаны на занятия вместе с родителями. Мы сознательно не собираем персональные данные детей, кроме анонимного гостевого аккаунта."}},
-			{"Связь", []string{"Вопросы и запросы: откройте issue на github.com/sfzorin/morning30."}},
+			{"Данные о здоровье", []string{"Тренировки, отметки о самочувствии и ответы о себе используются только для работы приложения. Это приложение для общей физической подготовки. Оно не является медицинским изделием и не предназначено для диагностики или лечения. Если вас беспокоит здоровье или вы выбираете упражнения при заболевании, проконсультируйтесь с врачом."}},
+			{"Дети", []string{"Детские программы рассчитаны на занятия вместе с родителями. Если вы указываете данные ребёнка или результаты его теста, они сохраняются в аккаунте, с которого вы занимаетесь, в том числе в гостевом. ИИ-тренер не отправляет запросы для распознанных детских профилей и детских программ. Родитель может удалить эти сведения вместе с аккаунтом."}},
+			{"Связь", []string{"По вопросам конфиденциальности пишите на s.f.zorin@gmail.com."}},
 		},
 	},
+}
+
+type infoLink struct {
+	Label string
+	URL   string
+}
+
+var deletionTexts = map[string]privacyText{
+	"en": {Title: "Delete your morning30.com account", Sections: []privacySection{
+		{"Delete your account online or in the app", []string{
+			"Open Settings using the link on this page. If asked, log in to the account you want to delete. For a guest account, use the same app or browser where you trained.",
+			"Tap Delete account, then Yes, delete. You will return to the login screen.",
+		}},
+		{"What is deleted", []string{"We immediately remove your account, profile, programs, exercises, fitness results, workout history, coach conversations, reports and sessions from our active database. To remove workouts you exported to Apple Health or Health Connect, open that service separately."}},
+		{"If you cannot sign in", []string{"Email support from your registered email address and ask to delete your morning30.com account. Do not include your password. Guest accounts have no registered email. If you lose the guest session, we may be unable to identify it."}},
+	}},
+	"ru": {Title: "Удаление аккаунта morning30.com", Sections: []privacySection{
+		{"Как удалить аккаунт на сайте или в приложении", []string{
+			"Перейдите в настройки по ссылке на этой странице. Если появится экран входа, войдите в аккаунт, который хотите удалить. Для гостевого аккаунта откройте то приложение или тот браузер, где вы занимались.",
+			"Нажмите «Удалить аккаунт», затем «Да, удалить». Откроется экран входа.",
+		}},
+		{"Что будет удалено", []string{"Мы сразу удалим из рабочей базы аккаунт, профиль, программы, упражнения, результаты тестов, историю тренировок, переписку с тренером, жалобы и сеансы входа. Записи, которые вы экспортировали в «Здоровье» или Health Connect, можно отдельно удалить в соответствующем приложении."}},
+		{"Если не получается войти", []string{"Напишите в поддержку с адреса, использованного при регистрации, и попросите удалить аккаунт morning30.com. Пароль указывать не нужно. У гостевого аккаунта нет почты. Если сеанс гостя утрачен, мы не всегда можем найти такой аккаунт."}},
+	}},
+}
+
+var supportTexts = map[string]privacyText{
+	"en": {Title: "morning30.com support", Sections: []privacySection{
+		{"Contact the developer", []string{"Email us for help with workouts, sign-in, privacy or an account deletion request. If something went wrong, tell us which screen you were using and what happened. Please keep passwords and health details out of your message."}},
+		{"About the workouts", []string{"Morning30 is a general fitness app, not a medical device. For symptoms or advice about exercising with a medical condition, consult a qualified healthcare professional."}},
+	}},
+	"ru": {Title: "Поддержка morning30.com", Sections: []privacySection{
+		{"Связаться с разработчиком", []string{"Если нужна помощь с тренировками, входом, конфиденциальностью или удалением аккаунта, напишите нам. Если что-то пошло не так, укажите, на каком экране это произошло и что вы увидели. Не включайте в письмо пароль или данные о здоровье."}},
+		{"О тренировках", []string{"Morning30 предназначено для общей физической подготовки и не является медицинским изделием. Если у вас есть симптомы или вы выбираете нагрузку при заболевании, проконсультируйтесь с врачом."}},
+	}},
 }
 
 var privacyTmpl = template.Must(template.New("privacy").Parse(`<!doctype html>
 <html lang="{{.Lang}}" dir="{{.Dir}}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Text.Title}} — morning30.com</title>
-<link rel="canonical" href="` + Origin + `/privacy">
+<link rel="canonical" href="` + Origin + `{{.Path}}">
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png">
 <style>body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6;margin:0;padding:24px 16px}
 main{max-width:680px;margin:0 auto}h1{font-size:26px}h2{font-size:18px;margin-top:28px}a{color:#fb923c}.muted{color:#94a3b8}</style>
 </head><body><main>
 <p><a href="/">morning30.com</a></p>
-<h1>{{.Text.Title}}</h1><p class="muted">{{.Text.Updated}}</p>
+<h1>{{.Text.Title}}</h1>{{if .Text.Updated}}<p class="muted">{{.Text.Updated}}</p>{{end}}
+{{if eq .Path "/delete-account"}}<p><a href="/settings">{{.Settings}}</a></p>{{end}}
 {{range .Text.Sections}}<h2>{{.Heading}}</h2>{{range .Body}}<p>{{.}}</p>{{end}}{{end}}
+<nav>{{range .Links}}<p><a href="{{.URL}}">{{.Label}}</a></p>{{end}}</nav>
 </main></body></html>`))
 
-func servePrivacy(w http.ResponseWriter, r *http.Request) {
+func serveAppInfo(w http.ResponseWriter, r *http.Request) {
 	lang := i18n.FromAcceptLanguage(r.Header.Get("Accept-Language"))
 	if q := r.URL.Query().Get("lang"); q != "" {
 		lang = i18n.Parse(q)
 	}
-	text, ok := privacyTexts[string(lang)]
-	if !ok {
-		lang, text = i18n.EN, privacyTexts["en"]
+	if lang != i18n.RU {
+		lang = i18n.EN
+	}
+	language := string(lang)
+	text := privacyTexts[language]
+	links := []infoLink{}
+	switch r.URL.Path {
+	case "/delete-account":
+		text = deletionTexts[language]
+	case "/support":
+		text = supportTexts[language]
+	}
+	links = append(links, infoLink{"s.f.zorin@gmail.com", "mailto:s.f.zorin@gmail.com"})
+	for _, link := range []infoLink{
+		{deletionTexts[language].Title, "/delete-account"},
+		{supportTexts[language].Title, "/support"},
+		{privacyTexts[language].Title, "/privacy"},
+	} {
+		if link.URL != r.URL.Path {
+			link.URL += "?lang=" + language
+			links = append(links, link)
+		}
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=3600")
-	_ = privacyTmpl.Execute(w, map[string]any{"Lang": string(lang), "Dir": i18n.Dir(lang), "Text": text})
+	w.Header().Set("Vary", "Accept-Language")
+	_ = privacyTmpl.Execute(w, map[string]any{"Lang": language, "Dir": i18n.Dir(lang), "Path": r.URL.Path, "Text": text, "Links": links, "Settings": i18n.T(lang, "nav.settings")})
 }
 
 // serveAssetLinks proves to Android that the app and the site belong together,

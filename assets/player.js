@@ -891,9 +891,10 @@
     el.doneStreak.classList.add("hidden");
     sendCompletion();
     // The phone apps write the workout to Apple Health / Health Connect (app-bridge.js).
+    if (!payload.programKind) return;
     try {
       document.dispatchEvent(new CustomEvent("m30:workout", { detail: { eventId: state.eventId, start: state.startedAt,
-        end: Date.parse(state.completion.completedAt), title: payload.programTitle || "", kind: payload.programKind || "strength", estSec: payload.estSec || 0 } }));
+        end: Date.parse(state.completion.completedAt), title: payload.programTitle || "", kind: payload.programKind, estSec: payload.estSec || 0 } }));
     } catch (_) {}
   }
 

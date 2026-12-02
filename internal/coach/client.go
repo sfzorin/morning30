@@ -11,7 +11,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
+	"slices"
 	"strings"
 	"time"
 )
@@ -83,6 +85,31 @@ func (c Config) WithModel(spec string) Config {
 	c.Model, c.Providers = parseModel(spec)
 	c.Fallback = nil
 	return c
+}
+
+// Recipients identifies the configured API host and model providers to the person
+// deciding whether to share their chat and workout profile.
+func (c Config) Recipients() string {
+	endpoint, _ := url.Parse(c.BaseURL)
+	var names []string
+	if endpoint != nil && endpoint.Hostname() != "" {
+		names = append(names, endpoint.Hostname())
+	}
+	for _, cfg := range []*Config{&c, c.Fallback} {
+		if cfg == nil {
+			continue
+		}
+		providers := cfg.Providers
+		if len(providers) == 0 {
+			providers = []string{cfg.Model}
+		}
+		for _, provider := range providers {
+			if provider != "" && !slices.Contains(names, provider) {
+				names = append(names, provider)
+			}
+		}
+	}
+	return strings.Join(names, ", ")
 }
 
 // Enabled reports whether a key is configured.

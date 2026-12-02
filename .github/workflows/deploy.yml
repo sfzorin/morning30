@@ -31,6 +31,10 @@ jobs:
             --exclude='.github' \
             --exclude='.claude' \
             --exclude='.tooling' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='.codex-ssh' \
+            --exclude='.deployed_sha' \
             --exclude='morning.db' \
             --exclude='morning.db-*' \
             ./ "$DEPLOY_PATH"/
@@ -47,7 +51,6 @@ jobs:
           set -euo pipefail
           cd "$DEPLOY_PATH"
           echo "==> Deploying commit ${COMMIT_SHA}"
-          echo "${COMMIT_SHA}" > .deployed_sha
 
           echo "==> docker compose up"
           docker compose -f deploy/docker-compose.yml up -d --build
@@ -100,9 +103,6 @@ jobs:
           docker exec caddy-proxy caddy validate --config /etc/caddy/Caddyfile
           docker exec caddy-proxy caddy reload --config /etc/caddy/Caddyfile
 
-          echo "==> remove legacy dani-web container"
-          docker rm -f dani-web 2>/dev/null || true
-
           echo "==> public HTTPS smoke test"
           public_title=""
           for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -121,6 +121,11 @@ jobs:
             head -c 500 /tmp/morning-public.html || true
             exit 1
           fi
+          for path in privacy support delete-account; do
+            curl -fsS --max-time 20 "https://morning30.com/$path" -o /tmp/morning-public-page.html
+            grep -Fq "https://morning30.com/$path" /tmp/morning-public-page.html
+          done
+          echo "${COMMIT_SHA}" > .deployed_sha
 
           {
             echo "### morning30 deploy"

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_name">Утреннее напоминание</string>
+    <string name="save_workout">Сохранить тренировку в Health Connect?</string>
+    <string name="workout">Тренировка</string>
+    <string name="workout_details">%1$s\n%2$s · %3$d мин</string>
+    <string name="save">Сохранить</string>
+</resources>

@@ -13,22 +13,11 @@ git config user.email "s.zorin@dannie.cc"
 Commits should appear as `sfzorin <s.zorin@dannie.cc>`.
 <!-- END DANNIE-GIT-IDENTITY -->
 
-<!-- BEGIN DANNIE-GITHUB-TOKEN -->
-# GitHub Token Profile
+## GitHub authentication
 
-Token file: `/Users/sergeyzorin/ai/.github-tokens.env`. Never print token values and never commit that file.
+The GitHub destination for this checkout is `sfzorin/morning30`. Verify the remote before a remote write. Use the configured credential helper and the approved account; never put tokens in remotes, commands, logs or documentation.
 
-Default for this folder: **gh-sfzorin** -> `GH_TOKEN_SFZORIN` for `https://github.com/sfzorin`.
-
-When working here, load:
-
-```bash
-set -a
-source /Users/sergeyzorin/ai/.github-tokens.env
-set +a
-export GH_TOKEN="$GH_TOKEN_SFZORIN"
-```
-<!-- END DANNIE-GITHUB-TOKEN -->
+On this workstation, the default for `dnn-cc/*` and `sfzorin/*` is the `gh` macOS keychain account `sfzorin`. If `GH_TOKEN` is set, unset it for the command so the configured keychain profile wins. Do not source `.github-tokens.env` or search for historical PATs. For `3pcb-ru/*`, use only the profile supplied by the owner; never substitute a Dannie token. Verify the authenticated identity and repository access without printing credentials. If the required profile is unavailable, report the exact access blocker and continue independent local work. Authentication does not authorize a commit, push or deployment.
 
 # Project Notes
 

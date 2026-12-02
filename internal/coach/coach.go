@@ -74,7 +74,7 @@ func takeSnapshot(userID int64) snapshot {
 // conversation of this program (oldest first).
 func Ask(ctx context.Context, cfg Config, userID int64, lang string, history []db.CoachMessage, text string) (Result, snapshot, error) {
 	before := takeSnapshot(userID)
-	if !cfg.Enabled() {
+	if !cfg.Enabled() || app.ChildWorkout(userID) {
 		return Result{}, before, ErrDisabled
 	}
 	s := &session{userID: userID, lang: lang}

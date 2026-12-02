@@ -254,14 +254,36 @@ func (a authPage) Main() gox.Elem {
 					__e = __c.Any(i18n.T(l, "home.courses")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
+				__e = __c.Init("a"); if __e != nil { return }
+				{
 //line auth.gox:87
+					__e = __c.Set("class", "courses-link"); if __e != nil { return }
+//line auth.gox:87
+					__e = __c.Set("href", "/privacy?lang=" + string(l)); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+//line auth.gox:87
+					__e = __c.Any(i18n.T(l, "app.privacy")); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+				__e = __c.Init("a"); if __e != nil { return }
+				{
+//line auth.gox:88
+					__e = __c.Set("class", "courses-link"); if __e != nil { return }
+//line auth.gox:88
+					__e = __c.Set("href", "/support?lang=" + string(l)); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+//line auth.gox:88
+					__e = __c.Any(i18n.T(l, "app.support")); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+//line auth.gox:89
 				__e = __c.Any(langSwitch{sess: a.sess, auth: a.auth}); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line auth.gox:90
+//line auth.gox:92
 }
 
 // guest creates an anonymous guest session on demand ("continue as guest") and
@@ -381,7 +403,9 @@ func (a authPage) submit(msg doors.Source[string]) func(context.Context, doors.R
 			VoiceMode:  u.VoiceMode,
 		})
 		next := path.Path{Page: path.Home}
-		if app.NeedsFitnessProfile(u.ID) {
+		if !a.register && a.path.Get().Page == path.Settings {
+			next = path.Path{Page: path.Settings}
+		} else if app.NeedsFitnessProfile(u.ID) {
 			next = path.Path{Page: path.About} // a newcomer first tells about themselves
 		}
 		a.path.Update(ctx, next)

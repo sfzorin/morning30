@@ -84,6 +84,8 @@ elem (a authPage) Main() {
 			</p>
 			~>doors.AClick{On: a.guest} <a class="guest-link" role="button">~(i18n.T(l, "auth.continue_guest"))</a>
 			<a class="courses-link" href=(landing.IndexPath(a.sess.Lang))>~(i18n.T(l, "home.courses"))</a>
+			<a class="courses-link" href=("/privacy?lang=" + string(l))>~(i18n.T(l, "app.privacy"))</a>
+			<a class="courses-link" href=("/support?lang=" + string(l))>~(i18n.T(l, "app.support"))</a>
 			~(langSwitch{sess: a.sess, auth: a.auth})
 		</div>
 	</main>
@@ -206,7 +208,9 @@ func (a authPage) submit(msg doors.Source[string]) func(context.Context, doors.R
 			VoiceMode:  u.VoiceMode,
 		})
 		next := path.Path{Page: path.Home}
-		if app.NeedsFitnessProfile(u.ID) {
+		if !a.register && a.path.Get().Page == path.Settings {
+			next = path.Path{Page: path.Settings}
+		} else if app.NeedsFitnessProfile(u.ID) {
 			next = path.Path{Page: path.About} // a newcomer first tells about themselves
 		}
 		a.path.Update(ctx, next)

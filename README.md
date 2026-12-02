@@ -155,7 +155,7 @@ small client-side workout engine.
 
 | Layer        | Choice |
 |--------------|--------|
-| Language     | Go (≥ 1.25) |
+| Language     | Go (≥ 1.26) |
 | UI framework | [doors](https://github.com/doors-dev/doors) + GoX templates (`.gox` → generated `.x.go`) |
 | Database     | SQLite via pure-Go [`modernc.org/sqlite`](https://pkg.go.dev/modernc.org/sqlite) (no CGO) |
 | Auth         | bcrypt (`golang.org/x/crypto`), cookie sessions |
@@ -232,7 +232,7 @@ Dockerfile           multi-stage container build
 
 **Prerequisites**
 
-- Go ≥ 1.25
+- Go ≥ 1.26
 - The `gox` CLI — a prebuilt binary pinned to the `github.com/doors-dev/gox`
   module version, kept in `.tooling/bin/` (it cannot be `go install`ed).
 
@@ -296,6 +296,14 @@ Tools: `list_accounts`, `list_programs`, `get_ready_program`, `list_selected`,
 `days` is `"today"`, `"all"` (default), a day number or a list. Nothing changes
 the streak; `put_pose` uploads a still (base64 png/jpeg/webp) for a figure
 `m`, `f`, `b` or `g`.
+
+### Reviewing AI coach reports
+
+People can flag a reply with **Report reply** in the chat. To review reports,
+the operator can query the app’s SQLite database with
+`SELECT reported_at, message_id, reply FROM coach_reports ORDER BY reported_at DESC;`
+using a read-only connection. Reports contain only the flagged reply, its
+identifiers and the report time. Deleting the account also deletes its reports.
 
 ---
 

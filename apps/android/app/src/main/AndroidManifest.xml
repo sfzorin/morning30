@@ -25,7 +25,7 @@
             android:resource="@string/asset_statements" />
 
         <!-- The whole app is morning30.com in a Trusted Web Activity; the launcher
-             adds ?app=android&reminder=HH:MM so the site shows the reminder row. -->
+             adds ?app=android#reminder=HH:MM so the site shows the reminder row. -->
         <activity
             android:name=".LauncherActivity"
             android:exported="true"

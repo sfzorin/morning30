@@ -446,6 +446,10 @@ elem (s settingsPage) Main() {
 				</div>
 
 				</div>
+				<div class="settings-card">
+					<div class="srow"><a class="row-link" href=("/privacy?lang=" + string(l))>~(i18n.T(l, "app.privacy"))</a></div>
+					<div class="srow"><a class="row-link" href=("/support?lang=" + string(l))>~(i18n.T(l, "app.support"))</a></div>
+				</div>
 				<div class="settings-card reset-card">
 				<div class="srow save-row">
 					~(confirm.Bind(elem(c string) {

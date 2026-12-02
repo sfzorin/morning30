@@ -10,6 +10,7 @@
 		1921262A7B94EDC024F42839 /* WebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A699C2C6ED56F326D2585C3 /* WebViewController.swift */; };
 		222A6BA7F8C6070FD94879AC /* Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C81065E4E291EE3687FCC5 /* Health.swift */; };
 		6CFF5FF96FA1DB5BD4D7FBA8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A424E472333379F70EC784F5 /* SceneDelegate.swift */; };
+		71CF2ACE545279F1BA922D63 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 266EBC05814E53760C08D737 /* PrivacyInfo.xcprivacy */; };
 		7EC308280EF07F6141E07F78 /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71DF9084F3131846D4989C93 /* Reminders.swift */; };
 		8F5D99AF93A4F668489B5506 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 08FC760E18C733D2E995BEA8 /* Assets.xcassets */; };
 		B431FC07C5D5CDCA60E7F6FC /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D549FEA565EBBD5686C603FB /* AppDelegate.swift */; };
@@ -18,6 +19,7 @@
 
 /* Begin PBXFileReference section */
 		08FC760E18C733D2E995BEA8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		266EBC05814E53760C08D737 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		296FEFA974CE53431DBE7BAA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2A699C2C6ED56F326D2585C3 /* WebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewController.swift; sourceTree = "<group>"; };
 		71DF9084F3131846D4989C93 /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
@@ -55,6 +57,7 @@
 				76C81065E4E291EE3687FCC5 /* Health.swift */,
 				296FEFA974CE53431DBE7BAA /* Info.plist */,
 				B0DE5A075A7518BB9D5EB39B /* Morning30.entitlements */,
+				266EBC05814E53760C08D737 /* PrivacyInfo.xcprivacy */,
 				71DF9084F3131846D4989C93 /* Reminders.swift */,
 				A424E472333379F70EC784F5 /* SceneDelegate.swift */,
 				2A699C2C6ED56F326D2585C3 /* WebViewController.swift */,
@@ -125,6 +128,7 @@
 			files = (
 				8F5D99AF93A4F668489B5506 /* Assets.xcassets in Resources */,
 				C1078804B3FA5285C521841E /* InfoPlist.strings in Resources */,
+				71CF2ACE545279F1BA922D63 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

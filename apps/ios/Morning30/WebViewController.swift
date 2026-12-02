@@ -26,7 +26,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         config.applicationNameForUserAgent = "morning30-ios"
         let scripts = WKUserContentController()
         // Tells the site it runs in the iPhone app (assets/app-bridge.js).
-        let state = "window.morning30App = {platform: 'ios', reminder: '\(Reminders.time)'};"
+        let reminder = (try? JSONEncoder().encode(Reminders.time)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"\""
+        let state = "window.morning30App = {platform: 'ios', reminder: \(reminder)};"
         scripts.addUserScript(WKUserScript(source: state, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         scripts.add(WeakHandler(self), name: "morning30")
         config.userContentController = scripts
@@ -80,7 +81,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     // MARK: Messages from the site
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let body = message.body as? [String: Any] else { return }
+        let origin = message.frameInfo.securityOrigin
+        let defaultPort = Self.startURL.scheme == "https" ? 443 : 80
+        guard message.frameInfo.isMainFrame,
+              origin.protocol == Self.startURL.scheme, origin.host == Self.startURL.host,
+              (origin.port == 0 ? defaultPort : origin.port) == (Self.startURL.port ?? defaultPort),
+              let body = message.body as? [String: Any] else { return }
         switch body["type"] as? String {
         case "reminder":
             Reminders.set(time: body["time"] as? String ?? "", title: body["title"] as? String ?? "", body: body["body"] as? String ?? "")

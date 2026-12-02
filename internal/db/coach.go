@@ -13,6 +13,7 @@ type CoachMessage struct {
 	Changes   string // JSON
 	Undo      string // JSON snapshot before the edits ("" = nothing to undo)
 	Undone    bool
+	Reported  bool
 	Created   time.Time
 }
 
@@ -28,8 +29,9 @@ func (d *DB) AddCoachMessage(userID int64, m CoachMessage) (int64, error) {
 
 // CoachMessages returns the latest messages of one program's thread, oldest first.
 func (d *DB) CoachMessages(userID, programID int64, limit int) ([]CoachMessage, error) {
-	rows, err := d.sql.Query(`SELECT id, program_id, role, text, changes, undo, undone, created_at FROM (
-		SELECT * FROM coach_messages WHERE user_id = ? AND program_id = ? ORDER BY id DESC LIMIT ?) ORDER BY id`,
+	rows, err := d.sql.Query(`SELECT id, program_id, role, text, changes, undo, undone, created_at,
+		EXISTS(SELECT 1 FROM coach_reports WHERE message_id = recent.id) FROM (
+		SELECT * FROM coach_messages WHERE user_id = ? AND program_id = ? ORDER BY id DESC LIMIT ?) AS recent ORDER BY id`,
 		userID, programID, limit)
 	if err != nil {
 		return nil, err
@@ -40,7 +42,7 @@ func (d *DB) CoachMessages(userID, programID int64, limit int) ([]CoachMessage, 
 		var m CoachMessage
 		var undone int
 		var at string
-		if err := rows.Scan(&m.ID, &m.ProgramID, &m.Role, &m.Text, &m.Changes, &m.Undo, &undone, &at); err != nil {
+		if err := rows.Scan(&m.ID, &m.ProgramID, &m.Role, &m.Text, &m.Changes, &m.Undo, &undone, &at, &m.Reported); err != nil {
 			return nil, err
 		}
 		m.Undone = undone != 0
@@ -55,12 +57,21 @@ func (d *DB) CoachMessage(userID, id int64) (CoachMessage, error) {
 	var m CoachMessage
 	var undone int
 	var at string
-	err := d.sql.QueryRow(`SELECT id, program_id, role, text, changes, undo, undone, created_at FROM coach_messages
+	err := d.sql.QueryRow(`SELECT id, program_id, role, text, changes, undo, undone, created_at,
+		EXISTS(SELECT 1 FROM coach_reports WHERE message_id = coach_messages.id) FROM coach_messages
 		WHERE user_id = ? AND id = ?`, userID, id).
-		Scan(&m.ID, &m.ProgramID, &m.Role, &m.Text, &m.Changes, &m.Undo, &undone, &at)
+		Scan(&m.ID, &m.ProgramID, &m.Role, &m.Text, &m.Changes, &m.Undo, &undone, &at, &m.Reported)
 	m.Undone = undone != 0
 	m.Created, _ = time.Parse(time.RFC3339, at)
 	return m, err
+}
+
+// ReportCoachReply copies a reply from the user's conversation for developer review.
+func (d *DB) ReportCoachReply(userID, id int64) error {
+	_, err := d.sql.Exec(`INSERT INTO coach_reports (message_id, user_id, reply)
+  SELECT id, user_id, text FROM coach_messages WHERE id = ? AND user_id = ? AND role = 'coach'
+  ON CONFLICT(message_id) DO NOTHING`, id, userID)
+	return err
 }
 
 // MarkCoachUndone records that a reply's edits were undone.

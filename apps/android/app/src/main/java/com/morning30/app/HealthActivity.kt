@@ -1,5 +1,6 @@
 package com.morning30.app
 
+import android.app.AlertDialog
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -15,6 +16,9 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
+import java.time.Duration
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * Writes a finished workout to Health Connect. The site opens
@@ -33,14 +37,35 @@ class HealthActivity : ComponentActivity() {
         request = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
             if (granted.containsAll(permissions)) save() else finish()
         }
-        workout = intent?.data?.let(::parse)
-        if (workout == null || HealthConnectClient.getSdkStatus(this) != HealthConnectClient.SDK_AVAILABLE) {
+        val record = intent?.data?.let(::parse)
+        if (record == null || HealthConnectClient.getSdkStatus(this) != HealthConnectClient.SDK_AVAILABLE) {
             finish()
             return
         }
+        workout = record
+        // A browser or another app can open the link. Let the person approve
+        // the actual record even if the OS write permission was granted earlier.
+        val date = Date.from(record.startTime)
+        val whenStarted = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(date)
+        val minutes = Duration.between(record.startTime, record.endTime).toMinutes().toInt()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.save_workout)
+            .setMessage(getString(R.string.workout_details, record.title ?: getString(R.string.workout), whenStarted, minutes))
+            .setPositiveButton(R.string.save) { _, _ -> authorize() }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    private fun authorize() {
         lifecycleScope.launch {
-            val granted = HealthConnectClient.getOrCreate(this@HealthActivity).permissionController.getGrantedPermissions()
-            if (granted.containsAll(permissions)) save() else request.launch(permissions)
+            try {
+                val granted = HealthConnectClient.getOrCreate(this@HealthActivity).permissionController.getGrantedPermissions()
+                if (granted.containsAll(permissions)) save() else request.launch(permissions)
+            } catch (e: Exception) {
+                Log.w("morning30", "Health Connect is unavailable", e)
+                finish()
+            }
         }
     }
 
@@ -57,9 +82,10 @@ class HealthActivity : ComponentActivity() {
     }
 
     private fun parse(uri: Uri): ExerciseSessionRecord? {
+        if (!uri.isHierarchical || uri.scheme != "morning30" || uri.host != "health") return null
         val start = uri.getQueryParameter("start")?.toLongOrNull() ?: return null
         val end = uri.getQueryParameter("end")?.toLongOrNull() ?: return null
-        if (end <= start || end - start > 6 * 3600 * 1000L) return null
+        if (start < 0 || end <= start || end - start !in 60_000L..21_600_000L || end > System.currentTimeMillis()) return null
         val zone = ZoneId.systemDefault().rules
         val startTime = Instant.ofEpochMilli(start)
         val endTime = Instant.ofEpochMilli(end)

@@ -27,9 +27,11 @@ import (
 // The AI coach: a chat on the program page that edits the current program.
 
 type coachPage struct {
-	sess auth.Session
-	path doors.Source[path.Path]
-	busy *atomic.Bool // a reply is in progress on this page
+	sess    auth.Session
+	path    doors.Source[path.Path]
+	allowed doors.Source[bool]
+	cfg     coach.Config
+	busy    *atomic.Bool // a reply is in progress on this page
 }
 
 type coachForm struct {
@@ -38,12 +40,13 @@ type coachForm struct {
 
 // coachLine is one message as the screen shows it.
 type coachLine struct {
-	ID      int64
-	Mine    bool
-	Text    string
-	Changes []coach.Change
-	CanUndo bool
-	Undone  bool
+	ID       int64
+	Mine     bool
+	Text     string
+	Changes  []coach.Change
+	CanUndo  bool
+	Undone   bool
+	Reported bool
 }
 
 // coachView is the whole screen state in one comparable-by-replacement value.
@@ -69,7 +72,7 @@ func loadCoach(userID int64) coachView {
 	var v coachView
 	lastEdit := -1
 	for i, m := range rows {
-		line := coachLine{ID: m.ID, Mine: m.Role == "user", Text: m.Text, Undone: m.Undone}
+		line := coachLine{ID: m.ID, Mine: m.Role == "user", Text: m.Text, Undone: m.Undone, Reported: m.Reported}
 		if m.Changes != "" {
 			_ = json.Unmarshal([]byte(m.Changes), &line.Changes)
 		}
@@ -90,45 +93,47 @@ func loadCoach(userID int64) coachView {
 	return v
 }
 
-//line coach.gox:90
+//line coach.gox:93
 func (c coachPage) Main() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line coach.gox:92
+//line coach.gox:95
 		c.busy = new(atomic.Bool)
+		c.allowed = doors.NewSource(false)
+		c.cfg = coach.FromEnv()
 		l := i18n.Lang(c.sess.Lang)
 		view := doors.NewSourceEqual(loadCoach(c.sess.UserID), func(coachView, coachView) bool { return false })
-		enabled := coach.FromEnv().Enabled()
+		enabled := c.cfg.Enabled() && !app.ChildWorkout(c.sess.UserID)
 		examples := []string{i18n.T(l, "coach.ex1"), i18n.T(l, "coach.ex2"), i18n.T(l, "coach.ex3")}
 
 		__e = __c.Init("title"); if __e != nil { return }
 		{
 			__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:98
+//line coach.gox:103
 			__e = __c.Any(i18n.T(l, "coach.title")); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("main"); if __e != nil { return }
 		{
-//line coach.gox:99
+//line coach.gox:104
 			__e = __c.Set("class", "screen coach"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line coach.gox:100
+//line coach.gox:105
 				__e = __c.Set("class", "lib-head"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:101
+//line coach.gox:106
 				__e = (doors.ALink{Model: path.Path{Page: path.Program}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line coach.gox:101
+//line coach.gox:106
 						__e = __c.Set("class", "lib-back"); if __e != nil { return }
-//line coach.gox:101
+//line coach.gox:106
 						__e = __c.Set("aria-label", i18n.T(l, "workout.prev")); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:101
+//line coach.gox:106
 						__e = __c.Any(icon("back", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -139,16 +144,16 @@ func (c coachPage) Main() gox.Elem {
 					__e = __c.Init("h1"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:103
+//line coach.gox:108
 						__e = __c.Any(i18n.T(l, "coach.title")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("p"); if __e != nil { return }
 					{
-//line coach.gox:104
+//line coach.gox:109
 						__e = __c.Set("class", "coach-sub"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:104
+//line coach.gox:109
 						__e = __c.Any(app.ProgramTitle(c.sess.UserID, c.sess.Lang)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -156,94 +161,104 @@ func (c coachPage) Main() gox.Elem {
 				__e = __c.Close(); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line coach.gox:107
+//line coach.gox:112
 			__e = __c.Any(view.Bind(func(v coachView) gox.Elem {
 			return gox.Elem(func(__c gox.Cursor) (__e error) {
 				ctx := __c.Context(); _ = ctx
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line coach.gox:108
+//line coach.gox:113
 					__e = __c.Set("class", "coach-thread"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:109
+//line coach.gox:114
 					if len(v.Lines) == 0 && v.Pending == "" {
 						__e = __c.Init("p"); if __e != nil { return }
 						{
-//line coach.gox:110
+//line coach.gox:115
 							__e = __c.Set("class", "coach-lead"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:110
+//line coach.gox:115
 							__e = __c.Any(i18n.T(l, "coach.lead")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
-//line coach.gox:111
+//line coach.gox:116
 						if enabled {
-							__e = __c.Init("div"); if __e != nil { return }
-							{
-//line coach.gox:112
-								__e = __c.Set("class", "coach-examples"); if __e != nil { return }
-								__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:113
-								for _, ex := range examples {
-//line coach.gox:114
-									__e = (doors.AClick{On: c.sendText(view, ex)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
-										ctx := __c.Context(); _ = ctx
-										__e = __c.Init("button"); if __e != nil { return }
-										{
-//line coach.gox:114
-											__e = __c.Set("class", "chip-btn"); if __e != nil { return }
-//line coach.gox:114
-											__e = __c.Set("type", "button"); if __e != nil { return }
-											__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:114
-											__e = __c.Any(ex); if __e != nil { return }
+//line coach.gox:117
+							__e = __c.Any(c.allowed.Bind(func(allowed bool) gox.Elem {
+							return gox.Elem(func(__c gox.Cursor) (__e error) {
+								ctx := __c.Context(); _ = ctx
+//line coach.gox:118
+								if allowed {
+									__e = __c.Init("div"); if __e != nil { return }
+									{
+//line coach.gox:119
+										__e = __c.Set("class", "coach-examples"); if __e != nil { return }
+										__e = __c.Submit(); if __e != nil { return }
+//line coach.gox:120
+										for _, ex := range examples {
+//line coach.gox:121
+											__e = (doors.AClick{On: c.sendText(view, ex)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+												ctx := __c.Context(); _ = ctx
+												__e = __c.Init("button"); if __e != nil { return }
+												{
+//line coach.gox:121
+													__e = __c.Set("class", "chip-btn"); if __e != nil { return }
+//line coach.gox:121
+													__e = __c.Set("type", "button"); if __e != nil { return }
+													__e = __c.Submit(); if __e != nil { return }
+//line coach.gox:121
+													__e = __c.Any(ex); if __e != nil { return }
+												}
+												__e = __c.Close(); if __e != nil { return }
+											return })); if __e != nil { return }
 										}
-										__e = __c.Close(); if __e != nil { return }
-									return })); if __e != nil { return }
+									}
+									__e = __c.Close(); if __e != nil { return }
 								}
-							}
-							__e = __c.Close(); if __e != nil { return }
+							return })
+//line coach.gox:125
+						})); if __e != nil { return }
 						}
 					}
-//line coach.gox:119
+//line coach.gox:128
 					for _, line := range v.Lines {
-//line coach.gox:120
+//line coach.gox:129
 						if line.Mine {
 							__e = __c.Init("div"); if __e != nil { return }
 							{
-//line coach.gox:121
+//line coach.gox:130
 								__e = __c.Set("class", "bubble me"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:121
+//line coach.gox:130
 								__e = __c.Any(line.Text); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
 						} else  {
 							__e = __c.Init("div"); if __e != nil { return }
 							{
-//line coach.gox:123
+//line coach.gox:132
 								__e = __c.Set("class", "bubble ai"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
 								__e = __c.Init("p"); if __e != nil { return }
 								{
 									__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:124
+//line coach.gox:133
 									__e = __c.Any(line.Text); if __e != nil { return }
 								}
 								__e = __c.Close(); if __e != nil { return }
-//line coach.gox:125
+//line coach.gox:134
 								if len(line.Changes) > 0 {
 									__e = __c.Init("ul"); if __e != nil { return }
 									{
-//line coach.gox:126
+//line coach.gox:135
 										__e = __c.Set("class", coachChangesClass(line.Undone)); if __e != nil { return }
 										__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:127
+//line coach.gox:136
 										for _, ch := range line.Changes {
 											__e = __c.Init("li"); if __e != nil { return }
 											{
 												__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:128
+//line coach.gox:137
 												__e = __c.Any(coachChange(l, ch)); if __e != nil { return }
 											}
 											__e = __c.Close(); if __e != nil { return }
@@ -251,57 +266,87 @@ func (c coachPage) Main() gox.Elem {
 									}
 									__e = __c.Close(); if __e != nil { return }
 								}
-//line coach.gox:132
+//line coach.gox:141
 								if line.CanUndo {
-//line coach.gox:133
+//line coach.gox:142
 									__e = (doors.AClick{On: c.undo(view, line.ID)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 										ctx := __c.Context(); _ = ctx
 										__e = __c.Init("button"); if __e != nil { return }
 										{
-//line coach.gox:133
+//line coach.gox:142
 											__e = __c.Set("class", "coach-undo"); if __e != nil { return }
-//line coach.gox:133
+//line coach.gox:142
 											__e = __c.Set("type", "button"); if __e != nil { return }
 											__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:133
+//line coach.gox:142
 											__e = __c.Any(i18n.T(l, "coach.undo")); if __e != nil { return }
 										}
 										__e = __c.Close(); if __e != nil { return }
 									return })); if __e != nil { return }
-//line coach.gox:134
+//line coach.gox:143
 								} else if line.Undone {
 									__e = __c.Init("p"); if __e != nil { return }
 									{
-//line coach.gox:135
+//line coach.gox:144
 										__e = __c.Set("class", "coach-undone"); if __e != nil { return }
 										__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:135
+//line coach.gox:144
 										__e = __c.Any(i18n.T(l, "coach.undone")); if __e != nil { return }
 									}
 									__e = __c.Close(); if __e != nil { return }
+								}
+//line coach.gox:146
+								if line.Reported {
+									__e = __c.Init("p"); if __e != nil { return }
+									{
+//line coach.gox:147
+										__e = __c.Set("class", "coach-undone"); if __e != nil { return }
+//line coach.gox:147
+										__e = __c.Set("role", "status"); if __e != nil { return }
+										__e = __c.Submit(); if __e != nil { return }
+//line coach.gox:147
+										__e = __c.Any(i18n.T(l, "coach.reported")); if __e != nil { return }
+									}
+									__e = __c.Close(); if __e != nil { return }
+								} else  {
+//line coach.gox:149
+									__e = (doors.AClick{On: c.report(view, line.ID)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+										ctx := __c.Context(); _ = ctx
+										__e = __c.Init("button"); if __e != nil { return }
+										{
+//line coach.gox:149
+											__e = __c.Set("type", "button"); if __e != nil { return }
+//line coach.gox:149
+											__e = __c.Set("class", "coach-undo"); if __e != nil { return }
+											__e = __c.Submit(); if __e != nil { return }
+//line coach.gox:149
+											__e = __c.Any(i18n.T(l, "coach.report")); if __e != nil { return }
+										}
+										__e = __c.Close(); if __e != nil { return }
+									return })); if __e != nil { return }
 								}
 							}
 							__e = __c.Close(); if __e != nil { return }
 						}
 					}
-//line coach.gox:140
+//line coach.gox:154
 					if v.Pending != "" {
 						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line coach.gox:141
+//line coach.gox:155
 							__e = __c.Set("class", "bubble me"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:141
+//line coach.gox:155
 							__e = __c.Any(v.Pending); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line coach.gox:142
+//line coach.gox:156
 							__e = __c.Set("class", "bubble ai typing"); if __e != nil { return }
-//line coach.gox:142
+//line coach.gox:156
 							__e = __c.Set("role", "status"); if __e != nil { return }
-//line coach.gox:142
+//line coach.gox:156
 							__e = __c.Set("aria-label", i18n.T(l, "coach.thinking")); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Init("span"); if __e != nil { return }
@@ -322,23 +367,23 @@ func (c coachPage) Main() gox.Elem {
 						}
 						__e = __c.Close(); if __e != nil { return }
 					}
-//line coach.gox:144
+//line coach.gox:158
 					if v.Err != "" {
 						__e = __c.Init("p"); if __e != nil { return }
 						{
-//line coach.gox:145
+//line coach.gox:159
 							__e = __c.Set("class", "err"); if __e != nil { return }
-//line coach.gox:145
+//line coach.gox:159
 							__e = __c.Set("role", "alert"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:145
+//line coach.gox:159
 							__e = __c.Any(coachErr(l, v.Err)); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					}
 					__e = __c.Init("script"); if __e != nil { return }
 					{
-//line coach.gox:147
+//line coach.gox:161
 						__e = __c.Set("src", assets.CoachScroll); if __e != nil { return }
 						__e = __c.Set("inline", true); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
@@ -348,52 +393,104 @@ func (c coachPage) Main() gox.Elem {
 				}
 				__e = __c.Close(); if __e != nil { return }
 			return })
-//line coach.gox:149
+//line coach.gox:163
 		})); if __e != nil { return }
-//line coach.gox:150
+//line coach.gox:164
 			if enabled {
-//line coach.gox:151
-				__e = (doors.ASubmit[coachForm]{On: c.submit(view)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+//line coach.gox:165
+				__e = __c.Any(c.allowed.Bind(func(allowed bool) gox.Elem {
+				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
-					__e = __c.Init("form"); if __e != nil { return }
-					{
-//line coach.gox:151
-						__e = __c.Set("class", "coach-input"); if __e != nil { return }
-//line coach.gox:151
-						__e = __c.Set("autocomplete", "off"); if __e != nil { return }
-						__e = __c.Submit(); if __e != nil { return }
-						__e = __c.InitVoid("input"); if __e != nil { return }
+//line coach.gox:166
+					if allowed {
+//line coach.gox:167
+						__e = (doors.ASubmit[coachForm]{On: c.submit(view)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+							ctx := __c.Context(); _ = ctx
+							__e = __c.Init("form"); if __e != nil { return }
+							{
+//line coach.gox:167
+								__e = __c.Set("class", "coach-input"); if __e != nil { return }
+//line coach.gox:167
+								__e = __c.Set("autocomplete", "off"); if __e != nil { return }
+								__e = __c.Submit(); if __e != nil { return }
+								__e = __c.InitVoid("input"); if __e != nil { return }
+								{
+//line coach.gox:168
+									__e = __c.Set("class", "text-input"); if __e != nil { return }
+//line coach.gox:168
+									__e = __c.Set("name", "text"); if __e != nil { return }
+//line coach.gox:168
+									__e = __c.Set("type", "text"); if __e != nil { return }
+//line coach.gox:168
+									__e = __c.Set("maxlength", coachMaxText); if __e != nil { return }
+//line coach.gox:168
+									__e = __c.Set("placeholder", i18n.T(l, "coach.placeholder")); if __e != nil { return }
+//line coach.gox:168
+									__e = __c.Set("aria-label", i18n.T(l, "coach.placeholder")); if __e != nil { return }
+								}
+								__e = __c.Submit(); if __e != nil { return }
+								__e = __c.Init("button"); if __e != nil { return }
+								{
+//line coach.gox:169
+									__e = __c.Set("class", "coach-send"); if __e != nil { return }
+//line coach.gox:169
+									__e = __c.Set("type", "submit"); if __e != nil { return }
+//line coach.gox:169
+									__e = __c.Set("aria-label", i18n.T(l, "coach.send")); if __e != nil { return }
+									__e = __c.Submit(); if __e != nil { return }
+//line coach.gox:169
+									__e = __c.Any(icon("up", false)); if __e != nil { return }
+								}
+								__e = __c.Close(); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
+						return })); if __e != nil { return }
+					} else  {
+						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line coach.gox:152
-							__e = __c.Set("class", "text-input"); if __e != nil { return }
-//line coach.gox:152
-							__e = __c.Set("name", "text"); if __e != nil { return }
-//line coach.gox:152
-							__e = __c.Set("type", "text"); if __e != nil { return }
-//line coach.gox:152
-							__e = __c.Set("maxlength", coachMaxText); if __e != nil { return }
-//line coach.gox:152
-							__e = __c.Set("placeholder", i18n.T(l, "coach.placeholder")); if __e != nil { return }
-//line coach.gox:152
-							__e = __c.Set("aria-label", i18n.T(l, "coach.placeholder")); if __e != nil { return }
-						}
-						__e = __c.Submit(); if __e != nil { return }
-						__e = __c.Init("button"); if __e != nil { return }
-						{
-//line coach.gox:153
-							__e = __c.Set("class", "coach-send"); if __e != nil { return }
-//line coach.gox:153
-							__e = __c.Set("type", "submit"); if __e != nil { return }
-//line coach.gox:153
-							__e = __c.Set("aria-label", i18n.T(l, "coach.send")); if __e != nil { return }
+//line coach.gox:172
+							__e = __c.Set("class", "coach-permission"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:153
-							__e = __c.Any(icon("up", false)); if __e != nil { return }
+							__e = __c.Init("p"); if __e != nil { return }
+							{
+								__e = __c.Submit(); if __e != nil { return }
+//line coach.gox:173
+								__e = __c.Any(i18n.Tf(l, "coach.permission", c.cfg.Recipients())); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
+							__e = __c.Init("a"); if __e != nil { return }
+							{
+//line coach.gox:174
+								__e = __c.Set("href", "/privacy?lang=" + string(l)); if __e != nil { return }
+								__e = __c.Submit(); if __e != nil { return }
+//line coach.gox:174
+								__e = __c.Any(i18n.T(l, "app.privacy")); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
+//line coach.gox:175
+							__e = (doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
+							c.allowed.Update(ctx, true)
+							return false
+						}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+								ctx := __c.Context(); _ = ctx
+								__e = __c.Init("button"); if __e != nil { return }
+								{
+//line coach.gox:178
+									__e = __c.Set("class", "btn primary"); if __e != nil { return }
+//line coach.gox:178
+									__e = __c.Set("type", "button"); if __e != nil { return }
+									__e = __c.Submit(); if __e != nil { return }
+//line coach.gox:178
+									__e = __c.Any(i18n.T(l, "coach.allow")); if __e != nil { return }
+								}
+								__e = __c.Close(); if __e != nil { return }
+							return })); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					}
-					__e = __c.Close(); if __e != nil { return }
-				return })); if __e != nil { return }
+				return })
+//line coach.gox:181
+			})); if __e != nil { return }
 				__e = __c.Init("script"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
@@ -403,10 +500,10 @@ func (c coachPage) Main() gox.Elem {
 			} else  {
 				__e = __c.Init("p"); if __e != nil { return }
 				{
-//line coach.gox:174
+//line coach.gox:201
 					__e = __c.Set("class", "coach-lead"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:174
+//line coach.gox:201
 					__e = __c.Any(i18n.T(l, "coach.off")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -414,7 +511,7 @@ func (c coachPage) Main() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line coach.gox:177
+//line coach.gox:204
 }
 
 func coachChangesClass(undone bool) string {
@@ -456,146 +553,146 @@ func coachPart(l i18n.Lang, part string) string {
 	return ""
 }
 
-//line coach.gox:218
+//line coach.gox:245
 func coachChange(l i18n.Lang, ch coach.Change) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line coach.gox:220
+//line coach.gox:247
 		days := coachDays(l, ch.Days)
 		prefix := days
 		if part := coachPart(l, ch.Part); part != "" {
 			prefix = days + ", " + strings.ToLower(part)
 		}
 
-//line coach.gox:226
+//line coach.gox:253
 		if ch.Kind == "replace" {
 			__e = __c.Init("span"); if __e != nil { return }
 			{
-//line coach.gox:227
+//line coach.gox:254
 				__e = __c.Set("class", "muted"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:227
+//line coach.gox:254
 				__e = __c.Any(prefix + ": "); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line coach.gox:227
+//line coach.gox:254
 			__e = __c.Any(ch.From); if __e != nil { return }
-//line coach.gox:227
+//line coach.gox:254
 			__e = __c.Any(icon("to", false)); if __e != nil { return }
-//line coach.gox:227
+//line coach.gox:254
 			__e = __c.Any(ch.To); if __e != nil { return }
-//line coach.gox:228
+//line coach.gox:255
 		} else if ch.Kind == "add" {
 			__e = __c.Init("span"); if __e != nil { return }
 			{
-//line coach.gox:229
+//line coach.gox:256
 				__e = __c.Set("class", "muted"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:229
+//line coach.gox:256
 				__e = __c.Any(prefix + ": "); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line coach.gox:229
+//line coach.gox:256
 			__e = __c.Any(i18n.Tf(l, "coach.added", ch.To)); if __e != nil { return }
-//line coach.gox:230
+//line coach.gox:257
 		} else if ch.Kind == "remove" {
 			__e = __c.Init("span"); if __e != nil { return }
 			{
-//line coach.gox:231
+//line coach.gox:258
 				__e = __c.Set("class", "muted"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:231
+//line coach.gox:258
 				__e = __c.Any(prefix + ": "); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line coach.gox:231
+//line coach.gox:258
 			__e = __c.Any(i18n.Tf(l, "coach.removed", ch.To)); if __e != nil { return }
-//line coach.gox:232
+//line coach.gox:259
 		} else if ch.Kind == "dose" {
 			__e = __c.Init("span"); if __e != nil { return }
 			{
-//line coach.gox:233
+//line coach.gox:260
 				__e = __c.Set("class", "muted"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:233
+//line coach.gox:260
 				__e = __c.Any(days + ": "); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line coach.gox:233
+//line coach.gox:260
 			__e = __c.Any(ch.To); if __e != nil { return }
-//line coach.gox:234
+//line coach.gox:261
 			if ch.Pct != 0 {
-//line coach.gox:235
+//line coach.gox:262
 				__e = __c.Many(" ", fmt.Sprintf("%+d%%", ch.Pct)); if __e != nil { return }
 			} else  {
-//line coach.gox:237
+//line coach.gox:264
 				__e = __c.Many(" ", ch.Old); if __e != nil { return }
-//line coach.gox:237
+//line coach.gox:264
 				__e = __c.Any(icon("to", false)); if __e != nil { return }
-//line coach.gox:237
+//line coach.gox:264
 				__e = __c.Any(ch.New); if __e != nil { return }
 			}
-//line coach.gox:239
+//line coach.gox:266
 		} else if ch.Kind == "new" {
-//line coach.gox:240
+//line coach.gox:267
 			__e = __c.Any(i18n.Tf(l, "coach.new", ch.To)); if __e != nil { return }
-//line coach.gox:241
+//line coach.gox:268
 		} else if ch.Kind == "rename" {
-//line coach.gox:242
+//line coach.gox:269
 			__e = __c.Any(i18n.Tf(l, "coach.renamed", ch.To)); if __e != nil { return }
-//line coach.gox:243
+//line coach.gox:270
 		} else if ch.Kind == "rounds" {
 			__e = __c.Init("span"); if __e != nil { return }
 			{
-//line coach.gox:244
+//line coach.gox:271
 				__e = __c.Set("class", "muted"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:244
+//line coach.gox:271
 				__e = __c.Any(i18n.T(l, "settings.rounds") + ": "); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line coach.gox:244
+//line coach.gox:271
 			__e = __c.Any(ch.Old); if __e != nil { return }
-//line coach.gox:244
+//line coach.gox:271
 			__e = __c.Any(icon("to", false)); if __e != nil { return }
-//line coach.gox:244
+//line coach.gox:271
 			__e = __c.Any(ch.New); if __e != nil { return }
-//line coach.gox:245
+//line coach.gox:272
 		} else if ch.Kind == "level" {
 			__e = __c.Init("span"); if __e != nil { return }
 			{
-//line coach.gox:246
+//line coach.gox:273
 				__e = __c.Set("class", "muted"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:246
+//line coach.gox:273
 				__e = __c.Any(i18n.T(l, "settings.difficulty") + ": "); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line coach.gox:246
+//line coach.gox:273
 			__e = __c.Any(levelLabel(l, ch.Old)); if __e != nil { return }
-//line coach.gox:246
+//line coach.gox:273
 			__e = __c.Any(icon("to", false)); if __e != nil { return }
-//line coach.gox:246
+//line coach.gox:273
 			__e = __c.Any(levelLabel(l, ch.New)); if __e != nil { return }
 		} else  {
 			__e = __c.Init("span"); if __e != nil { return }
 			{
-//line coach.gox:248
+//line coach.gox:275
 				__e = __c.Set("class", "muted"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line coach.gox:248
+//line coach.gox:275
 				__e = __c.Any(i18n.T(l, "settings."+ch.Kind) + ": "); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line coach.gox:248
+//line coach.gox:275
 			__e = __c.Any(i18n.Tf(l, "fmt.sec", ch.Old)); if __e != nil { return }
-//line coach.gox:248
+//line coach.gox:275
 			__e = __c.Any(icon("to", false)); if __e != nil { return }
-//line coach.gox:248
+//line coach.gox:275
 			__e = __c.Any(i18n.Tf(l, "fmt.sec", ch.New)); if __e != nil { return }
 		}
 	return })
-//line coach.gox:250
+//line coach.gox:277
 }
 
 func (c coachPage) submit(view doors.Source[coachView]) func(context.Context, doors.RequestForm[coachForm]) bool {
@@ -615,6 +712,9 @@ func (c coachPage) sendText(view doors.Source[coachView], text string) func(cont
 
 // send shows the message at once and lets the coach answer in the background.
 func (c coachPage) send(ctx context.Context, view doors.Source[coachView], text string) {
+	if !c.allowed.Get() {
+		return
+	}
 	text = strings.TrimSpace(text)
 	if r := []rune(text); len(r) > coachMaxText {
 		text = string(r[:coachMaxText])
@@ -643,7 +743,7 @@ func (c coachPage) send(ctx context.Context, view doors.Source[coachView], text 
 		// always sent in full.
 		history, _ := app.DB.CoachRecent(uid, before, time.Now().Add(-coachMemory), 10)
 		askCtx, cancel := context.WithTimeout(bg, 2*time.Minute)
-		res, snap, err := coach.Ask(askCtx, coach.FromEnv(), uid, lang, history, text)
+		res, snap, err := coach.Ask(askCtx, c.cfg, uid, lang, history, text)
 		cancel()
 		if err != nil {
 			log.Printf("coach %d: %v", uid, err)
@@ -676,6 +776,20 @@ func (c coachPage) send(ctx context.Context, view doors.Source[coachView], text 
 		}
 		<-view.XUpdate(bg, loadCoach(uid))
 	}()
+}
+
+// report stores the selected reply for review by the operator.
+func (c coachPage) report(view doors.Source[coachView], id int64) func(context.Context, doors.RequestPointer) bool {
+	return func(ctx context.Context, _ doors.RequestPointer) bool {
+		err := app.DB.ReportCoachReply(c.sess.UserID, id)
+		v := loadCoach(c.sess.UserID)
+		if err != nil {
+			log.Printf("coach report %d: %v", id, err)
+			v.Err = "coach.report_error"
+		}
+		view.Update(ctx, v)
+		return false
+	}
 }
 
 // undo brings the program back to how it was before a reply.

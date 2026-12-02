@@ -24,9 +24,11 @@ import (
 // The AI coach: a chat on the program page that edits the current program.
 
 type coachPage struct {
-	sess auth.Session
-	path doors.Source[path.Path]
-	busy *atomic.Bool // a reply is in progress on this page
+	sess    auth.Session
+	path    doors.Source[path.Path]
+	allowed doors.Source[bool]
+	cfg     coach.Config
+	busy    *atomic.Bool // a reply is in progress on this page
 }
 
 type coachForm struct {
@@ -35,12 +37,13 @@ type coachForm struct {
 
 // coachLine is one message as the screen shows it.
 type coachLine struct {
-	ID      int64
-	Mine    bool
-	Text    string
-	Changes []coach.Change
-	CanUndo bool
-	Undone  bool
+	ID       int64
+	Mine     bool
+	Text     string
+	Changes  []coach.Change
+	CanUndo  bool
+	Undone   bool
+	Reported bool
 }
 
 // coachView is the whole screen state in one comparable-by-replacement value.
@@ -66,7 +69,7 @@ func loadCoach(userID int64) coachView {
 	var v coachView
 	lastEdit := -1
 	for i, m := range rows {
-		line := coachLine{ID: m.ID, Mine: m.Role == "user", Text: m.Text, Undone: m.Undone}
+		line := coachLine{ID: m.ID, Mine: m.Role == "user", Text: m.Text, Undone: m.Undone, Reported: m.Reported}
 		if m.Changes != "" {
 			_ = json.Unmarshal([]byte(m.Changes), &line.Changes)
 		}
@@ -90,9 +93,11 @@ func loadCoach(userID int64) coachView {
 elem (c coachPage) Main() {
 	~{
 		c.busy = new(atomic.Bool)
+		c.allowed = doors.NewSource(false)
+		c.cfg = coach.FromEnv()
 		l := i18n.Lang(c.sess.Lang)
 		view := doors.NewSourceEqual(loadCoach(c.sess.UserID), func(coachView, coachView) bool { return false })
-		enabled := coach.FromEnv().Enabled()
+		enabled := c.cfg.Enabled() && !app.ChildWorkout(c.sess.UserID)
 		examples := []string{i18n.T(l, "coach.ex1"), i18n.T(l, "coach.ex2"), i18n.T(l, "coach.ex3")}
 	}
 	<title>~(i18n.T(l, "coach.title"))</title>
@@ -109,11 +114,15 @@ elem (c coachPage) Main() {
 				~(if len(v.Lines) == 0 && v.Pending == "" {
 					<p class="coach-lead">~(i18n.T(l, "coach.lead"))</p>
 					~(if enabled {
-						<div class="coach-examples">
-							~(for _, ex := range examples {
-								~>doors.AClick{On: c.sendText(view, ex)} <button class="chip-btn" type="button">~(ex)</button>
+						~(c.allowed.Bind(elem(allowed bool) {
+							~(if allowed {
+								<div class="coach-examples">
+									~(for _, ex := range examples {
+										~>doors.AClick{On: c.sendText(view, ex)} <button class="chip-btn" type="button">~(ex)</button>
+									})
+								</div>
 							})
-						</div>
+						}))
 					})
 				})
 				~(for _, line := range v.Lines {
@@ -134,6 +143,11 @@ elem (c coachPage) Main() {
 							} else if line.Undone {
 								<p class="coach-undone">~(i18n.T(l, "coach.undone"))</p>
 							})
+							~(if line.Reported {
+								<p class="coach-undone" role="status">~(i18n.T(l, "coach.reported"))</p>
+							} else {
+								~>doors.AClick{On: c.report(view, line.ID)} <button type="button" class="coach-undo">~(i18n.T(l, "coach.report"))</button>
+							})
 						</div>
 					})
 				})
@@ -148,10 +162,23 @@ elem (c coachPage) Main() {
 			</div>
 		}))
 		~(if enabled {
-			~>doors.ASubmit[coachForm]{On: c.submit(view)} <form class="coach-input" autocomplete="off">
-				<input class="text-input" name="text" type="text" maxlength=(coachMaxText) placeholder=(i18n.T(l, "coach.placeholder")) aria-label=(i18n.T(l, "coach.placeholder"))>
-				<button class="coach-send" type="submit" aria-label=(i18n.T(l, "coach.send"))>~(icon("up", false))</button>
-			</form>
+			~(c.allowed.Bind(elem(allowed bool) {
+				~(if allowed {
+					~>doors.ASubmit[coachForm]{On: c.submit(view)} <form class="coach-input" autocomplete="off">
+						<input class="text-input" name="text" type="text" maxlength=(coachMaxText) placeholder=(i18n.T(l, "coach.placeholder")) aria-label=(i18n.T(l, "coach.placeholder"))>
+						<button class="coach-send" type="submit" aria-label=(i18n.T(l, "coach.send"))>~(icon("up", false))</button>
+					</form>
+				} else {
+					<div class="coach-permission">
+						<p>~(i18n.Tf(l, "coach.permission", c.cfg.Recipients()))</p>
+						<a href=("/privacy?lang=" + string(l))>~(i18n.T(l, "app.privacy"))</a>
+						~>doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
+							c.allowed.Update(ctx, true)
+							return false
+						}} <button class="btn primary" type="button">~(i18n.T(l, "coach.allow"))</button>
+					</div>
+				})
+			}))
 			<script>
 				// The back arrow returns to where the coach was opened from (home or
 				// the program page); opened directly, it goes to the program page.
@@ -266,6 +293,9 @@ func (c coachPage) sendText(view doors.Source[coachView], text string) func(cont
 
 // send shows the message at once and lets the coach answer in the background.
 func (c coachPage) send(ctx context.Context, view doors.Source[coachView], text string) {
+	if !c.allowed.Get() {
+		return
+	}
 	text = strings.TrimSpace(text)
 	if r := []rune(text); len(r) > coachMaxText {
 		text = string(r[:coachMaxText])
@@ -294,7 +324,7 @@ func (c coachPage) send(ctx context.Context, view doors.Source[coachView], text 
 		// always sent in full.
 		history, _ := app.DB.CoachRecent(uid, before, time.Now().Add(-coachMemory), 10)
 		askCtx, cancel := context.WithTimeout(bg, 2*time.Minute)
-		res, snap, err := coach.Ask(askCtx, coach.FromEnv(), uid, lang, history, text)
+		res, snap, err := coach.Ask(askCtx, c.cfg, uid, lang, history, text)
 		cancel()
 		if err != nil {
 			log.Printf("coach %d: %v", uid, err)
@@ -327,6 +357,20 @@ func (c coachPage) send(ctx context.Context, view doors.Source[coachView], text 
 		}
 		<-view.XUpdate(bg, loadCoach(uid))
 	}()
+}
+
+// report stores the selected reply for review by the operator.
+func (c coachPage) report(view doors.Source[coachView], id int64) func(context.Context, doors.RequestPointer) bool {
+	return func(ctx context.Context, _ doors.RequestPointer) bool {
+		err := app.DB.ReportCoachReply(c.sess.UserID, id)
+		v := loadCoach(c.sess.UserID)
+		if err != nil {
+			log.Printf("coach report %d: %v", id, err)
+			v.Err = "coach.report_error"
+		}
+		view.Update(ctx, v)
+		return false
+	}
 }
 
 // undo brings the program back to how it was before a reply.

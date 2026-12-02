@@ -4,7 +4,7 @@
 //
 // iOS: the app injects window.morning30App = {platform, reminder} before the
 // page loads and listens on webkit.messageHandlers.morning30.
-// Android: the app opens the site with ?app=android&reminder=HH:MM; the values
+// Android: the app opens the site with ?app=android#reminder=HH:MM; the values
 // are kept in localStorage, and changes go back through an intent:// link.
 (function () {
   var KEY = "m30.app";
@@ -16,8 +16,14 @@
 
   function load() {
     var q = new URLSearchParams(window.location.search);
-    if (q.get("app")) {
-      save({ platform: q.get("app"), reminder: q.get("reminder") || "" });
+    if (q.get("app") === "android") {
+      var fragment = new URLSearchParams(window.location.hash.slice(1));
+      // Older Android builds send the reminder in the query string.
+      var reminder = fragment.has("reminder") ? fragment.get("reminder") : q.get("reminder");
+      if (reminder === null) {
+        try { reminder = JSON.parse(window.localStorage.getItem(KEY)).reminder; } catch (_) {}
+      }
+      save({ platform: "android", reminder: reminder || "" });
     }
     if (window.morning30App && window.morning30App.platform) return window.morning30App;
     try { return JSON.parse(window.localStorage.getItem(KEY) || "null"); } catch (_) { return null; }
