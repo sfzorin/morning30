@@ -277,6 +277,20 @@ in the morning30 project. Under **Authorized redirect URIs**, register
 `https://morning30.com/auth/google/callback` exactly. Enable both Google
 settings above for this client. [Google web server OAuth setup](https://developers.google.com/identity/protocols/oauth2/web-server)
 
+The iOS app can also offer **Sign in with Apple** for the native App ID
+`com.morning30.app`. Enable its Sign in with Apple capability and use a
+provisioning profile with that entitlement. Set the repository variables
+`APPLE_TEAM_ID` and `APPLE_KEY_ID`. Store the Sign in with Apple PKCS#8
+PEM from Apple in the Actions secret `APPLE_PRIVATE_KEY` and a separate
+Base64-encoded 32-byte random key in `APPLE_TOKEN_ENCRYPTION_KEY`
+(for example, generate the latter once with `openssl rand -base64 32`).
+The encryption key must remain stable across deployments and Apple signing-key
+rotations so existing credentials can still be revoked. Back it up in your
+secret manager. The server enables the button only with complete, valid
+configuration and a compatible iOS app. Deleting an account queues its
+encrypted Apple credential for revocation even during a provider outage.
+[Apple account setup](https://developer.apple.com/help/account/capabilities/create-a-sign-in-with-apple-private-key/)
+
 `go run ./cmd/coachbench model@provider …` runs real program edits against
 models and prints which passed, the cost per message and the time — use it
 before changing `AI_MODEL`.

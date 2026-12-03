@@ -18,12 +18,12 @@ type FitnessProfile struct {
 
 // WorkoutAudience reads the active program's source and the profile that will
 // use it. A guest without a profile or a selected program still has a user row.
-func (d *DB) WorkoutAudience(userID int64) (source string, child bool, err error) {
-	err = d.sql.QueryRow(`SELECT COALESCE(p.source, ''), COALESCE(f.child OR f.age BETWEEN 1 AND 17, 0)
+func (d *DB) WorkoutAudience(userID int64) (source string, adult bool, err error) {
+	err = d.sql.QueryRow(`SELECT COALESCE(p.source, ''), COALESCE(NOT f.child AND f.age BETWEEN 18 AND 110, 0)
 		FROM users u
 		LEFT JOIN selected_programs p ON p.id = u.current_selected AND p.user_id = u.id
 		LEFT JOIN fitness_profiles f ON f.user_id = u.id
-		WHERE u.id = ?`, userID).Scan(&source, &child)
+		WHERE u.id = ?`, userID).Scan(&source, &adult)
 	return
 }
 

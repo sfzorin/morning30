@@ -33,13 +33,14 @@ type authPage struct {
 	path     doors.Source[path.Path]
 	register bool
 	googleSignIn bool
+ appleSignIn bool
 }
 
-//line auth.gox:35
+//line auth.gox:36
 func (a authPage) Main() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line auth.gox:37
+//line auth.gox:38
 		l := i18n.Lang(a.sess.Lang)
 		// Local error message state for this render.
 		msg := doors.NewSource("")
@@ -59,84 +60,89 @@ func (a authPage) Main() gox.Elem {
 		__e = __c.Init("title"); if __e != nil { return }
 		{
 			__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:53
+//line auth.gox:54
 			__e = __c.Any(i18n.T(l, "app.name") + " — " + i18n.T(l, "app.tagline")); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("main"); if __e != nil { return }
 		{
-//line auth.gox:54
+//line auth.gox:55
 			__e = __c.Set("class", "auth"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line auth.gox:55
+//line auth.gox:56
 				__e = __c.Set("class", "auth-card"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line auth.gox:56
+//line auth.gox:57
 					__e = __c.Set("class", "logo"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:56
+//line auth.gox:57
 					__e = __c.Any(logoMark(64)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("h1"); if __e != nil { return }
 				{
-//line auth.gox:57
+//line auth.gox:58
 					__e = __c.Set("class", "brand"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:57
+//line auth.gox:58
 					__e = __c.Any(i18n.T(l, "app.name")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("p"); if __e != nil { return }
 				{
-//line auth.gox:58
+//line auth.gox:59
 					__e = __c.Set("class", "tagline"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:58
+//line auth.gox:59
 					__e = __c.Any(i18n.T(l, "app.tagline")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("h2"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:59
+//line auth.gox:60
 					__e = __c.Any(title); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line auth.gox:60
-				if a.googleSignIn {
 //line auth.gox:61
+				if a.appleSignIn {
+//line auth.gox:62
+					__e = __c.Any(appleButton(l, a.sess.IsGuest)); if __e != nil { return }
+				}
+//line auth.gox:64
+				if a.googleSignIn {
+//line auth.gox:65
 					__e = __c.Any(googleButton(l, false, a.sess.IsGuest)); if __e != nil { return }
 				}
-//line auth.gox:63
+//line auth.gox:67
 				__e = (doors.ASubmit[credentials]{On: a.submit(msg)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("form"); if __e != nil { return }
 					{
-//line auth.gox:63
+//line auth.gox:67
 						__e = __c.Set("class", "form"); if __e != nil { return }
 						__e = __c.Set("novalidate", true); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:64
+//line auth.gox:68
 						if a.register {
 							__e = __c.Init("label"); if __e != nil { return }
 							{
 								__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:66
+//line auth.gox:70
 								__e = __c.Any(i18n.T(l, "auth.name")); if __e != nil { return }
 								__e = __c.InitVoid("input"); if __e != nil { return }
 								{
-//line auth.gox:67
+//line auth.gox:71
 									__e = __c.Set("name", "name"); if __e != nil { return }
-//line auth.gox:67
+//line auth.gox:71
 									__e = __c.Set("type", "text"); if __e != nil { return }
-//line auth.gox:67
+//line auth.gox:71
 									__e = __c.Set("autocomplete", "given-name"); if __e != nil { return }
-//line auth.gox:67
+//line auth.gox:71
 									__e = __c.Set("maxlength", "40"); if __e != nil { return }
 								}
 								__e = __c.Submit(); if __e != nil { return }
@@ -146,17 +152,17 @@ func (a authPage) Main() gox.Elem {
 						__e = __c.Init("label"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:71
+//line auth.gox:75
 							__e = __c.Any(i18n.T(l, "auth.email")); if __e != nil { return }
 							__e = __c.InitVoid("input"); if __e != nil { return }
 							{
-//line auth.gox:72
+//line auth.gox:76
 								__e = __c.Set("name", "email"); if __e != nil { return }
-//line auth.gox:72
+//line auth.gox:76
 								__e = __c.Set("type", "email"); if __e != nil { return }
-//line auth.gox:72
+//line auth.gox:76
 								__e = __c.Set("autocomplete", "email"); if __e != nil { return }
-//line auth.gox:72
+//line auth.gox:76
 								__e = __c.Set("inputmode", "email"); if __e != nil { return }
 								__e = __c.Set("required", true); if __e != nil { return }
 							}
@@ -166,48 +172,48 @@ func (a authPage) Main() gox.Elem {
 						__e = __c.Init("label"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:75
+//line auth.gox:79
 							__e = __c.Any(i18n.T(l, "auth.password")); if __e != nil { return }
 							__e = __c.InitVoid("input"); if __e != nil { return }
 							{
-//line auth.gox:76
+//line auth.gox:80
 								__e = __c.Set("name", "password"); if __e != nil { return }
-//line auth.gox:76
+//line auth.gox:80
 								__e = __c.Set("type", "password"); if __e != nil { return }
-//line auth.gox:76
+//line auth.gox:80
 								__e = __c.Set("autocomplete", "current-password"); if __e != nil { return }
 								__e = __c.Set("required", true); if __e != nil { return }
 							}
 							__e = __c.Submit(); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
-//line auth.gox:78
+//line auth.gox:82
 						__e = __c.Any(msg.Bind(func(m string) gox.Elem {
 					return gox.Elem(func(__c gox.Cursor) (__e error) {
 						ctx := __c.Context(); _ = ctx
-//line auth.gox:79
+//line auth.gox:83
 						if m != "" {
 							__e = __c.Init("p"); if __e != nil { return }
 							{
-//line auth.gox:80
+//line auth.gox:84
 								__e = __c.Set("class", "err"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:80
+//line auth.gox:84
 								__e = __c.Any(m); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
 						}
 					return })
-//line auth.gox:82
+//line auth.gox:86
 				})); if __e != nil { return }
 						__e = __c.Init("button"); if __e != nil { return }
 						{
-//line auth.gox:83
+//line auth.gox:87
 							__e = __c.Set("class", "btn primary"); if __e != nil { return }
-//line auth.gox:83
+//line auth.gox:87
 							__e = __c.Set("type", "submit"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:83
+//line auth.gox:87
 							__e = __c.Any(submitLabel); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -216,88 +222,184 @@ func (a authPage) Main() gox.Elem {
 				return })); if __e != nil { return }
 				__e = __c.Init("p"); if __e != nil { return }
 				{
-//line auth.gox:85
+//line auth.gox:89
 					__e = __c.Set("class", "switch"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:86
+//line auth.gox:90
 					__e = __c.Many(switchText, " "); if __e != nil { return }
-//line auth.gox:87
+//line auth.gox:91
 					__e = (doors.ALink{Model: switchTo}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:87
+//line auth.gox:91
 							__e = __c.Any(switchLabel); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line auth.gox:89
+//line auth.gox:93
 				__e = (doors.AClick{On: a.guest}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line auth.gox:89
+//line auth.gox:93
 						__e = __c.Set("class", "guest-link"); if __e != nil { return }
-//line auth.gox:89
+//line auth.gox:93
 						__e = __c.Set("role", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:89
+//line auth.gox:93
 						__e = __c.Any(i18n.T(l, "auth.continue_guest")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
 				__e = __c.Init("a"); if __e != nil { return }
 				{
-//line auth.gox:90
+//line auth.gox:94
 					__e = __c.Set("class", "courses-link"); if __e != nil { return }
-//line auth.gox:90
+//line auth.gox:94
 					__e = __c.Set("href", landing.IndexPath(a.sess.Lang)); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:90
+//line auth.gox:94
 					__e = __c.Any(i18n.T(l, "home.courses")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("a"); if __e != nil { return }
 				{
-//line auth.gox:91
+//line auth.gox:95
 					__e = __c.Set("class", "courses-link"); if __e != nil { return }
-//line auth.gox:91
+//line auth.gox:95
 					__e = __c.Set("href", "/privacy?lang=" + string(l)); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:91
+//line auth.gox:95
 					__e = __c.Any(i18n.T(l, "app.privacy")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("a"); if __e != nil { return }
 				{
-//line auth.gox:92
+//line auth.gox:96
 					__e = __c.Set("class", "courses-link"); if __e != nil { return }
-//line auth.gox:92
+//line auth.gox:96
 					__e = __c.Set("href", "/support?lang=" + string(l)); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:92
+//line auth.gox:96
 					__e = __c.Any(i18n.T(l, "app.support")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line auth.gox:93
+//line auth.gox:97
 				__e = __c.Any(langSwitch{sess: a.sess, auth: a.auth}); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line auth.gox:96
+//line auth.gox:100
+}
+
+// Apple supplies the localized artwork. The link and its accessible name still
+// work if the device cannot fetch the image.
+//line auth.gox:104
+func appleButton(l i18n.Lang, guest bool) gox.Elem {
+	return gox.Elem(func(__c gox.Cursor) (__e error) {
+		ctx := __c.Context(); _ = ctx
+//line auth.gox:106
+		label := i18n.T(l, "auth.apple")
+		locale := strings.ReplaceAll(i18n.BCP47(l), "-", "_")
+		switch l {
+		case "ar": locale = "ar_SA"
+		case "he": locale = "iw_IL"
+		case "nb": locale = "no_NO"
+		}
+		img := "https://appleid.cdn-apple.com/appleid/button?color=black&width=220&height=44&scale=2&type=continue&locale=" + locale
+
+		__e = __c.Init("div"); if __e != nil { return }
+		{
+//line auth.gox:115
+			__e = __c.Set("class", "google-signin"); if __e != nil { return }
+			__e = __c.Submit(); if __e != nil { return }
+			__e = __c.Init("a"); if __e != nil { return }
+			{
+//line auth.gox:116
+				__e = __c.Set("href", "/auth/apple/start"); if __e != nil { return }
+//line auth.gox:116
+				__e = __c.Set("target", "_top"); if __e != nil { return }
+				__e = __c.Set("data-apple-signin", true); if __e != nil { return }
+//line auth.gox:116
+				__e = __c.Set("aria-label", label); if __e != nil { return }
+//line auth.gox:116
+				__e = __c.Set("style", "position:relative;display:inline-flex;align-items:center;justify-content:center;height:44px;width:220px;max-width:100%;background:black;color:white;border-radius:8px;text-decoration:none"); if __e != nil { return }
+				__e = __c.Submit(); if __e != nil { return }
+				__e = __c.Init("span"); if __e != nil { return }
+				{
+//line auth.gox:117
+					__e = __c.Set("aria-hidden", "true"); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+//line auth.gox:117
+					__e = __c.Any(label); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+//line auth.gox:118
+				if l != "fa" {
+					__e = __c.InitVoid("img"); if __e != nil { return }
+					{
+//line auth.gox:119
+						__e = __c.Set("src", img); if __e != nil { return }
+//line auth.gox:119
+						__e = __c.Set("alt", ""); if __e != nil { return }
+//line auth.gox:119
+						__e = __c.Set("aria-hidden", "true"); if __e != nil { return }
+//line auth.gox:119
+						__e = __c.Set("width", "220"); if __e != nil { return }
+//line auth.gox:119
+						__e = __c.Set("height", "44"); if __e != nil { return }
+//line auth.gox:119
+						__e = __c.Set("referrerpolicy", "no-referrer"); if __e != nil { return }
+//line auth.gox:119
+						__e = __c.Set("style", "position:absolute;inset:0;width:100%;height:100%;object-fit:contain"); if __e != nil { return }
+					}
+					__e = __c.Submit(); if __e != nil { return }
+				}
+			}
+			__e = __c.Close(); if __e != nil { return }
+//line auth.gox:122
+			if guest {
+				__e = __c.Init("p"); if __e != nil { return }
+				{
+//line auth.gox:123
+					__e = __c.Set("class", "google-notice"); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+//line auth.gox:123
+					__e = __c.Any(i18n.Tf(l, "auth.apple_guest", i18n.T(l, "auth.continue_guest"))); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+			}
+			__e = __c.Init("p"); if __e != nil { return }
+			{
+				__e = __c.Set("hidden", true); if __e != nil { return }
+//line auth.gox:125
+				__e = __c.Set("class", "err"); if __e != nil { return }
+//line auth.gox:125
+				__e = __c.Set("role", "alert"); if __e != nil { return }
+				__e = __c.Set("data-apple-auth-error", true); if __e != nil { return }
+				__e = __c.Submit(); if __e != nil { return }
+//line auth.gox:125
+				__e = __c.Any(i18n.T(l,"auth.apple_retry")); if __e != nil { return }
+			}
+			__e = __c.Close(); if __e != nil { return }
+		}
+		__e = __c.Close(); if __e != nil { return }
+	return })
+//line auth.gox:127
 }
 
 // A regular top-level link starts the HTTP sign-in flow outside the reactive router.
-//line auth.gox:99
+//line auth.gox:130
 func googleButton(l i18n.Lang, link, guest bool) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line auth.gox:101
+//line auth.gox:132
 		url, label := "/auth/google/start", "auth.google"
 		if link {
 			url, label = "/auth/google/start?link=1", "auth.google_link"
@@ -305,47 +407,47 @@ func googleButton(l i18n.Lang, link, guest bool) gox.Elem {
 
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line auth.gox:106
+//line auth.gox:137
 			__e = __c.Set("class", "google-signin"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line auth.gox:107
+//line auth.gox:138
 				__e = __c.Set("class", "google-btn"); if __e != nil { return }
-//line auth.gox:107
+//line auth.gox:138
 				__e = __c.Set("href", url); if __e != nil { return }
-//line auth.gox:107
+//line auth.gox:138
 				__e = __c.Set("target", "_top"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.InitVoid("img"); if __e != nil { return }
 				{
-//line auth.gox:108
+//line auth.gox:139
 					__e = __c.Set("src", "/static/google-signin.png"); if __e != nil { return }
-//line auth.gox:108
+//line auth.gox:139
 					__e = __c.Set("width", "40"); if __e != nil { return }
-//line auth.gox:108
+//line auth.gox:139
 					__e = __c.Set("height", "40"); if __e != nil { return }
-//line auth.gox:108
+//line auth.gox:139
 					__e = __c.Set("alt", ""); if __e != nil { return }
 				}
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("span"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:109
+//line auth.gox:140
 					__e = __c.Any(i18n.T(l, label)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line auth.gox:111
+//line auth.gox:142
 			if guest {
 				__e = __c.Init("p"); if __e != nil { return }
 				{
-//line auth.gox:112
+//line auth.gox:143
 					__e = __c.Set("class", "google-notice"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:112
+//line auth.gox:143
 					__e = __c.Any(i18n.Tf(l, "auth.google_guest", i18n.T(l, "auth.continue_guest"))); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -353,20 +455,20 @@ func googleButton(l i18n.Lang, link, guest bool) gox.Elem {
 			__e = __c.Init("p"); if __e != nil { return }
 			{
 				__e = __c.Set("hidden", true); if __e != nil { return }
-//line auth.gox:114
+//line auth.gox:145
 				__e = __c.Set("class", "err"); if __e != nil { return }
-//line auth.gox:114
+//line auth.gox:145
 				__e = __c.Set("role", "alert"); if __e != nil { return }
 				__e = __c.Set("data-google-auth-error", true); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line auth.gox:114
+//line auth.gox:145
 				__e = __c.Any(i18n.T(l, "auth.google_retry")); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line auth.gox:116
+//line auth.gox:147
 }
 
 // guest resumes this device's guest workouts, or starts a fresh guest profile.

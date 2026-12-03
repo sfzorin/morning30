@@ -21,6 +21,7 @@ import (
 	"morning30/internal/auth"
 	"morning30/internal/db"
 	"morning30/internal/i18n"
+	"morning30/internal/weblogin"
 
 	"github.com/coreos/go-oidc/v3/oidc"
 	"golang.org/x/oauth2"
@@ -73,22 +74,6 @@ func headers(w http.ResponseWriter) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 }
 
-func cookie(name, value string, age int) *http.Cookie {
-	return &http.Cookie{Name: name, Value: value, MaxAge: age, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode}
-}
-
-func (h *handler) viewer(r *http.Request) (db.User, string, error) {
-	c, err := r.Cookie("session")
-	if errors.Is(err, http.ErrNoCookie) {
-		return db.User{}, "", nil
-	}
-	if err != nil {
-		return db.User{}, "", err
-	}
-	u, _, err := h.db.SessionUser(c.Value)
-	return u, c.Value, err
-}
-
 // Bind the time, browser, intent and original morning30 session. The verifier
 // stays in an HttpOnly cookie. Only its S256 challenge is sent to Google.
 func (h *handler) state(intent, issued, verifier, session string, viewerID int64) string {
@@ -110,7 +95,7 @@ func (h *handler) start(w http.ResponseWriter, r *http.Request) {
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
 		return
 	}
-	viewer, session, err := h.viewer(r)
+	viewer, session, err := weblogin.Viewer(h.db, r)
 	if err != nil {
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
 		return
@@ -129,7 +114,7 @@ func (h *handler) start(w http.ResponseWriter, r *http.Request) {
 	verifier := oauth2.GenerateVerifier()
 	state := h.state(intent, strconv.FormatInt(time.Now().Unix(), 10), verifier, session, viewer.ID)
 	address := h.config.AuthCodeURL(state, oidc.Nonce(nonce(verifier)), oauth2.S256ChallengeOption(verifier), oauth2.SetAuthURLParam("prompt", "select_account"))
-	http.SetCookie(w, cookie(flowCookie, verifier, int(flowTTL.Seconds())))
+	http.SetCookie(w, weblogin.Cookie(flowCookie, verifier, int(flowTTL.Seconds())))
 	if native {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{"authorization_url": address})
@@ -189,7 +174,7 @@ func (h *handler) finish(w http.ResponseWriter, r *http.Request, values url.Valu
 		problem(w, r, http.StatusBadRequest, "auth.google_retry")
 		return
 	}
-	viewer, session, err := h.viewer(r)
+	viewer, session, err := weblogin.Viewer(h.db, r)
 	if err != nil {
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
 		return
@@ -201,7 +186,7 @@ func (h *handler) finish(w http.ResponseWriter, r *http.Request, values url.Valu
 		problem(w, r, http.StatusBadRequest, "auth.google_retry")
 		return
 	}
-	http.SetCookie(w, cookie(flowCookie, "", -1))
+	http.SetCookie(w, weblogin.Cookie(flowCookie, "", -1))
 	if values.Get("error") != "" || values.Get("code") == "" {
 		problem(w, r, http.StatusBadRequest, "auth.google_retry")
 		return
@@ -231,28 +216,10 @@ func (h *handler) finish(w http.ResponseWriter, r *http.Request, values url.Valu
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
 		return
 	}
-	if h.endSessions != nil {
-		var current string
-		if c, err := r.Cookie("doors"); err == nil {
-			current = c.Value
-		}
-		var upgradedGuest int64
-		if viewer.IsGuest && viewer.ID == u.ID {
-			upgradedGuest = u.ID
-		}
-		h.endSessions(current, upgradedGuest)
-	}
-	token, err := auth.NewToken()
-	if err != nil || h.db.CreateSession(token, u.ID, auth.SessionTTL) != nil {
+	if err := weblogin.Complete(h.db, w, r, viewer, u, session, h.endSessions); err != nil {
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
 		return
 	}
-	if viewer.IsGuest && viewer.ID != u.ID {
-		http.SetCookie(w, cookie(auth.GuestReturnCookie, session, int(auth.SessionTTL.Seconds())))
-	}
-	http.SetCookie(w, cookie("session", token, int(auth.SessionTTL.Seconds())))
-	// Doors initializes its reactive auth state once per framework session.
-	http.SetCookie(w, cookie("doors", "", -1))
 	dest := "/"
 	if link {
 		dest = "/settings"

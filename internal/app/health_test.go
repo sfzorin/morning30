@@ -18,12 +18,14 @@ func TestWorkoutKindRespectsProfileAndSelectedProgram(t *testing.T) {
 			t.Fatalf("workout kind = %q, want %q", got, want)
 		}
 	}
-	check("strength")
+	check("")
 	for _, row := range []struct {
 		program string
 		profile db.FitnessProfile
 		want    string
 	}{
+		{"stretch30", db.FitnessProfile{}, ""},
+		{"stretch30", db.FitnessProfile{Child: true, Age: 32}, ""},
 		{"stretch30", db.FitnessProfile{Age: 18}, "stretch"},
 		{"kids30", db.FitnessProfile{Age: 40}, ""},
 		{"stretch30", db.FitnessProfile{Child: true}, ""},
@@ -37,7 +39,7 @@ func TestWorkoutKindRespectsProfileAndSelectedProgram(t *testing.T) {
 		}
 		check(row.want)
 	}
-	if !ChildWorkout(-1) {
+	if AdultWorkout(-1) {
 		t.Fatal("missing user must not send data to external services")
 	}
 }

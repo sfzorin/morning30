@@ -13,6 +13,7 @@ import (
 
 	"morning30/assets"
 	"morning30/internal/app"
+	"morning30/internal/applelogin"
 	"morning30/internal/auth"
 	"morning30/internal/db"
 	"morning30/internal/googlelogin"
@@ -68,6 +69,10 @@ func main() {
 	app.SeedBuiltins() // populate the global exercise library (idempotent)
 	app.SnapshotAll()  // copy leftover named plans into personal files
 
+	apple, appleErr := applelogin.Load()
+	if appleErr != nil {
+		log.Print("Sign in with Apple disabled: invalid provider configuration")
+	}
 	a := doors.NewApp(func(ctx context.Context, r doors.Request) gox.Comp {
 		// Bootstrap the shared reactive session once per browser session.
 		src := doors.SessionStore(ctx).Init(auth.StoreKey{}, func() any {
@@ -85,7 +90,7 @@ func main() {
 			return source
 		}).(doors.Source[auth.Session])
 		ua := r.RequestHeader().Get("User-Agent")
-		return App{auth: src, googleSignIn: auth.GoogleConfigured() && googlelogin.SupportedBrowser(ua)}
+		return App{auth: src, googleSignIn: auth.GoogleConfigured() && googlelogin.SupportedBrowser(ua), appleSignIn: apple.Available(ua)}
 	},
 		// Safari on http://localhost needs a non-secure session cookie.
 		doors.WithConf(doors.Conf{ServerSessionCookieNoSecure: true}),
@@ -128,6 +133,9 @@ func main() {
 	// Public "… in 30 days" course pages (plain HTML, no session).
 	landing.Register(mux)
 	googlelogin.Register(mux, database, endLoginSessions)
+	revokeCtx, stopRevocations := context.WithCancel(context.Background())
+	defer stopRevocations()
+	apple.Register(revokeCtx, mux, database, endLoginSessions)
 
 	// Browsers and crawlers ask for /favicon.ico on their own: answer with the sun.
 	mux.HandleFunc("/favicon.ico", func(w http.ResponseWriter, r *http.Request) {
@@ -163,7 +171,10 @@ func main() {
 	mux.HandleFunc("/api/workouts/complete", app.CompleteWorkoutHTTP)
 	mux.HandleFunc("/api/fitness/test", app.FitnessTestHTTP)
 
-	mux.Handle("/", a)
+	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Vary", "User-Agent")
+		a.ServeHTTP(w, r)
+	}))
 
 	addr := ":8080"
 	if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {

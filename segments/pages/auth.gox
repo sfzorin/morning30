@@ -30,6 +30,7 @@ type authPage struct {
 	path     doors.Source[path.Path]
 	register bool
 	googleSignIn bool
+ appleSignIn bool
 }
 
 elem (a authPage) Main() {
@@ -57,6 +58,9 @@ elem (a authPage) Main() {
 			<h1 class="brand">~(i18n.T(l, "app.name"))</h1>
 			<p class="tagline">~(i18n.T(l, "app.tagline"))</p>
 			<h2>~(title)</h2>
+			~(if a.appleSignIn {
+				~(appleButton(l, a.sess.IsGuest))
+			})
 			~(if a.googleSignIn {
 				~(googleButton(l, false, a.sess.IsGuest))
 			})
@@ -93,6 +97,33 @@ elem (a authPage) Main() {
 			~(langSwitch{sess: a.sess, auth: a.auth})
 		</div>
 	</main>
+}
+
+// Apple supplies the localized artwork. The link and its accessible name still
+// work if the device cannot fetch the image.
+elem appleButton(l i18n.Lang, guest bool) {
+	~{
+		label := i18n.T(l, "auth.apple")
+		locale := strings.ReplaceAll(i18n.BCP47(l), "-", "_")
+		switch l {
+		case "ar": locale = "ar_SA"
+		case "he": locale = "iw_IL"
+		case "nb": locale = "no_NO"
+		}
+		img := "https://appleid.cdn-apple.com/appleid/button?color=black&width=220&height=44&scale=2&type=continue&locale=" + locale
+	}
+	<div class="google-signin">
+		<a href="/auth/apple/start" target="_top" data-apple-signin aria-label=(label) style="position:relative;display:inline-flex;align-items:center;justify-content:center;height:44px;width:220px;max-width:100%;background:black;color:white;border-radius:8px;text-decoration:none">
+			<span aria-hidden="true">~(label)</span>
+			~(if l != "fa" {
+				<img src=(img) alt="" aria-hidden="true" width="220" height="44" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+			})
+		</a>
+		~(if guest {
+			<p class="google-notice">~(i18n.Tf(l, "auth.apple_guest", i18n.T(l, "auth.continue_guest")))</p>
+		})
+		<p hidden class="err" role="alert" data-apple-auth-error>~(i18n.T(l,"auth.apple_retry"))</p>
+	</div>
 }
 
 // A regular top-level link starts the HTTP sign-in flow outside the reactive router.

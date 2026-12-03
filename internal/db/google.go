@@ -18,7 +18,8 @@ type GoogleIdentity struct {
 	Name    string
 }
 
-var ErrGoogleAccountConflict = errors.New("Google identity conflicts with the current account")
+var ErrIdentityConflict = errors.New("sign-in identity conflicts with the current account")
+var ErrGoogleAccountConflict = ErrIdentityConflict
 
 // SignInGoogle signs in the subject's existing account, upgrades the current
 // guest in place, or creates a new account. viewerID is zero for a new visitor.
@@ -112,38 +113,50 @@ func bindGoogle(ctx context.Context, tx *sql.Tx, identity GoogleIdentity, viewer
 			return User{}, ErrGoogleAccountConflict
 		}
 	} else {
-		var emailTaken bool
-		if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE email = ? COLLATE NOCASE)`, identity.Email).Scan(&emailTaken); err != nil {
+		var err error
+		userID, err = createIdentityAccount(ctx, tx, viewer, identity.Email, identity.Name, lang)
+		if err != nil {
 			return User{}, err
-		}
-		if emailTaken {
-			return User{}, ErrEmailTaken
-		}
-		switch {
-		case viewer.IsGuest:
-			// The guest's progress, program and settings remain on the same row.
-			// The revoke_guest_sessions trigger retires its pre-upgrade sessions.
-			_, err := tx.ExecContext(ctx, `UPDATE users SET email = ?, is_guest = 0,
-				name = CASE WHEN name = '' THEN ? ELSE name END WHERE id = ?`, identity.Email, identity.Name, userID)
-			if err != nil {
-				return User{}, err
-			}
-		case userID == 0:
-			res, err := tx.ExecContext(ctx, `INSERT INTO users (email, pass_hash, lang, name, rest_warmup, rest_cooldown, active_program)
-				VALUES (?, '', ?, ?, 10, 10, 'demo')`, identity.Email, lang, identity.Name)
-			if err != nil {
-				return User{}, err
-			}
-			userID, err = res.LastInsertId()
-			if err != nil {
-				return User{}, err
-			}
-		default:
-			return User{}, ErrGoogleAccountConflict
 		}
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO google_identities (subject, user_id) VALUES (?, ?)`, identity.Subject, userID); err != nil {
 		return User{}, err
 	}
 	return scanUser(tx.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE id = ?`, userID))
+}
+
+// createIdentityAccount never joins two accounts on an email match. Only the
+// current guest may be upgraded, retaining the same row and workout history.
+func createIdentityAccount(ctx context.Context, tx *sql.Tx, viewer User, email, name, lang string) (int64, error) {
+	userID := viewer.ID
+	var emailTaken bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE email = ? COLLATE NOCASE)`, email).Scan(&emailTaken); err != nil {
+		return 0, err
+	}
+	if emailTaken {
+		return 0, ErrEmailTaken
+	}
+	switch {
+	case viewer.IsGuest:
+		// The guest's progress, program and settings remain on the same row.
+		// The revoke_guest_sessions trigger retires its pre-upgrade sessions.
+		_, err := tx.ExecContext(ctx, `UPDATE users SET email = ?, is_guest = 0,
+			name = CASE WHEN name = '' THEN ? ELSE name END WHERE id = ?`, email, name, userID)
+		if err != nil {
+			return 0, err
+		}
+	case userID == 0:
+		res, err := tx.ExecContext(ctx, `INSERT INTO users (email, pass_hash, lang, name, rest_warmup, rest_cooldown, active_program)
+			VALUES (?, '', ?, ?, 10, 10, 'demo')`, email, lang, name)
+		if err != nil {
+			return 0, err
+		}
+		userID, err = res.LastInsertId()
+		if err != nil {
+			return 0, err
+		}
+	default:
+		return 0, ErrIdentityConflict
+	}
+	return userID, nil
 }

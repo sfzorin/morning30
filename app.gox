@@ -16,6 +16,7 @@ import (
 type App struct {
 	auth doors.Source[auth.Session]
 	googleSignIn bool
+ appleSignIn bool
 }
 
 elem (a App) Main() {
@@ -63,7 +64,7 @@ elem (a App) Main() {
 		<body>
 			~(doors.Route(
 				doors.RouteModel(func(p doors.Source[path.Path]) gox.Comp {
-					return pages.Root{Path: p, Auth: a.auth, GoogleSignIn: a.googleSignIn}
+					return pages.Root{Path: p, Auth: a.auth, GoogleSignIn: a.googleSignIn, AppleSignIn: a.appleSignIn}
 				}),
 				doors.RouteLocationDefault(components.NotFound),
 			))

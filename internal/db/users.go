@@ -17,6 +17,9 @@ func scanUser(row interface {
 	var voice, guest, jokes int
 	cols := []any{&u.ID, &u.Email, &u.Name, &u.Lang, &u.Rest, &voice, &guest, &u.VoiceMode, &u.Level, &jokes, &u.Created}
 	err := row.Scan(append(cols, extra...)...)
+	if strings.HasPrefix(u.Email, "apple:") {
+		u.Email = ""
+	}
 	u.Voice = voice != 0
 	u.IsGuest = guest != 0
 	u.Jokes = jokes != 0

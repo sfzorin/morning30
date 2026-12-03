@@ -149,6 +149,36 @@ CREATE TABLE IF NOT EXISTS google_identities (
     user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS apple_challenges (
+    cookie_hash BLOB PRIMARY KEY NOT NULL,
+    session_hash BLOB NOT NULL,
+    viewer_id INTEGER NOT NULL,
+    nonce TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_apple_challenge_expiry ON apple_challenges(expires_at);
+
+CREATE TABLE IF NOT EXISTS apple_identities (
+    subject TEXT PRIMARY KEY NOT NULL,
+    subject_tag BLOB NOT NULL,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    refresh_token BLOB NOT NULL
+);
+
+-- A deletion commits locally even when Apple is temporarily unavailable.
+-- An opaque marker prevents re-enrolment during a pending revocation.
+CREATE TABLE IF NOT EXISTS apple_revocations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    subject_tag BLOB NOT NULL,
+    refresh_token BLOB NOT NULL,
+    retry_after INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_apple_revocation_subject ON apple_revocations(subject_tag);
+CREATE TRIGGER IF NOT EXISTS enqueue_apple_revocation BEFORE DELETE ON apple_identities
+BEGIN
+    INSERT INTO apple_revocations(subject_tag,refresh_token) VALUES (OLD.subject_tag,OLD.refresh_token);
+END;
+
 -- Personal programs that were replaced, kept so the user can bring them back.
 CREATE TABLE IF NOT EXISTS saved_programs (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,

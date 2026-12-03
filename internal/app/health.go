@@ -8,8 +8,8 @@ func WorkoutKind(userID int64) string {
 	if DB == nil {
 		return ""
 	}
-	source, child, err := DB.WorkoutAudience(userID)
-	if err != nil || child {
+	source, adult, err := DB.WorkoutAudience(userID)
+	if err != nil || !adult {
 		return ""
 	}
 	if p, ok := content.ReadyByKey(source); ok {
@@ -23,5 +23,5 @@ func WorkoutKind(userID int64) string {
 	return "strength"
 }
 
-// ChildWorkout also treats an unavailable profile as ineligible for external services.
-func ChildWorkout(userID int64) bool { return WorkoutKind(userID) == "" }
+// AdultWorkout requires a recorded adult age and an eligible program.
+func AdultWorkout(userID int64) bool { return WorkoutKind(userID) != "" }
