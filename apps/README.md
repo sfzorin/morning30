@@ -1,8 +1,8 @@
-# morning30 apps for iPhone and Android
+# morning30 apps for iPhone, iPad, Android and Mac
 
-Both apps show morning30.com full screen and add what only a phone app can do.
-New programs, translations and fixes reach the apps as soon as the site is
-deployed; a store update is needed only when the native part changes.
+The apps open morning30.com and use native features available on each device.
+New programs, translations and fixes reach the apps when the site is deployed.
+Changes to native features require a new app build.
 
 Shared with the site:
 
@@ -75,7 +75,7 @@ variable `ANDROID_CERT_SHA256`. Run Deploy again and check the public
 assetlinks.json before testing the Play-installed app. Include other Play
 app-signing certificates only if they sign builds still distributed to users.
 
-## iPhone (`apps/ios`)
+## iPhone and iPad (`apps/ios`)
 
 A UIKit app around a WKWebView (`WebViewController`):
 
@@ -101,8 +101,12 @@ cd apps/ios && xcodegen generate
 ```
 
 Debug builds open `http://localhost:8080`, release builds `https://morning30.com`.
-To publish: open `Morning30.xcodeproj`, choose your team in Signing &
-Capabilities, Product → Archive, then Distribute App → App Store Connect.
+To publish, open `Morning30.xcodeproj`, choose your team in Signing &
+Capabilities, then use Product → Archive and Distribute App → App Store Connect.
+
+## Mac
+
+The [Mac distribution guide](macos/README.md) covers the direct download for Apple silicon and Intel Macs, including Developer ID signing and Apple notarization. For Mac App Store distribution on Apple silicon, the iPhone and iPad build can also be offered from its existing App Store Connect record. [Apple’s availability settings](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon/)
 
 ## Store listings
 

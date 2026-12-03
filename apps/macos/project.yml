@@ -1,0 +1,39 @@
+name: Morning30Mac
+options:
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: '1'
+    SWIFT_VERSION: '5.0'
+targets:
+  Morning30Mac:
+    productName: morning30
+    type: application
+    platform: iOS
+    sources:
+      - path: Morning30Mac
+        excludes: [Info.plist, Desktop.entitlements]
+      - path: ../ios/Morning30/GoogleSignIn.swift
+      - path: ../ios/Morning30/PrivacyInfo.xcprivacy
+    settings:
+      base:
+        PRODUCT_NAME: morning30
+        PRODUCT_BUNDLE_IDENTIFIER: com.morning30.mac
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
+        SUPPORTS_MACCATALYST: YES
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        TARGETED_DEVICE_FAMILY: '2'
+        SUPPORTED_PLATFORMS: macosx
+        INFOPLIST_FILE: Morning30Mac/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Morning30Mac/Desktop.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_DEBUG_DYLIB: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+schemes:
+  Morning30Mac:
+    build:
+      targets:
+        Morning30Mac: all
