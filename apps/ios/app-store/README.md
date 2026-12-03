@@ -2,6 +2,42 @@
 
 Для карточки **iOS App** выберите категорию **Health & Fitness**. Bundle ID проекта — `com.morning30.app`, версия — `1.0`, сборка — `1`, минимальная версия системы — iOS/iPadOS 16. Если в App Store Connect уже есть сборка этой версии с номером 1, следующей загрузке потребуется больший номер в `CURRENT_PROJECT_VERSION` проекта.
 
+## Языки карточки
+
+Тексты готовы для 27 из 28 языков интерфейса morning30. Для английского выбрана локаль США, для испанского — Испания, для португальского — Бразилия. Упрощённый и традиционный китайский представлены отдельно. Персидский доступен в приложении. В списке языков карточки Apple отдельной локали для него нет. [Локали App Store](https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/) · [Коды локалей Apple](https://developer.apple.com/documentation/appstoreconnectapi/managing-metadata-in-your-app-by-using-locale-shortcodes)
+
+В **App Information** выберите язык из списка локализаций и перенесите **Name**, **Subtitle** и **Privacy Policy URL** из соответствующего текста. На странице версии выберите тот же язык для **Description**, **Keywords**, **Support URL** и **Marketing URL**. После сохранения выбранный язык останется в списке карточки. Название и подзаголовок допускают до 30 символов, описание — до 4000 символов, ключевые слова — до 100 байт. Русская и английская версии страниц поддержки и политики доступны по указанным ссылкам. [Локализация в App Store Connect](https://developer.apple.com/help/app-store-connect/manage-app-information/localize-app-information/) · [Поля версии](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
+
+| Текст карточки | Язык в App Store Connect | Код Apple |
+| --- | --- | --- |
+| [English (U.S.)](#english-us) | English (U.S.) | `en-US` |
+| [Русский](#русский) | Russian | `ru` |
+| [العربية](listings/ar-SA.md) | Arabic | `ar-SA` |
+| [Čeština](listings/cs.md) | Czech | `cs` |
+| [Dansk](listings/da.md) | Danish | `da` |
+| [Deutsch](listings/de-DE.md) | German | `de-DE` |
+| [Ελληνικά](listings/el.md) | Greek | `el` |
+| [Español (España)](listings/es-ES.md) | Spanish (Spain) | `es-ES` |
+| [Suomi](listings/fi.md) | Finnish | `fi` |
+| [Français (France)](listings/fr-FR.md) | French | `fr-FR` |
+| [Magyar](listings/hu.md) | Hungarian | `hu` |
+| [Bahasa Indonesia](listings/id.md) | Indonesian | `id` |
+| [Italiano](listings/it.md) | Italian | `it` |
+| [עברית](listings/he.md) | Hebrew | `he` |
+| [日本語](listings/ja.md) | Japanese | `ja` |
+| [한국어](listings/ko.md) | Korean | `ko` |
+| [Nederlands](listings/nl-NL.md) | Dutch | `nl-NL` |
+| [Norsk](listings/no.md) | Norwegian | `no` |
+| [Polski](listings/pl.md) | Polish | `pl` |
+| [Português (Brasil)](listings/pt-BR.md) | Portuguese (Brazil) | `pt-BR` |
+| [Română](listings/ro.md) | Romanian | `ro` |
+| [Svenska](listings/sv.md) | Swedish | `sv` |
+| [ไทย](listings/th.md) | Thai | `th` |
+| [Türkçe](listings/tr.md) | Turkish | `tr` |
+| [Tiếng Việt](listings/vi.md) | Vietnamese | `vi` |
+| [简体中文](listings/zh-Hans.md) | Chinese (Simplified) | `zh-Hans` |
+| [繁體中文](listings/zh-Hant.md) | Chinese (Traditional) | `zh-Hant` |
+
 ## English (U.S.)
 
 | Field | Text |
@@ -28,7 +64,7 @@ Choose a daily reminder in Settings. With your permission, a completed personal 
 | --- | --- |
 | Название | morning30 |
 | Подзаголовок | Домашние тренировки |
-| Ключевые слова | зарядка,сила,растяжка,таймер,упражнения,разминка,фитнес,календарь |
+| Ключевые слова | зарядка,сила,растяжка,таймер,упражнения,фитнес |
 | URL поддержки | https://morning30.com/support?lang=ru |
 | Маркетинговый URL | https://morning30.com/ru/courses |
 | URL политики конфиденциальности | https://morning30.com/privacy?lang=ru |
@@ -69,7 +105,9 @@ Choose a daily reminder in Settings. With your permission, a completed personal 
 
 ## Снимки и загрузка
 
-1. В **Apps** откройте карточку morning30 и страницу версии **1.0**. Выберите язык карточки. В **Previews and Screenshots** загрузите снимки соответствующего языка из папки `screenshots`. Имя файла содержит размер устройства и порядок показа. После загрузки появятся миниатюры тренировки и каталога. [Размеры снимков Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+1. В **Apps** откройте карточку morning30 и страницу версии **1.0**. Для английской карточки откройте папку [screenshots/en-US](screenshots/en-US), для русской — [screenshots/ru](screenshots/ru). В **Previews and Screenshots** загрузите снимки iPhone и iPad из соответствующей папки. Для остальных 25 языков подготовлены тексты. Если оставить локальные снимки пустыми, App Store Connect использует снимки основного языка. Имя файла содержит размер устройства и порядок показа. После загрузки появятся миниатюры тренировки и каталога. [Размеры снимков Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
 2. В Xcode откройте `apps/ios/Morning30.xcodeproj`. Выберите проект **Morning30**, затем цель **Morning30** и вкладку **Signing & Capabilities**. В списке **Team** выберите команду Apple Developer, которой принадлежит `com.morning30.app`. Проверьте, что в списке возможностей есть **HealthKit**, а Xcode показывает созданный профиль подписи.
 3. В качестве назначения сборки выберите **Any iOS Device (arm64)** и нажмите **Product → Archive**. Когда откроется **Organizer**, выберите новый подписанный архив, нажмите **Distribute App → App Store Connect** и дождитесь сообщения об успешной загрузке. [Инструкция Apple](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)
 4. После обработки сборки выберите её в разделе **Build** версии 1.0. В **App Information** заполните **Age Ratings** с учётом программ для здоровья, тренировок и открытого диалога с ИИ. Укажите правообладателя, подтвердите права на содержимое и контактные данные организации. В **Pricing and Availability** укажите цену и страны распространения по решению владельца. После заполнения обязательных полей версия доступна для **Add for Review**. [Отправка на проверку](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/)
+
+Если выбрано распространение в США, Великобритании, ЕС или ЕЭЗ, откройте **App Information → Regulated Medical Devices**. Для категории **Health & Fitness** Apple требует декларацию в этих регионах. При выборе ответа учитывайте, что morning30 предлагает общефизические тренировки. После сохранения в этом разделе отобразится выбранный статус. [Требования Apple к декларации](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)
