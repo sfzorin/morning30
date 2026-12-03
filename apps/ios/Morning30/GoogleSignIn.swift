@@ -1,6 +1,15 @@
 import AuthenticationServices
 import WebKit
 
+extension URL {
+    func hasSameWebOrigin(as origin: URL) -> Bool {
+        let defaultPort = origin.scheme == "https" ? 443 : 80
+        return scheme == origin.scheme && host == origin.host &&
+            (port ?? defaultPort) == (origin.port ?? defaultPort) &&
+            user == nil && password == nil
+    }
+}
+
 /// Google authenticates in a system browser. The first-party web view keeps its
 /// own guest session and receives the signed-in session on the final POST.
 @MainActor
@@ -20,11 +29,7 @@ final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
     }
 
     private func isSameOrigin(_ url: URL?) -> Bool {
-        guard let url else { return false }
-        let defaultPort = origin.scheme == "https" ? 443 : 80
-        return url.scheme == origin.scheme && url.host == origin.host &&
-            (url.port ?? defaultPort) == (origin.port ?? defaultPort) &&
-            url.user == nil && url.password == nil
+        url?.hasSameWebOrigin(as: origin) == true
     }
 
     func start(_ url: URL) async {

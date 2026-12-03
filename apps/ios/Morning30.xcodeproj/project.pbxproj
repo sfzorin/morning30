@@ -7,11 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		11AC499EF6679CA7CC4DD335 /* AppleSignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF52DB2E67EE65BE69F1F290 /* AppleSignInTests.swift */; };
 		1921262A7B94EDC024F42839 /* WebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A699C2C6ED56F326D2585C3 /* WebViewController.swift */; };
 		222A6BA7F8C6070FD94879AC /* Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C81065E4E291EE3687FCC5 /* Health.swift */; };
 		6CFF5FF96FA1DB5BD4D7FBA8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A424E472333379F70EC784F5 /* SceneDelegate.swift */; };
 		71CF2ACE545279F1BA922D63 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 266EBC05814E53760C08D737 /* PrivacyInfo.xcprivacy */; };
 		7EC308280EF07F6141E07F78 /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71DF9084F3131846D4989C93 /* Reminders.swift */; };
+		80DC6A7A31E45F717E73253F /* AppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EFF81EDF8177ACB5632A372 /* AppleSignIn.swift */; };
 		8F5D99AF93A4F668489B5506 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 08FC760E18C733D2E995BEA8 /* Assets.xcassets */; };
 		9054E8DC5C1A62CFEA38076A /* GoogleSignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5239BED47F9F1E8A48382EA1 /* GoogleSignInTests.swift */; };
 		94D8F728C202058810F1E477 /* GoogleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD68D01A1B1E160CC013E321 /* GoogleSignIn.swift */; };
@@ -36,6 +38,7 @@
 		2A699C2C6ED56F326D2585C3 /* WebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewController.swift; sourceTree = "<group>"; };
 		48A9F20834572AC7B16D707B /* Morning30Tests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = Morning30Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5239BED47F9F1E8A48382EA1 /* GoogleSignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInTests.swift; sourceTree = "<group>"; };
+		6EFF81EDF8177ACB5632A372 /* AppleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignIn.swift; sourceTree = "<group>"; };
 		71DF9084F3131846D4989C93 /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
 		76C81065E4E291EE3687FCC5 /* Health.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Health.swift; sourceTree = "<group>"; };
 		888BC4372C00F8E154DF1687 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -44,6 +47,7 @@
 		CD68D01A1B1E160CC013E321 /* GoogleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignIn.swift; sourceTree = "<group>"; };
 		CFF780D05095B49B371B17B9 /* Morning30.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Morning30.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D549FEA565EBBD5686C603FB /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		DF52DB2E67EE65BE69F1F290 /* AppleSignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInTests.swift; sourceTree = "<group>"; };
 		EED4929F1384102F84AFDB69 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -70,6 +74,7 @@
 			isa = PBXGroup;
 			children = (
 				D549FEA565EBBD5686C603FB /* AppDelegate.swift */,
+				6EFF81EDF8177ACB5632A372 /* AppleSignIn.swift */,
 				08FC760E18C733D2E995BEA8 /* Assets.xcassets */,
 				CD68D01A1B1E160CC013E321 /* GoogleSignIn.swift */,
 				76C81065E4E291EE3687FCC5 /* Health.swift */,
@@ -87,6 +92,7 @@
 		E549CA7A4AFB7AF2A64417E4 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				DF52DB2E67EE65BE69F1F290 /* AppleSignInTests.swift */,
 				5239BED47F9F1E8A48382EA1 /* GoogleSignInTests.swift */,
 			);
 			path = Tests;
@@ -184,6 +190,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				11AC499EF6679CA7CC4DD335 /* AppleSignInTests.swift in Sources */,
 				9054E8DC5C1A62CFEA38076A /* GoogleSignInTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -193,6 +200,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B431FC07C5D5CDCA60E7F6FC /* AppDelegate.swift in Sources */,
+				80DC6A7A31E45F717E73253F /* AppleSignIn.swift in Sources */,
 				94D8F728C202058810F1E477 /* GoogleSignIn.swift in Sources */,
 				222A6BA7F8C6070FD94879AC /* Health.swift in Sources */,
 				7EC308280EF07F6141E07F78 /* Reminders.swift in Sources */,
