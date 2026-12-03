@@ -12,10 +12,11 @@ var ErrEmailTaken = errors.New("email already registered")
 
 func scanUser(row interface {
 	Scan(dest ...any) error
-}) (User, error) {
+}, extra ...any) (User, error) {
 	var u User
 	var voice, guest, jokes int
-	err := row.Scan(&u.ID, &u.Email, &u.Name, &u.Lang, &u.Rest, &voice, &guest, &u.VoiceMode, &u.Level, &jokes, &u.Created)
+	cols := []any{&u.ID, &u.Email, &u.Name, &u.Lang, &u.Rest, &voice, &guest, &u.VoiceMode, &u.Level, &jokes, &u.Created}
+	err := row.Scan(append(cols, extra...)...)
 	u.Voice = voice != 0
 	u.IsGuest = guest != 0
 	u.Jokes = jokes != 0
@@ -57,11 +58,19 @@ func (d *DB) CreateGuest(email, lang string) (User, error) {
 // ConvertGuest upgrades a guest account into a real one in place, preserving all
 // progress. Returns ErrEmailTaken if the email already belongs to someone else.
 func (d *DB) ConvertGuest(userID int64, email, passHash, name string) error {
-	if _, err := d.sql.Exec(
-		`UPDATE users SET email = ?, pass_hash = ?, name = ?, is_guest = 0 WHERE id = ?`,
+	result, err := d.sql.Exec(
+		`UPDATE users SET email = ?, pass_hash = ?, name = ?, is_guest = 0 WHERE id = ? AND is_guest = 1`,
 		email, passHash, name, userID,
-	); err != nil {
+	)
+	if err != nil {
 		return ErrEmailTaken
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count == 0 {
+		return ErrAccountNotFound
 	}
 	return nil
 }

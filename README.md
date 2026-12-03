@@ -137,8 +137,9 @@ small client-side workout engine.
   of the same sex. Picking a children's ready program switches to the child
   figure (and back for an adult program). Moving exercises show two catalog
   stills that alternate every second; holds use one.
-- **Accounts.** Email + password (bcrypt). A **guest mode** lets people start
-  immediately; signing up later upgrades the guest in place, keeping all progress.
+- **Accounts.** Sign in with email and password (bcrypt), or with Google when
+  configured. Guests can start immediately and keep their progress when they
+  create an account.
 - **Streaks & calendar.** Consecutive-day streaks and a monthly activity calendar.
 - **28 languages.** Russian, English, Turkish, German, Spanish, French, Italian,
   Portuguese (Brazil), Polish, Dutch, Swedish, Danish, Norwegian, Finnish, Czech,
@@ -258,15 +259,23 @@ Dockerfile           multi-stage container build
 | Env                 | Default      | Description |
 |---------------------|--------------|-------------|
 | `MORNING_DB`        | `morning.db` | SQLite database file path (the container points this at the persistent `/data` volume) |
+| `GOOGLE_CLIENT_ID` | *(unset)* | Client ID for the optional Google sign-in web client |
+| `GOOGLE_CLIENT_SECRET` | *(unset)* | Matching client secret for the server-side authorization code exchange |
 | `AI_API_KEY`        | *(unset)*    | Key of an OpenAI-compatible chat API (OpenRouter). Without it the AI coach says it is unavailable. Keep it in the server's environment or a local `.env` (git-ignored), never in the repository. |
 | `AI_BASE_URL`       | `https://openrouter.ai/api/v1` | The chat API |
 | `AI_MODEL`          | `~deepseek/deepseek-flash-latest@deepseek` | `model@provider`. `~…-latest` follows the maker's newest model of that family by itself; `@provider` pins requests to the maker's own servers (no resellers). |
 | `AI_FALLBACK`       | `qwen/qwen3.8-flash@alibaba` | Used when the main model fails; `none` turns it off |
 
-On morning30.com these come from the deploy workflow: `AI_API_KEY` is a
-GitHub Actions **secret**, `AI_MODEL`, `AI_FALLBACK` and `ANDROID_CERT_SHA256`
-are repository **variables** (Settings → Secrets and variables → Actions);
-the next deploy picks them up.
+The deploy workflow reads `AI_API_KEY` and `GOOGLE_CLIENT_SECRET` from
+GitHub Actions repository **secrets**. It reads `AI_MODEL`, `AI_FALLBACK`,
+`ANDROID_CERT_SHA256` and `GOOGLE_CLIENT_ID` from repository **variables**.
+Manage them under **Settings → Secrets and variables → Actions**. Changes
+take effect on the next deployment.
+
+For Google sign-in, use a Google Auth Platform **Web application** client
+in the morning30 project. Under **Authorized redirect URIs**, register
+`https://morning30.com/auth/google/callback` exactly. Enable both Google
+settings above for this client. [Google web server OAuth setup](https://developers.google.com/identity/protocols/oauth2/web-server)
 
 `go run ./cmd/coachbench model@provider …` runs real program edits against
 models and prints which passed, the cost per message and the time — use it

@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"net/mail"
+	"os"
 	"strings"
 	"time"
 
@@ -15,6 +16,15 @@ import (
 
 // SessionTTL is how long a login session (cookie + DB row) lives.
 const SessionTTL = 90 * 24 * time.Hour
+
+// GuestReturnCookie keeps this device's guest session available after switching
+// to a Google account that already has a different workout history.
+const GuestReturnCookie = "__Host-morning30-return-guest"
+
+// GoogleConfigured reports whether the server has its OAuth web client credentials.
+func GoogleConfigured() bool {
+	return strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")) != "" && strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_SECRET")) != ""
+}
 
 // Session is the per-user auth state stored reactively in the doors session store.
 type Session struct {

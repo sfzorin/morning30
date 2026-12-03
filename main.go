@@ -9,11 +9,13 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 
 	"morning30/assets"
 	"morning30/internal/app"
 	"morning30/internal/auth"
 	"morning30/internal/db"
+	"morning30/internal/googlelogin"
 	"morning30/internal/i18n"
 	"morning30/internal/landing"
 
@@ -71,19 +73,19 @@ func main() {
 		src := doors.SessionStore(ctx).Init(auth.StoreKey{}, func() any {
 			lang := string(i18n.FromAcceptLanguage(r.RequestHeader().Get("Accept-Language")))
 
+			s := auth.Session{Lang: lang, Rest: 20}
 			// Existing (real or guest) session via cookie.
 			if c, err := r.GetCookie("session"); err == nil {
 				if u, ok, _ := database.SessionUser(c.Value); ok {
-					return doors.NewSource(sessionFromUser(u))
+					s = app.SessionFromUser(u)
 				}
 			}
-
-			// No valid session → land on the sign-in screen (unauthenticated).
-			// A guest session is created on demand only when the visitor picks
-			// "continue as guest" on the auth page.
-			return doors.NewSource(auth.Session{Lang: lang, Rest: 20})
+			source := doors.NewSource(s)
+			rememberBrowserSession(ctx, source)
+			return source
 		}).(doors.Source[auth.Session])
-		return App{auth: src}
+		ua := r.RequestHeader().Get("User-Agent")
+		return App{auth: src, googleSignIn: auth.GoogleConfigured() && googlelogin.SupportedBrowser(ua)}
 	},
 		// Safari on http://localhost needs a non-secure session cookie.
 		doors.WithConf(doors.Conf{ServerSessionCookieNoSecure: true}),
@@ -125,6 +127,7 @@ func main() {
 
 	// Public "… in 30 days" course pages (plain HTML, no session).
 	landing.Register(mux)
+	googlelogin.Register(mux, database, endLoginSessions)
 
 	// Browsers and crawlers ask for /favicon.ico on their own: answer with the sun.
 	mux.HandleFunc("/favicon.ico", func(w http.ResponseWriter, r *http.Request) {
@@ -172,18 +175,35 @@ func main() {
 	}
 }
 
-// sessionFromUser builds the reactive session value from a DB user.
-func sessionFromUser(u db.User) auth.Session {
-	return auth.Session{
-		Authorized: true,
-		UserID:     u.ID,
-		Email:      u.Email,
-		Name:       u.Name,
-		Lang:       u.Lang,
-		Rest:       u.Rest,
-		Voice:      u.Voice,
-		VoiceMode:  u.VoiceMode,
-		IsGuest:    u.IsGuest,
-		Level:      u.Level,
+// Open Doors sessions cache their user independently of the database cookie.
+// Close old tabs when OAuth changes identity, including any tabs still acting
+// as a guest whose account was just upgraded.
+var browserSessions sync.Map
+
+type browserSession struct {
+	ctx  context.Context
+	auth doors.Source[auth.Session]
+}
+
+func rememberBrowserSession(ctx context.Context, src doors.Source[auth.Session]) {
+	id := doors.SessionId(ctx)
+	sessionCtx := doors.SessionContext(ctx)
+	browserSessions.Store(id, browserSession{sessionCtx, src})
+	context.AfterFunc(sessionCtx, func() { browserSessions.Delete(id) })
+}
+
+func endLoginSessions(current string, upgradedGuest int64) {
+	if value, ok := browserSessions.Load(current); ok {
+		doors.SessionEnd(value.(browserSession).ctx)
+	}
+	if upgradedGuest != 0 {
+		browserSessions.Range(func(_, value any) bool {
+			browser := value.(browserSession)
+			user := browser.auth.Get()
+			if user.IsGuest && user.UserID == upgradedGuest {
+				doors.SessionEnd(browser.ctx)
+			}
+			return true
+		})
 	}
 }

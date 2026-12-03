@@ -14,6 +14,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     private static let background = UIColor(red: 0x0F / 255, green: 0x17 / 255, blue: 0x2A / 255, alpha: 1)
     private var webView: WKWebView!
+    private lazy var googleSignIn = GoogleSignIn(webView: webView, origin: Self.startURL)
     private var urlObservation: NSKeyValueObservation?
     private let offline = OfflineView()
 
@@ -23,7 +24,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        config.applicationNameForUserAgent = "morning30-ios"
+        config.applicationNameForUserAgent = "morning30-ios morning30-google-auth/1"
         let scripts = WKUserContentController()
         // Tells the site it runs in the iPhone app (assets/app-bridge.js).
         let reminder = (try? JSONEncoder().encode(Reminders.time)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"\""
@@ -104,6 +105,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard let url = action.request.url else { return .allow }
+        if googleSignIn.isStartURL(url) {
+            if action.targetFrame?.isMainFrame == true, action.sourceFrame.isMainFrame {
+                Task { await googleSignIn.start(url) }
+            }
+            return .cancel
+        }
         if url.host == Self.startURL.host || url.scheme == "about" || url.scheme == "blob" || url.scheme == "data" {
             return .allow
         }

@@ -44,6 +44,8 @@ Choose a daily reminder in Settings. With your permission, a completed personal 
 
 ## App Review Information
 
+Если iOS-сборка предлагает войти в основной аккаунт через Google, перед отправкой проверьте, что пользователю также доступен равноценный способ входа, например Sign in with Apple. Он должен разрешать скрыть личную почту, ограничивать сбор данных именем и адресом почты и запрашивать согласие на сбор действий в рекламных целях, если такой сбор ведётся. [Правило Apple 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)
+
 В **Sign-in required** укажите **No**. Гостю доступны каталог, тренировки и настройки. В **Notes** вставьте текст ниже. В **Contact Information** укажите действующие имя и телефон представителя команды и адрес `s.f.zorin@gmail.com`. Имя и телефон увидит команда проверки Apple.
 
 > Tap “Continue without signing up” on the first screen. Tap “Skip” below the optional fitness profile, then tap “Start” on the home screen. During a workout, the screen stays awake and the player shows exercise cues and a timer. Open Settings and choose a time under Reminder to test local notifications. On a supported device, complete an adult workout lasting at least one minute to see the optional Apple Health write permission for Workouts. Child profiles and children's programs do not export workouts to Apple Health. In Settings, “Delete account” followed by “Yes, delete” removes the current account and its training data.
@@ -56,7 +58,7 @@ Choose a daily reminder in Settings. With your permission, a completed personal 
 | --- | --- | --- |
 | Name | Имя в профиле и контексте ИИ-тренера | Да |
 | Email Address | Вход в зарегистрированный аккаунт | — |
-| User ID | Внутренний идентификатор аккаунта для сохранения данных | — |
+| User ID | Внутренний идентификатор аккаунта для сохранения данных. При включённом входе с Google также хранится идентификатор пользователя Google, по которому приложение узнаёт его при следующем входе. | — |
 | Health | Рост, вес и добровольно указанные ограничения | Да |
 | Fitness | Занятия, результаты тестов и уровень для выбора нагрузки | Да |
 | Other User Content | Свои упражнения, программы, переписка с ИИ-тренером | Да |

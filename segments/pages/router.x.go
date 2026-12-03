@@ -20,83 +20,84 @@ import (
 type Root struct {
 	Path doors.Source[path.Path]
 	Auth doors.Source[auth.Session]
+	GoogleSignIn bool
 }
 
-//line router.gox:22
+//line router.gox:23
 func (r Root) Main() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line router.gox:23
+//line router.gox:24
 		__e = __c.Any(r.Auth.Bind(func(s auth.Session) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
-//line router.gox:25
+//line router.gox:26
 			l := i18n.Lang(s.Lang)
 
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line router.gox:28
+//line router.gox:29
 				__e = __c.Set("class", "app-lang"); if __e != nil { return }
-//line router.gox:28
+//line router.gox:29
 				__e = __c.Set("lang", i18n.BCP47(l)); if __e != nil { return }
-//line router.gox:28
+//line router.gox:29
 				__e = __c.Set("dir", i18n.Dir(l)); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("script"); if __e != nil { return }
 				{
-//line router.gox:30
+//line router.gox:31
 					__e = __c.Set("src", assets.AppBridge); if __e != nil { return }
 					__e = __c.Set("inline", true); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Raw(""); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line router.gox:31
-				if !s.Authorized {
 //line router.gox:32
+				if !s.Authorized {
+//line router.gox:33
 					__e = __c.Any(r.publicRoutes(s)); if __e != nil { return }
 				} else  {
-//line router.gox:34
+//line router.gox:35
 					__e = __c.Any(r.privateRoutes(s)); if __e != nil { return }
 				}
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line router.gox:37
+//line router.gox:38
 	})); if __e != nil { return }
 	return })
-//line router.gox:38
+//line router.gox:39
 }
 
 // publicRoutes: login (default) and register.
-//line router.gox:41
+//line router.gox:42
 func (r Root) publicRoutes(s auth.Session) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line router.gox:42
+//line router.gox:43
 		__e = __c.Any(r.Path.Route(
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Register }).
-			Comp(authPage{sess: s, auth: r.Auth, path: r.Path, register: true}),
-		doors.RouteDefaultComp[path.Path](authPage{sess: s, auth: r.Auth, path: r.Path, register: false}),
+			Comp(authPage{sess: s, auth: r.Auth, path: r.Path, googleSignIn: r.GoogleSignIn, register: true}),
+		doors.RouteDefaultComp[path.Path](authPage{sess: s, auth: r.Auth, path: r.Path, googleSignIn: r.GoogleSignIn, register: false}),
 	)); if __e != nil { return }
 	return })
-//line router.gox:47
+//line router.gox:48
 }
 
 // privateRoutes: settings, the workout player (/day/:n), and home (default).
 // Guests can also reach the auth pages to upgrade to a real account.
-//line router.gox:51
+//line router.gox:52
 func (r Root) privateRoutes(s auth.Session) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line router.gox:52
+//line router.gox:53
 		__e = __c.Any(r.Path.Route(
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Register }).
-			Comp(authPage{sess: s, auth: r.Auth, path: r.Path, register: true}),
+			Comp(authPage{sess: s, auth: r.Auth, path: r.Path, googleSignIn: r.GoogleSignIn, register: true}),
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Login }).
-			Comp(authPage{sess: s, auth: r.Auth, path: r.Path, register: false}),
+			Comp(authPage{sess: s, auth: r.Auth, path: r.Path, googleSignIn: r.GoogleSignIn, register: false}),
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Settings }).
-			Comp(settingsPage{sess: s, auth: r.Auth, path: r.Path}),
+			Comp(settingsPage{sess: s, auth: r.Auth, path: r.Path, googleSignIn: r.GoogleSignIn}),
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Library }).
 			Comp(libraryPage{sess: s, auth: r.Auth, path: r.Path}),
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Today }).
@@ -127,5 +128,5 @@ func (r Root) privateRoutes(s auth.Session) gox.Elem {
 		doors.RouteDefaultComp[path.Path](homePage{sess: s, auth: r.Auth, path: r.Path}),
 	)); if __e != nil { return }
 	return })
-//line router.gox:88
+//line router.gox:89
 }

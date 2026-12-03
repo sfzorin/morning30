@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"morning30/internal/auth"
 	"morning30/internal/catalog"
 	"morning30/internal/content"
 	"morning30/internal/db"
@@ -22,6 +23,16 @@ var (
 
 // DB is the application database, set once at startup in main.
 var DB *db.DB
+
+// SessionFromUser builds the same page state after a password login, a guest
+// login or a reload of the session cookie.
+func SessionFromUser(u db.User) auth.Session {
+	return auth.Session{
+		Authorized: true, UserID: u.ID, Email: u.Email, Name: u.Name,
+		Lang: u.Lang, Rest: u.Rest, Voice: u.Voice, VoiceMode: u.VoiceMode,
+		IsGuest: u.IsGuest, Level: u.Level,
+	}
+}
 
 // Today returns the server-local calendar date as YYYY-MM-DD.
 func Today() string {

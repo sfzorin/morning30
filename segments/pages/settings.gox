@@ -46,6 +46,7 @@ type settingsPage struct {
 	sess auth.Session
 	auth doors.Source[auth.Session]
 	path doors.Source[path.Path]
+	googleSignIn bool
 	mode string // "" settings, "program" the program page, "editor", "exercises"
 }
 
@@ -444,6 +445,18 @@ elem (s settingsPage) Main() {
 						~>doors.AClick{On: logout(s.sess, s.auth, s.path)} <button class="btn small" type="button">~(i18n.T(l, "nav.logout"))</button>
 					})
 				</div>
+				~(if s.googleSignIn {
+					~(if s.sess.IsGuest {
+						~(googleButton(l, false, true))
+					} else {
+						~{
+							linked, err := app.DB.HasGoogleIdentity(ctx, s.sess.UserID)
+						}
+						~(if err == nil && !linked {
+							~(googleButton(l, true, false))
+						})
+					})
+				})
 
 				</div>
 				<div class="settings-card">

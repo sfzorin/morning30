@@ -18,22 +18,19 @@ func (d *DB) CreateSession(token string, userID int64, ttl time.Duration) error 
 
 // SessionUser returns the user for a valid, unexpired session token.
 func (d *DB) SessionUser(token string) (User, bool, error) {
-	var userID int64
-	var exp int64
-	row := d.sql.QueryRow(`SELECT user_id, expires_at FROM sessions WHERE token = ?`, token)
-	if err := row.Scan(&userID, &exp); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return User{}, false, nil
-		}
-		return User{}, false, err
-	}
-	if time.Now().Unix() > exp {
-		_ = d.DeleteSession(token)
+	// Resolve the session and its user's current privileges in one snapshot.
+	var expiry int64
+	u, err := scanUser(d.sql.QueryRow(`SELECT `+userCols+`, sessions.expires_at FROM sessions
+		JOIN users ON users.id = sessions.user_id WHERE sessions.token = ?`, token), &expiry)
+	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, false, nil
 	}
-	u, err := d.UserByID(userID)
 	if err != nil {
 		return User{}, false, err
+	}
+	if time.Now().Unix() > expiry {
+		_ = d.DeleteSession(token)
+		return User{}, false, nil
 	}
 	return u, true, nil
 }

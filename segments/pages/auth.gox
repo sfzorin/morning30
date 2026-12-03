@@ -29,6 +29,7 @@ type authPage struct {
 	auth     doors.Source[auth.Session]
 	path     doors.Source[path.Path]
 	register bool
+	googleSignIn bool
 }
 
 elem (a authPage) Main() {
@@ -56,6 +57,9 @@ elem (a authPage) Main() {
 			<h1 class="brand">~(i18n.T(l, "app.name"))</h1>
 			<p class="tagline">~(i18n.T(l, "app.tagline"))</p>
 			<h2>~(title)</h2>
+			~(if a.googleSignIn {
+				~(googleButton(l, false, a.sess.IsGuest))
+			})
 			~>doors.ASubmit[credentials]{On: a.submit(msg)} <form class="form" novalidate>
 				~(if a.register {
 					<label>
@@ -91,37 +95,80 @@ elem (a authPage) Main() {
 	</main>
 }
 
-// guest creates an anonymous guest session on demand ("continue as guest") and
-// enters the app, so progress is saved without registration.
+// A regular top-level link starts the HTTP sign-in flow outside the reactive router.
+elem googleButton(l i18n.Lang, link, guest bool) {
+	~{
+		url, label := "/auth/google/start", "auth.google"
+		if link {
+			url, label = "/auth/google/start?link=1", "auth.google_link"
+		}
+	}
+	<div class="google-signin">
+		<a class="google-btn" href=(url) target="_top">
+			<img src="/static/google-signin.png" width="40" height="40" alt="">
+			<span>~(i18n.T(l, label))</span>
+		</a>
+		~(if guest {
+			<p class="google-notice">~(i18n.Tf(l, "auth.google_guest", i18n.T(l, "auth.continue_guest")))</p>
+		})
+		<p hidden class="err" role="alert" data-google-auth-error>~(i18n.T(l, "auth.google_retry"))</p>
+	</div>
+}
+
+// guest resumes this device's guest workouts, or starts a fresh guest profile.
 func (a authPage) guest(ctx context.Context, r doors.RequestPointer) bool {
-	tok, err := auth.NewToken()
-	if err != nil {
-		return false
+	sess := a.sess
+	if !sess.IsGuest {
+		u, token, restored, err := deviceGuest(r, sess.Lang)
+		if err != nil {
+			return false
+		}
+		r.SetCookie(&http.Cookie{
+			Name: "session", Value: token, Path: "/", HttpOnly: true, Secure: restored,
+			SameSite: http.SameSiteLaxMode, MaxAge: int(auth.SessionTTL.Seconds()),
+		})
+		doors.SessionExpire(ctx, auth.SessionTTL)
+		sess = app.SessionFromUser(u)
+		a.auth.Update(ctx, sess)
 	}
-	emailTok, err := auth.NewToken()
-	if err != nil {
-		return false
+	next := path.Home
+	if app.NeedsFitnessProfile(sess.UserID) {
+		next = path.About
 	}
-	gu, err := app.DB.CreateGuest("guest:"+emailTok, a.sess.Lang)
-	if err != nil {
-		return false
-	}
-	_ = app.DB.CreateSession(tok, gu.ID, auth.SessionTTL)
-	r.SetCookie(&http.Cookie{
-		Name:     "session",
-		Value:    tok,
-		Path:     "/",
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-		MaxAge:   int(auth.SessionTTL.Seconds()),
-	})
-	doors.SessionExpire(ctx, auth.SessionTTL)
-	a.auth.Update(ctx, auth.Session{
-		Authorized: true, UserID: gu.ID, Email: gu.Email, Name: gu.Name,
-		Lang: gu.Lang, Rest: gu.Rest, Voice: gu.Voice, VoiceMode: gu.VoiceMode, IsGuest: true,
-	})
-	a.path.Update(ctx, path.Path{Page: path.About})
+	a.path.Update(ctx, path.Path{Page: next})
 	return false
+}
+
+// A Google account with its own history leaves a return cookie for the old
+// guest. The token can only restore a live guest, never a registered account.
+func deviceGuest(r doors.RequestPointer, lang string) (db.User, string, bool, error) {
+	if back, err := r.GetCookie(auth.GuestReturnCookie); err == nil {
+		u, found, err := app.DB.SessionUser(back.Value)
+		if err != nil {
+			return db.User{}, "", false, err
+		}
+		r.SetCookie(&http.Cookie{
+			Name: auth.GuestReturnCookie, Path: "/", Secure: true, HttpOnly: true,
+			SameSite: http.SameSiteLaxMode, MaxAge: -1,
+		})
+		if found && u.IsGuest {
+			return u, back.Value, true, nil
+		}
+	}
+	token, err := auth.NewToken()
+	if err != nil {
+		return db.User{}, "", false, err
+	}
+	suffix, err := auth.NewToken()
+	if err != nil {
+		return db.User{}, "", false, err
+	}
+	u, err := app.DB.CreateGuest("guest:"+suffix, lang)
+	if err != nil {
+		return db.User{}, "", false, err
+	}
+	err = app.DB.CreateSession(token, u.ID, auth.SessionTTL)
+	return u, token, false, err
 }
 
 // submit returns the form handler bound to the given error-message source.
@@ -187,7 +234,10 @@ func (a authPage) submit(msg doors.Source[string]) func(context.Context, doors.R
 			msg.Update(ctx, i18n.T(l, "auth.err_invalid"))
 			return false
 		}
-		_ = app.DB.CreateSession(token, u.ID, auth.SessionTTL)
+		if err := app.DB.CreateSession(token, u.ID, auth.SessionTTL); err != nil {
+			msg.Update(ctx, i18n.T(l, "auth.err_invalid"))
+			return false
+		}
 		r.SetCookie(&http.Cookie{
 			Name:     "session",
 			Value:    token,
@@ -197,16 +247,7 @@ func (a authPage) submit(msg doors.Source[string]) func(context.Context, doors.R
 			MaxAge:   int(auth.SessionTTL.Seconds()),
 		})
 		doors.SessionExpire(ctx, auth.SessionTTL)
-		a.auth.Update(ctx, auth.Session{
-			Authorized: true,
-			UserID:     u.ID,
-			Email:      u.Email,
-			Name:       u.Name,
-			Lang:       u.Lang,
-			Rest:       u.Rest,
-			Voice:      u.Voice,
-			VoiceMode:  u.VoiceMode,
-		})
+		a.auth.Update(ctx, app.SessionFromUser(u))
 		next := path.Path{Page: path.Home}
 		if !a.register && a.path.Get().Page == path.Settings {
 			next = path.Path{Page: path.Settings}

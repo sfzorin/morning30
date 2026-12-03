@@ -26,11 +26,12 @@ type privacySection struct {
 var privacyTexts = map[string]privacyText{
 	"en": {
 		Title:   "Privacy policy",
-		Updated: "Last updated: 2 December 2026",
+		Updated: "Last updated: 3 December 2026",
 		Sections: []privacySection{
 			{"Who we are", []string{"morning30.com is a free, open-source home workout app (website and apps for iPhone and Android). The code is public at github.com/sfzorin/morning30."}},
 			{"What we store", []string{
-				"If you sign up: your email, a one-way hash of your password, the name you enter and the language you choose.",
+				"If you register with a password, we store your email address, a one-way hash of your password, the name you enter and your chosen language.",
+				"If you choose Sign in with Google, Google gives us your account identifier, verified email address and profile name. We use these to identify your morning30 account and restore your workout history on other devices. Your workouts and health profile stay in morning30 during sign-in.",
 				"If you continue without signing up: an anonymous guest account tied to a cookie on your device.",
 				"For everyone: your settings (voice, figure, rest times, difficulty, rounds), your programs and your own exercises, and the days you worked out, so the app can show your streak and continue your program.",
 				"If you fill in \"About you\" or take the fitness test: your age, height, weight, what bothers you (back, knees, blood pressure, feet) and your test results. We use these details to recommend a program and an appropriate load. The optional AI coach can also use them with your permission.",
@@ -50,11 +51,12 @@ var privacyTexts = map[string]privacyText{
 	},
 	"ru": {
 		Title:   "Политика конфиденциальности",
-		Updated: "Обновлено 2 декабря 2026 г.",
+		Updated: "Обновлено 3 декабря 2026 г.",
 		Sections: []privacySection{
 			{"Кто мы", []string{"morning30.com — бесплатное приложение с открытым кодом для домашних тренировок: сайт и приложения для iPhone и Android. Код открыт на github.com/sfzorin/morning30."}},
 			{"Что мы храним", []string{
-				"Если вы зарегистрировались: эл. почту, необратимый хеш пароля, имя, которое вы указали, и выбранный язык.",
+				"При регистрации с паролем мы сохраняем вашу электронную почту, необратимый хеш пароля, указанное имя и выбранный язык.",
+				"При входе через Google мы получаем от Google идентификатор аккаунта, подтверждённую почту и имя профиля. Эти сведения позволяют открыть ваш аккаунт morning30 и историю тренировок на другом устройстве. При входе тренировки и сведения о здоровье остаются в morning30.",
 				"Если вы занимаетесь без регистрации: анонимный гостевой аккаунт, привязанный к cookie на вашем устройстве.",
 				"Для всех: ваши настройки (голос, фигура, паузы, сложность, круги), ваши программы и свои упражнения, а также дни тренировок — чтобы показывать серию и продолжать программу.",
 				"Если вы заполнили «О себе» или прошли тест формы: возраст, рост, вес, что беспокоит (спина, колени, давление, стопы) и результаты теста. По ним мы подбираем программу и нагрузку. С вашего разрешения эти сведения также может использовать ИИ-тренер.",

@@ -144,6 +144,11 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 
+CREATE TABLE IF NOT EXISTS google_identities (
+    subject TEXT PRIMARY KEY NOT NULL,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE
+);
+
 -- Personal programs that were replaced, kept so the user can bring them back.
 CREATE TABLE IF NOT EXISTS saved_programs (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -254,6 +259,13 @@ DROP TABLE IF EXISTS progress;
 				return err
 			}
 		}
+	}
+	// Install after migrating the is_guest column on older databases. Both
+	// password and Google registration issue a fresh session after promotion.
+	if _, err := d.sql.Exec(`CREATE TRIGGER IF NOT EXISTS revoke_guest_sessions
+		AFTER UPDATE OF is_guest ON users WHEN OLD.is_guest = 1 AND NEW.is_guest = 0
+		BEGIN DELETE FROM sessions WHERE user_id = NEW.id; END`); err != nil {
+		return err
 	}
 	// Per-user API tokens were removed: forget any issued ones.
 	_, _ = d.sql.Exec(`DROP INDEX IF EXISTS idx_users_mcp_token`)

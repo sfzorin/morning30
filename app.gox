@@ -15,6 +15,7 @@ import (
 // App holds the shared reactive session created by the page factory.
 type App struct {
 	auth doors.Source[auth.Session]
+	googleSignIn bool
 }
 
 elem (a App) Main() {
@@ -62,7 +63,7 @@ elem (a App) Main() {
 		<body>
 			~(doors.Route(
 				doors.RouteModel(func(p doors.Source[path.Path]) gox.Comp {
-					return pages.Root{Path: p, Auth: a.auth}
+					return pages.Root{Path: p, Auth: a.auth, GoogleSignIn: a.googleSignIn}
 				}),
 				doors.RouteLocationDefault(components.NotFound),
 			))

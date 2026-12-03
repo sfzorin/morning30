@@ -27,3 +27,22 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         # Set your Apple team in Xcode (Signing & Capabilities) before archiving.
         CODE_SIGN_STYLE: Automatic
+  Morning30Tests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Tests]
+    dependencies:
+      - target: Morning30
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.morning30.app.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/morning30.app/morning30"
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Morning30:
+    build:
+      targets:
+        Morning30: all
+    test:
+      targets: [Morning30Tests]
