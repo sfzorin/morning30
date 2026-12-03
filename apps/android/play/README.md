@@ -4,7 +4,7 @@ Android App Bundle собирается для пакета `com.morning30.app`.
 
 ## Карточка приложения
 
-В **Main store listing** заполните поля из английской или русской карточки. Для каждой локали загрузите её `feature.png` в **Feature graphic** и изображения из папки `phone` в **Phone screenshots** по порядку номеров. Общий файл `icon.png` предназначен для **App icon**. Снимки сделаны в гостевой сессии Android-приложения. [English listing](en-US/listing.md) · [Русская карточка](ru-RU/listing.md) · [Форматы изображений](https://support.google.com/googleplay/android-developer/answer/9866151)
+Карточки подготовлены на всех 28 языках приложения. В **Main store listing** выберите язык и перенесите название и описания из `listing.md` одноимённой папки. Например, бразильский португальский находится в `pt-BR`, иврит в `iw-IL`, норвежский букмол в `no-NO`. Для каждой локали загрузите её `feature.png` в **Feature graphic**, затем четыре изображения из папки `phone` в **Phone screenshots** по порядку номеров. Проверьте язык баннера и интерфейса на миниатюрах. Для **App icon** используйте общий файл `icon.png`. [Форматы изображений Google Play](https://support.google.com/googleplay/android-developer/answer/9866151)
 
 | Поле | Значение |
 | --- | --- |
