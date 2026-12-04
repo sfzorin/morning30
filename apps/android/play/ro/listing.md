@@ -4,15 +4,17 @@ morning30: Antrenamente acasă
 
 ## Short description
 
-30 de zile de mișcare acasă, cu cronometru și îndrumare vocală.
+30 de zile de mișcare acasă. Lasă telefonul jos și urmează indicațiile vocale.
 
 ## Full description
 
-Apasă pe „Începe” în prima zi a programului de 30 de zile. Cronometrul ține evidența exercițiilor și a pauzelor, iar indicațiile vocale îți spun ce urmează, de la încălzire până la revenire. Poți lăsa telefonul deoparte cât faci mișcare.
+Ce exerciții faci astăzi? În planul tău de 30 de zile, antrenamentul de azi e deja pregătit, de la încălzire până la revenirea de la final. Așază-te în poziția de planșă și lasă telefonul pe podea. Cronometrul măsoară timpul, iar vocea îți spune când să schimbi partea sau să treci la următorul exercițiu.
 
-Ai timp de câteva exerciții înainte de micul dejun? Alege programul „Antrenament de dimineață” și vezi cât durează antrenamentul de azi. Dacă vrei să lucrezi la forță sau la flexibilitate, alege programul potrivit și uită-te dinainte la exerciții. Pentru un antrenament mai silențios, caută în bibliotecă exerciții fără sărituri și înlocuiește mișcările din program. Poți schimba numărul de runde sau prelungi pauzele.
+Începe dimineața cu puțină mișcare, rezervă-ți timp pentru întinderi sau încearcă programul de planșă, în care începi prin a ține poziția timp de 20 de secunde. Vezi cât durează antrenamentul înainte să începi.
 
-Poți începe fără cont. Calendarul îți arată zilele în care te-ai antrenat, iar data viitoare te așteaptă următoarea sesiune. Alege la ce oră vrei să primești o notificare zilnică. Pentru a păstra antrenamentele făcute ca vizitator, conectează un cont Google pe care nu l-ai mai folosit în morning30. Dacă ai deja un cont Google asociat, folosește-l și pe alt dispozitiv ca să-ți găsești programul și istoricul.
+Atinge desenul unui exercițiu pentru a vedea pașii de urmat și greșelile frecvente. Încă doarme toată casa? Înlocuiește săriturile cu mișcări mai silențioase. Poți ajusta și numărul de runde sau durata pauzelor.
+
+Încearcă primul antrenament fără să îți faci cont. Dacă trebuie să te oprești, poți relua de unde ai rămas pe același dispozitiv. În calendar vezi zilele în care te-ai antrenat și poți seta un memento zilnic la ora potrivită. Conectează profilul la un cont Google pentru a avea planul și istoricul antrenamentelor și pe alte dispozitive.
 
 Aplicația nu are reclame și necesită conexiune la internet. Adulții care urmează un program de condiție fizică generală pot salva, dacă doresc, antrenamentele finalizate în Health Connect, pe dispozitive compatibile.
 

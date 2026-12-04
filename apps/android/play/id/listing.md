@@ -4,15 +4,17 @@ morning30: Latihan di Rumah
 
 ## Short description
 
-Latihan di rumah selama 30 hari dengan pengatur waktu dan panduan suara.
+Olahraga di rumah selama 30 hari. Letakkan ponsel dan ikuti panduan suara.
 
 ## Full description
 
-Ketuk “Mulai” untuk menjalani hari pertama dari program latihan 30 hari di rumah. Pengatur waktu menghitung durasi latihan dan istirahat. Dari pemanasan hingga pendinginan, panduan suara memberi tahu kapan harus berganti gerakan. Letakkan ponsel dan fokuslah berlatih.
+Hari ini mau latihan apa? Dalam rencana 30 hari, sesi hari ini sudah tersusun dari pemanasan sampai pendinginan. Ambil posisi plank dan biarkan ponsel di lantai. Timer menghitung waktunya, sementara suara pemandu memberi tahu kapan harus berganti sisi atau beralih ke gerakan berikutnya.
 
-Ingin bergerak sebentar sebelum sarapan? Pilih latihan pagi dan lihat berapa lama sesi hari ini. Kalau ingin melatih kekuatan atau kelenturan, pilih program yang sesuai dan lihat dulu gerakannya. Supaya latihan tidak berisik, cari gerakan tanpa lompatan di pustaka latihan dan gunakan sebagai pengganti gerakan dalam program. Jumlah putaran dan lama istirahat juga bisa disesuaikan.
+Mulai pagi dengan bergerak, luangkan waktu untuk peregangan, atau coba program plank yang dimulai dengan menahan posisi selama 20 detik. Cek durasi sesi sebelum mulai.
 
-Mulailah sebagai tamu. Kalender menandai hari-hari saat kamu berlatih. Saat kembali, sesi berikutnya sudah menunggu. Atur pengingat harian pada waktu yang cocok untukmu. Untuk menyimpan riwayat latihan sebagai tamu, hubungkan akun Google yang belum pernah kamu gunakan di morning30. Sudah memakai Google untuk masuk ke morning30? Gunakan akun yang sama di perangkat lain untuk membuka program dan riwayat latihanmu.
+Ketuk gambar latihan untuk melihat langkah-langkahnya dan kesalahan yang sering terjadi. Orang rumah masih tidur? Ganti lompatan dengan gerakan yang lebih tenang. Jumlah putaran dan lama istirahat juga bisa disesuaikan.
+
+Coba sesi pertama sebagai tamu. Kalau harus berhenti sebentar, lanjutkan dari bagian terakhir di perangkat yang sama. Lihat hari-hari latihan di kalender dan pasang pengingat harian pada waktu yang pas. Hubungkan profil dengan akun Google agar rencana dan riwayat latihan juga bisa dibuka di perangkat lain.
 
 Aplikasi ini bebas iklan dan memerlukan koneksi internet. Pengguna dewasa yang mengikuti program kebugaran umum dapat memilih untuk menyimpan sesi yang sudah selesai ke Health Connect di perangkat yang kompatibel.
 

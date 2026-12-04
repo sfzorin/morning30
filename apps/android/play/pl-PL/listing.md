@@ -4,15 +4,17 @@ morning30: Trening w domu
 
 ## Short description
 
-30 dni ćwiczeń w domu. Minutnik odmierza czas, a głos podpowiada, co dalej.
+Ćwicz w domu przez 30 dni. Odłóż telefon i słuchaj wskazówek głosowych.
 
 ## Full description
 
-Zacznij od pierwszego dnia 30-dniowego planu treningowego w domu. Minutnik odmierza czas ćwiczeń i przerw. Od rozgrzewki do wyciszenia usłyszysz, co robić dalej. Możesz odłożyć telefon i skupić się na ruchu.
+Co dziś ćwiczyć? W planie na 30 dni czeka już gotowy trening, od rozgrzewki po wyciszenie. Ustaw się w pozycji deski i zostaw telefon na podłodze. Czas odmierza minutnik, a głos podpowie, kiedy zmienić stronę lub przejść do następnego ćwiczenia.
 
-Masz ochotę poćwiczyć przed śniadaniem? Wybierz „Poranny trening” i sprawdź, ile potrwa dzisiejsza sesja. Jeśli wolisz pracować nad siłą lub elastycznością, wybierz inny plan i przejrzyj ćwiczenia przed rozpoczęciem. Chcesz ćwiczyć ciszej? Wyszukaj w bibliotece ćwiczenia bez podskoków i zastąp nimi wybrane ruchy z planu. Możesz również zmienić liczbę rund lub wydłużyć przerwy.
+Rozruszaj się rano, znajdź chwilę na rozciąganie albo wybierz plan z deską. Na początek wytrzymujesz w tej pozycji po 20 sekund. Jeszcze przed startem sprawdzisz, ile potrwa trening.
 
-Możesz zacząć jako gość. W kalendarzu zobaczysz dni, w których udało Ci się poćwiczyć, a po powrocie będzie już czekał kolejny trening. Ustaw codzienne przypomnienie na dogodną godzinę. Aby zachować treningi z trybu gościa, połącz konto Google, które nie było wcześniej używane w morning30. Jeśli korzystasz już z logowania przez Google, użyj tego samego konta na innym urządzeniu, aby otworzyć plan i historię treningów.
+Dotknij ilustracji ćwiczenia, żeby zobaczyć kolejne kroki i poznać częste błędy. Domownicy jeszcze śpią? Zamień podskoki na cichsze ćwiczenia. Możesz też zmienić liczbę rund i wydłużyć przerwy.
+
+Wypróbuj pierwszy trening bez zakładania konta. Jeśli coś ci przerwie, wróć do ćwiczeń na tym samym urządzeniu. W kalendarzu sprawdzisz, w które dni udało ci się poćwiczyć. Ustaw codzienne przypomnienie na dogodną godzinę. Po połączeniu profilu z kontem Google twój plan i historia treningów będą dostępne również na innych urządzeniach.
 
 Aplikacja nie zawiera reklam i wymaga połączenia z internetem. Osoby dorosłe korzystające z programu ćwiczeń ogólnorozwojowych mogą zapisywać ukończone treningi w Health Connect na zgodnych urządzeniach.
 

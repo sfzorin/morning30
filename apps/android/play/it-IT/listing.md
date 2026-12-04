@@ -4,15 +4,17 @@ morning30: Allenati a casa
 
 ## Short description
 
-30 giorni di allenamento a casa, con timer e indicazioni vocali per ogni fase.
+Allenati a casa per 30 giorni. Appoggia il telefono e segui la guida vocale.
 
 ## Full description
 
-Inizia dal primo giorno del tuo programma di 30 giorni a casa. Il timer tiene il tempo degli esercizi e delle pause. Dal riscaldamento al defaticamento, una voce ti dice cosa fare dopo. Puoi posare il telefono e concentrarti sui movimenti.
+Che allenamento faccio oggi? Nel tuo programma di 30 giorni la sessione è già pronta, dal riscaldamento al defaticamento. Mettiti in posizione di plank e lascia il telefono a terra. Il timer tiene il tempo e una voce ti avvisa quando cambiare lato o passare all’esercizio successivo.
 
-Vuoi fare un po’ di movimento prima di colazione? Scegli «Ginnastica mattutina» per vedere quanto dura la sessione di oggi. Se preferisci lavorare sulla forza o sulla flessibilità, scegli un altro programma e guarda gli esercizi prima di cominciare. Per allenarti facendo meno rumore, cerca gli esercizi senza salti nella raccolta e usali al posto di quelli previsti. Puoi anche cambiare il numero di giri o concederti pause più lunghe.
+Svegliati con un po’ di movimento, ritagliati un momento per lo stretching o prova il programma di plank, in cui inizi mantenendo la posizione per 20 secondi. Puoi vedere quanto dura la sessione prima di iniziare.
 
-Puoi iniziare come ospite. Il calendario mostra i giorni in cui ti sei allenato e al tuo ritorno troverai la prossima sessione. Imposta un promemoria giornaliero all’ora che preferisci. Per conservare le sessioni svolte come ospite, collega un account Google che non hai mai usato su morning30. Se accedi già con Google, usa lo stesso account su un altro dispositivo per ritrovare il tuo programma e la cronologia degli allenamenti.
+Tocca il disegno di un esercizio per scoprirne i passaggi e gli errori più comuni. Se in casa dormono ancora, sostituisci i salti con movimenti più silenziosi. Puoi anche modificare il numero di giri e la durata del recupero.
+
+Prova la prima sessione senza registrarti. Se devi interromperla, puoi riprenderla sullo stesso dispositivo. Il calendario ti mostra i giorni in cui ti sei allenato e puoi impostare un promemoria quotidiano. Collega il profilo a un account Google per ritrovare il programma e lo storico degli allenamenti anche sugli altri dispositivi.
 
 L’app non contiene pubblicità e richiede una connessione a Internet. Gli adulti che seguono un programma di fitness generale possono scegliere di salvare gli allenamenti completati su Health Connect sui dispositivi compatibili.
 

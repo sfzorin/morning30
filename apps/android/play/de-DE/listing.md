@@ -4,15 +4,17 @@ morning30: Training zu Hause
 
 ## Short description
 
-30 Tage Training zu Hause. Timer und Sprachansagen begleiten jede Einheit.
+30 Tage zu Hause trainieren. Leg das Handy ab und folge den Sprachansagen.
 
 ## Full description
 
-Starte mit Tag eins deines 30-Tage-Plans für zu Hause. Der Timer zählt die Übungs- und Pausenzeiten. Vom Aufwärmen bis zum Ausklang hörst du, was als Nächstes kommt. So kannst du das Handy weglegen und dich auf die Übungen konzentrieren.
+Was steht heute auf dem Plan? Dein Trainingsplan für 30 Tage hat die Übungen schon für dich zusammengestellt, vom Aufwärmen bis zum Ausklang. Geh in den Unterarmstütz und lass das Handy liegen. Der Timer zählt mit und die Stimme sagt dir, wann du die Seite oder die Übung wechselst.
 
-Vor dem Frühstück noch etwas Bewegung? Wähle „Morgengymnastik“ und schau, wie viel Zeit du heute brauchst. Wenn du lieber Kraft oder Beweglichkeit trainierst, wähle einen anderen Plan und sieh dir die Übungen vorher an. Soll es in der Wohnung leiser bleiben? Filtere die Übungen nach Bewegungen ohne Sprünge und tausche einzelne Übungen im Plan aus. Auch die Anzahl der Runden und die Pausenlänge kannst du anpassen.
+Starte mit etwas Morgengymnastik in den Tag, nimm dir Zeit zum Dehnen oder probiere den Plank-Plan aus. Dort beginnst du mit 20 Sekunden Haltezeit. Wie lange die Einheit dauert, siehst du vor dem Start.
 
-Du kannst als Gast anfangen. Der Kalender zeigt dir deine Trainingstage und bei deiner Rückkehr steht die nächste Einheit bereit. Stell dir eine tägliche Erinnerung für eine passende Uhrzeit. Um deine bisherigen Einheiten zu behalten, verknüpfe als Gast ein Google-Konto, das du noch nie für morning30 verwendet hast. Nutzt du bereits Google für morning30, melde dich auf einem anderen Gerät mit demselben Konto an. Dort findest du deinen Plan und deine bisherigen Einheiten.
+Tippe auf ein Übungsbild, um den Bewegungsablauf und typische Fehler anzusehen. Wenn zu Hause noch alle schlafen, tausche Sprünge gegen leise Übungen aus. Auch Rundenzahl und Pausen lassen sich anpassen.
+
+Probiere die erste Einheit als Gast aus. Wirst du unterbrochen, kannst du auf demselben Gerät weitermachen. Im Kalender siehst du deine Trainingstage. Für die nächste Einheit kannst du eine tägliche Erinnerung einstellen. Mit einem verknüpften Google-Konto hast du deinen Plan und deinen Trainingsverlauf auch auf anderen Geräten dabei.
 
 Die App ist werbefrei und benötigt eine Internetverbindung. Erwachsene, die ein allgemeines Fitnessprogramm nutzen, können abgeschlossene Einheiten auf kompatiblen Geräten in Health Connect speichern.
 

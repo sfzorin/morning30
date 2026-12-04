@@ -4,15 +4,17 @@ morning30: Träna hemma
 
 ## Short description
 
-30 dagars hemmaträning med timer och röstinstruktioner från start till mål.
+Träna hemma i 30 dagar. Lägg ifrån dig mobilen och följ rösten.
 
 ## Full description
 
-Börja med dag ett i ditt 30-dagarsprogram för hemmaträning. Timern håller reda på när du ska träna och när du ska vila. Från uppvärmning till nedvarvning hör du vad som kommer härnäst. Lägg ifrån dig mobilen och fokusera på rörelserna.
+Vad ska jag träna i dag? I din 30-dagarsplan ligger dagens pass redan klart, från uppvärmning till nedvarvning. Ställ dig i plankan och låt mobilen ligga på golvet. Timern håller tiden och en röst säger till när du ska byta sida eller gå vidare till nästa övning.
 
-Vill du röra på dig före frukost? Välj ”Morgonträning” och se hur lång tid dagens pass tar. Om du hellre vill träna styrka eller rörlighet kan du välja ett annat program och titta igenom övningarna i förväg. Behöver du träna tystare? Filtrera fram övningar utan hopp i biblioteket och byt ut några av övningarna i ditt pass. Du kan också ändra antalet varv eller vila längre.
+Vakna till med lite morgongympa, ta en stund för att stretcha eller prova ett upplägg där du börjar med att hålla plankan i 20 sekunder. Du ser hur lång tid passet tar innan du börjar.
 
-Du kan börja som gäst. Kalendern visar vilka dagar du har tränat, och nästa pass väntar när du kommer tillbaka. Ställ in en daglig påminnelse vid en tid som passar dig. Vill du behålla gästpassen, koppla ett Google-konto som du aldrig tidigare har använt med morning30. Om du redan loggar in med Google kan du använda samma konto på en annan enhet för att se ditt program och din träningshistorik.
+Tryck på bilden av en övning för att se rörelsen steg för steg och läsa om vanliga misstag. Sover de andra fortfarande? Byt ut hopp mot tystare övningar. Du kan också ändra antalet varv och vila längre mellan övningarna.
+
+Prova första passet som gäst. Blir du avbruten kan du fortsätta på samma enhet. I kalendern ser du vilka dagar du har tränat. Ställ in en daglig påminnelse om du vill. Koppla ditt Google-konto till morning30 så kommer du åt planen och träningshistoriken även på dina andra enheter.
 
 Appen är reklamfri och kräver internetanslutning. Vuxna som följer ett program för allmän träning kan välja att spara avslutade pass i Health Connect på kompatibla enheter.
 

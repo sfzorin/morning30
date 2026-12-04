@@ -4,15 +4,17 @@ morning30: Evde Antrenman
 
 ## Short description
 
-Evde 30 gün boyunca çalış. Zamanlayıcı ve sesli yönlendirme sana eşlik etsin.
+30 gün boyunca evde egzersiz yap. Telefonu bırak, sesli yönlendirmeyi takip et.
 
 ## Full description
 
-30 günlük ev antrenmanı planının ilk gününü başlat. Zamanlayıcı hareket ve dinlenme sürelerini tutar. Isınmadan soğumaya kadar sırada ne olduğunu sesli olarak duyarsın. Böylece telefonu bir kenara bırakıp hareketlere odaklanabilirsin.
+Bugün hangi hareketleri yapsam? 30 günlük planında günün antrenmanı ısınmadan soğumaya kadar hazır. Plank pozisyonunu al ve telefonu yerde bırak. Süreyi zamanlayıcı tutar, ne zaman taraf değiştireceğini veya sıradaki harekete geçeceğini sesli yönlendirmeden duyarsın.
 
-Kahvaltıdan önce biraz hareket etmek istersen Sabah Egzersizi’ni seç ve bugünkü antrenmanın ne kadar süreceğine bak. Gücünü veya esnekliğini geliştirmek için başka bir plan seçebilir, başlamadan önce hareketleri inceleyebilirsin. Daha sessiz çalışmak için kütüphanede zıplama gerektirmeyen hareketleri filtreleyip planındaki hareketlerle değiştir. Tur sayısını ve dinlenme sürelerini de ayarlayabilirsin.
+Sabaha biraz hareketle başla, esnemeye vakit ayır ya da plank programını dene. Bu programda ilk setlerde 20 saniye plank pozisyonunda kalırsın. Antrenmanın ne kadar süreceğini başlamadan görebilirsin.
 
-Misafir olarak başlayabilirsin. Antrenman yaptığın günleri takvimde görürsün. Geri döndüğünde sıradaki antrenman seni bekler. Uygun bir saate günlük hatırlatıcı kur. Misafir olarak yaptığın antrenmanları saklamak için morning30’da daha önce kullanmadığın bir Google hesabını bağla. Zaten Google ile giriş yapıyorsan başka bir cihazda aynı hesabı kullanarak planına ve antrenman geçmişine ulaşabilirsin.
+Hareketin yapılışını adım adım görmek ve sık yapılan hataları öğrenmek için çizimine dokun. Evdekiler hâlâ uyuyor mu? Zıplama içeren hareketleri daha sessiz olanlarla değiştir. Tur sayısını ve dinlenme süresini de kendine göre ayarlayabilirsin.
+
+İlk antrenmanı kayıt olmadan dene. Ara vermen gerekirse aynı cihazda kaldığın yerden devam edebilirsin. Hangi günler çalıştığını takvimde gör, sana uyan bir saate günlük hatırlatıcı kur. Profilini bir Google hesabına bağladığında planına ve antrenman geçmişine diğer cihazlarından da ulaşabilirsin.
 
 Uygulama reklamsızdır ve internet bağlantısı gerektirir. Genel bir fitness programını takip eden yetişkinler, tamamladıkları antrenmanları uyumlu cihazlarda isteğe bağlı olarak Health Connect’e kaydedebilir.
 

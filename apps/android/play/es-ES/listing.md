@@ -4,15 +4,17 @@ morning30: Ejercicio en casa
 
 ## Short description
 
-30 días de ejercicio en casa con temporizador e indicaciones de voz.
+Entrena en casa 30 días. Deja el móvil en el suelo y sigue la guía por voz.
 
 ## Full description
 
-Empieza el primer día de tu plan de 30 días en casa. El temporizador marca los tiempos de ejercicio y descanso. Desde el calentamiento hasta la vuelta a la calma, una voz te indica qué viene después. Puedes dejar el móvil a un lado y centrarte en los movimientos.
+¿Qué toca entrenar hoy? Tu plan de 30 días ya tiene preparada la sesión, desde el calentamiento hasta los estiramientos finales. Ponte en posición de plancha y deja el móvil en el suelo. El temporizador lleva la cuenta y una voz te avisa cuando toca cambiar de lado o pasar al siguiente ejercicio.
 
-¿Te apetece moverte antes de desayunar? Elige «Rutina matutina» para ver cuánto dura la sesión de hoy. Si prefieres trabajar la fuerza o la flexibilidad, escoge otro plan y echa un vistazo a los ejercicios antes de empezar. Para hacer menos ruido, busca ejercicios sin saltos en la biblioteca y cambia algunos de los que tienes en el plan. También puedes ajustar el número de rondas o alargar los descansos.
+Empieza el día con una rutina de mañana, dedica un rato a estirar o prueba el plan de plancha, que empieza con series de 20 segundos. Antes de empezar verás cuánto dura la sesión.
 
-Puedes empezar como invitado. El calendario muestra los días que has entrenado y la siguiente sesión te espera cuando vuelvas. Programa un recordatorio diario a la hora que más te convenga. Para conservar tus sesiones como invitado, vincula una cuenta de Google que nunca hayas usado con morning30. Si ya entras en morning30 con Google, inicia sesión con esa misma cuenta en otro dispositivo para consultar tu plan y tu historial.
+Toca el dibujo de un ejercicio para ver cómo se hace paso a paso y qué errores conviene evitar. ¿En casa aún duermen? Cambia los saltos por ejercicios más silenciosos. También puedes ajustar las vueltas y el tiempo de descanso.
+
+Prueba la primera sesión sin registrarte. Si te interrumpen, retómala en el mismo dispositivo. Consulta en el calendario los días que has entrenado y programa un recordatorio diario a la hora que prefieras. Si vinculas tu perfil con una cuenta de Google, también podrás abrir tu plan y tu historial en otros dispositivos.
 
 La aplicación no tiene anuncios y requiere conexión a internet. Los adultos que sigan un programa de acondicionamiento físico general pueden guardar las sesiones completadas en Health Connect en dispositivos compatibles.
 

@@ -42,7 +42,7 @@ Health Connect needs `minSdk 26`, `compileSdk 36` and Android Gradle plugin
 Exercise only, for workout history in the user's health app.
 
 The [Google Play release materials](android/play/README.md) include listings,
-four phone screenshots and a feature graphic for each of the app’s 28 languages,
+eight phone screenshots and a feature graphic for each of the app’s 28 languages,
 along with reviewer instructions and form answers.
 
 Build (JDK 17, Android SDK):

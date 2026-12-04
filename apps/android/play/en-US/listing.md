@@ -4,15 +4,17 @@ morning30: Home Workouts
 
 ## Short description
 
-30 days of home workouts. A timer keeps pace and voice cues guide each stage.
+30-day home workouts. Put your phone down and let voice cues guide each move.
 
 ## Full description
 
-Press Start on day one of a 30-day home workout plan. A timer keeps track of work and rest, and voice cues tell you what comes next from warm-up to cool-down. You can put the phone down and focus on moving.
+What’s today’s workout? Open your 30-day plan and it’s already there, right down to the warm-up and the rests. Set your phone down for a plank. The timer keeps count and a voice tells you when to switch sides or move on.
 
-Want to move before breakfast? Pick Morning Workout and check how long today's session will take. Working on strength or flexibility? Choose a different plan, preview the exercises and follow it at your own pace. For a quieter workout, filter the library for moves without jumps and swap them into your plan. You can also change the number of rounds or give yourself more rest.
+Start with a morning routine, unwind with a stretch or try the plank plan, where holds start at 20 seconds. You can see how long a session takes before you start.
 
-Start as a guest. The calendar shows the days you trained, and your next session is ready when you come back. Set a daily reminder for a time that suits you. Connect a Google account that is new to morning30 to keep these guest workouts. Already use Google with morning30? Sign in with the same account on another device to open your plan and workout history.
+Tap an exercise illustration to learn the steps and spot common mistakes. Need to keep things quiet? Swap in a move without jumps, change the number of rounds or give yourself a longer rest.
+
+Try the first session as a guest. If you’re interrupted, resume on the same device. Your calendar shows the days you’ve trained, and a daily reminder can help you make time for the next one. With a Google account linked to morning30, your plan and workout history are available on your other devices too.
 
 The app has no ads and requires an internet connection. Adults using a general fitness program can choose to save completed workouts to Health Connect on compatible devices.
 

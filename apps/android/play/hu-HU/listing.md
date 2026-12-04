@@ -4,15 +4,17 @@ morning30: Otthoni edzés
 
 ## Short description
 
-30 nap otthoni edzés. Az időzítő méri az időt, hang jelzi a következő lépést.
+30 nap otthoni edzés. Tedd le a telefonod, és kövesd a hangos útmutatást.
 
 ## Full description
 
-Koppints az „Indítás” gombra a 30 napos otthoni edzésterv első napján. Az időzítő méri a gyakorlatok és a pihenők idejét, a hangos útmutató pedig a bemelegítéstől a levezetésig jelzi, mi következik. Nyugodtan leteheted a telefont edzés közben.
+Mit eddzek ma? A 30 napos tervedben már vár a mai edzés a bemelegítéstől a levezetésig. Helyezkedj el plankben, és hagyd a telefont a padlón. Az időzítő számolja a másodperceket, a hangos útmutató pedig szól, amikor oldalt kell váltanod, vagy jön a következő gyakorlat.
 
-Mozognál egy kicsit reggeli előtt? Válaszd a „Reggeli edzés” programot, és nézd meg, mennyi időt vesz igénybe a mai edzés. Ha erősítenél vagy a hajlékonyságodon dolgoznál, válassz másik tervet, és nézd át előre a gyakorlatokat. Halkabb edzéshez szűrj a gyakorlatgyűjteményben az ugrás nélküli mozdulatokra, és cseréld le velük a terved egyes gyakorlatait. A körök számát és a pihenők hosszát is beállíthatod.
+Indítsd a napot egy kis reggeli tornával, szánj időt a nyújtásra, vagy próbáld ki a plankprogramot. Kezdésnek 20 másodpercig tartod a pózt. Már kezdés előtt látod, mennyi ideig tart az edzés.
 
-Vendégként rögtön elkezdheted. A naptárban látod, mely napokon edzettél, és amikor visszatérsz, vár a következő edzés. Napi emlékeztetőt is beállíthatsz. A vendégként végzett edzéseid megőrzéséhez kapcsolj olyan Google-fiókot a profilodhoz, amellyel még nem használtad a morning30-at. Ha már Google-fiókkal használod az alkalmazást, ugyanazzal a fiókkal másik eszközön is eléred az edzéstervedet és a korábbi edzéseidet.
+Koppints egy gyakorlat ábrájára, és nézd meg a mozdulatot lépésről lépésre, a gyakori hibákkal együtt. Még alszik a család? Cseréld le az ugrásokat csendesebb gyakorlatokra. A körök számát és a pihenők hosszát is módosíthatod.
+
+Az első edzést regisztráció nélkül is kipróbálhatod. Ha félbe kell hagynod, ugyanazon az eszközön onnan folytathatod, ahol abbahagytad. A naptárban látod az edzésnapjaidat, és napi emlékeztetőt is beállíthatsz. Ha Google-fiókot kapcsolsz a profilodhoz, más eszközön is eléred az edzéstervedet és a korábbi edzéseidet.
 
 Az alkalmazás reklámmentes, és internetkapcsolat szükséges hozzá. Az általános edzésprogramot követő felnőttek kompatibilis eszközön elmenthetik befejezett edzéseiket a Health Connectbe.
 

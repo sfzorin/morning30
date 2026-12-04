@@ -4,15 +4,17 @@ morning30: Kotitreeni
 
 ## Short description
 
-Treenaa kotona 30 päivän ajan. Ajastin ja ääniohjeet auttavat joka vaiheessa.
+30 päivää kotitreeniä. Laske puhelin lattialle ja treenaa ääniohjeiden tahdissa.
 
 ## Full description
 
-Aloita 30 päivän kotitreeniohjelman ensimmäisestä päivästä. Ajastin mittaa liikkeiden ja taukojen keston. Lämmittelystä loppuverryttelyyn kuulet, mitä teet seuraavaksi. Voit laskea puhelimen kädestäsi ja keskittyä liikkeisiin.
+Mitä tänään treenataan? Päivän harjoitus odottaa valmiina 30 päivän ohjelmassasi lämmittelystä loppuverryttelyyn. Asetu lankkuun ja jätä puhelin lattialle. Ajastin pitää aikaa, ja ääniohje kertoo, milloin on aika vaihtaa puolta tai siirtyä seuraavaan liikkeeseen.
 
-Haluatko liikkua jo ennen aamiaista? Valitse Aamujumppa ja tarkista, kuinka kauan päivän treeni kestää. Jos haluat kehittää voimaa tai liikkuvuutta, valitse toinen ohjelma ja tutustu liikkeisiin etukäteen. Jos haluat treenata hiljaisemmin, etsi liikepankista harjoitteita, joissa ei hypitä, ja vaihda niitä ohjelmasi liikkeiden tilalle. Voit myös muuttaa kierrosten määrää tai pidentää taukoja.
+Herättele kehoa aamujumpalla, varaa hetki venyttelyyn tai kokeile lankkuohjelmaa, jossa aloitat 20 sekunnin pidoilla. Näet treenin keston jo ennen aloitusta.
 
-Voit aloittaa vieraana. Kalenterista näet treenipäiväsi, ja palatessasi seuraava harjoitus odottaa sinua. Aseta päivittäinen muistutus itsellesi sopivaan aikaan. Jos haluat säilyttää vieraana tekemäsi treenit, yhdistä Google-tili, jota et ole aiemmin käyttänyt morning30-sovelluksessa. Jos jo kirjaudut sovellukseen Google-tililläsi, käytä samaa tiliä toisella laitteella nähdäksesi ohjelmasi ja treenihistoriasi.
+Napauta liikkeen kuvaa, niin näet ohjeet vaiheittain ja voit tarkistaa tavallisimmat virheet. Jos muu perhe vielä nukkuu, korvaa hypyt hiljaisemmilla liikkeillä. Voit myös säätää kierrosten määrää ja lepotaukojen pituutta.
+
+Kokeile ensimmäistä treeniä ilman rekisteröitymistä. Jos treeni keskeytyy, voit jatkaa samalla laitteella siitä, mihin jäit. Kalenterista näet treenipäiväsi, ja halutessasi saat päivittäisen muistutuksen sopivaan aikaan. Kun yhdistät profiilisi Google-tiliin, löydät ohjelmasi ja treenihistoriasi myös muilta laitteilta.
 
 Sovellus on mainokseton ja vaatii internetyhteyden. Yleiskunto-ohjelmaa seuraavat aikuiset voivat halutessaan tallentaa suorittamansa treenit Health Connectiin yhteensopivilla laitteilla.
 

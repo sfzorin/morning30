@@ -4,15 +4,17 @@ morning30: Treino em casa
 
 ## Short description
 
-30 dias de treino em casa, com cronômetro e orientação por voz em cada etapa.
+Treine em casa por 30 dias. Deixe o celular de lado e siga o guia por voz.
 
 ## Full description
 
-Comece o primeiro dia do seu plano de 30 dias de treino em casa. O cronômetro marca o tempo dos exercícios e das pausas. Do aquecimento à volta à calma, uma voz avisa o que vem a seguir. Assim, você pode deixar o celular de lado e se concentrar nos movimentos.
+Qual é o treino de hoje? No seu plano de 30 dias, a sessão já está montada, do aquecimento à volta à calma. Entre na posição de prancha e deixe o celular no chão. O cronômetro marca o tempo e uma voz avisa quando trocar de lado ou passar para o próximo exercício.
 
-Quer se mexer antes do café da manhã? Escolha “Treino matinal” e veja quanto tempo leva a sessão de hoje. Se o seu foco é força ou flexibilidade, escolha outro plano e confira os exercícios antes de começar. Para fazer menos barulho, filtre os exercícios sem saltos na biblioteca e use esses movimentos no lugar de outros do seu plano. Você também pode ajustar o número de voltas ou aumentar o intervalo de descanso.
+Comece o dia com um treino leve, reserve um tempo para se alongar ou experimente o plano de prancha, que começa com séries de 20 segundos. A duração aparece antes de começar.
 
-Você pode começar como visitante. O calendário mostra os dias em que você treinou, e a próxima sessão fica pronta para quando voltar. Programe um lembrete diário no melhor horário para você. Para manter os treinos feitos como visitante, vincule uma conta do Google que você nunca usou no morning30. Se já usa o Google para entrar no morning30, acesse a mesma conta em outro dispositivo para ver seu plano e seu histórico.
+Toque na ilustração do exercício para conferir o passo a passo e os erros mais comuns. Se o pessoal em casa ainda estiver dormindo, troque os saltos por movimentos mais silenciosos. Dá para ajustar o número de voltas e o tempo de descanso também.
+
+Experimente o primeiro treino sem criar conta. Se precisar parar, retome no mesmo aparelho. Veja no calendário os dias em que treinou e marque um lembrete diário para o horário que funciona para você. Ao vincular seu perfil a uma conta do Google, você acessa seu plano e seu histórico de treinos em outros aparelhos.
 
 O app não tem anúncios e precisa de conexão com a internet. Adultos que seguem um programa de condicionamento físico geral podem optar por salvar os treinos concluídos no Health Connect em dispositivos compatíveis.
 

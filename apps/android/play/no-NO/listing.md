@@ -4,15 +4,17 @@ morning30: Hjemmetrening
 
 ## Short description
 
-30 dager med hjemmetrening. En tidtaker og muntlige beskjeder guider deg.
+Tren hjemme i 30 dager. Legg fra deg mobilen, og følg stemmen.
 
 ## Full description
 
-Start med dag én i et 30-dagers treningsprogram hjemme. Tidtakeren holder styr på øvelser og pauser. Fra oppvarming til nedtrapping forteller en stemme deg hva som kommer. Dermed kan du legge fra deg mobilen og konsentrere deg om bevegelsene.
+Hva skal du trene i dag? I 30-dagersplanen ligger dagens økt klar, fra oppvarming til nedtrapping. Gå ned i planken og la mobilen ligge på gulvet. Tidtakeren holder styr på sekundene, og en stemme sier fra når du skal bytte side eller gå videre til neste øvelse.
 
-Vil du bevege deg litt før frokost? Velg «Morgentrening» og se hvor lang tid dagens økt tar. Vil du heller trene styrke eller bevegelighet, kan du velge et annet program og se gjennom øvelsene på forhånd. Hvis du vil trene uten så mye lyd, kan du finne øvelser uten hopp i biblioteket og bytte ut øvelser i programmet. Du kan også endre antall runder eller ta lengre pauser.
+Våkn opp med litt morgentrim, sett av tid til å tøye, eller prøv et program der du begynner med å holde planken i 20 sekunder. Du ser hvor lang tid økten tar før du starter.
 
-Du kan begynne som gjest. Kalenderen viser hvilke dager du har trent, og neste økt ligger klar når du kommer tilbake. Still inn en daglig påminnelse til et tidspunkt som passer deg. For å beholde gjesteøktene kan du knytte til en Google-konto du ikke har brukt med morning30 før. Hvis du allerede logger inn med Google, kan du bruke den samme kontoen på en annen enhet for å se programmet og treningshistorikken din.
+Trykk på bildet av en øvelse for å se bevegelsen trinn for trinn og lese om vanlige feil. Sover resten av huset? Bytt ut hopp med stillere øvelser. Du kan også justere antall runder og hvor lenge du hviler.
+
+Prøv den første økten som gjest. Blir du avbrutt, kan du fortsette på samme enhet. Kalenderen viser hvilke dager du har trent, og du kan velge et tidspunkt for en daglig påminnelse. Koble til en Google-konto for å finne igjen planen og treningshistorikken på andre enheter.
 
 Appen er reklamefri og krever internettforbindelse. Voksne som følger et program for generell trening, kan velge å lagre fullførte økter i Health Connect på kompatible enheter.
 

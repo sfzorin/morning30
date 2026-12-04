@@ -4,15 +4,17 @@ morning30: Træn derhjemme
 
 ## Short description
 
-30 dages hjemmetræning. Timeren holder tiden, og en stemme guider dig undervejs.
+Træn hjemme i 30 dage. Læg telefonen fra dig, og følg stemmen.
 
 ## Full description
 
-Start på dag ét af dit 30-dages træningsprogram derhjemme. Timeren holder styr på øvelser og pauser. Fra opvarmningen til du kommer ned i tempo igen, fortæller en stemme dig, hvad du skal gøre. Læg telefonen fra dig, og koncentrer dig om bevægelserne.
+Hvad skal du træne i dag? I din 30-dages plan ligger dagens øvelser klar, fra opvarmning til afslutning. Gå i planke, og lad telefonen ligge på gulvet. Timeren holder styr på tiden, og en stemme fortæller dig, hvornår du skal skifte side eller gå videre til næste øvelse.
 
-Vil du bevæge dig lidt inden morgenmaden? Vælg ”Morgentræning”, og se, hvor lang tid dagens træning tager. Vil du hellere træne styrke eller smidighed, kan du vælge et andet program og se øvelserne igennem på forhånd. Skal træningen larme mindre, kan du finde øvelser uden hop i biblioteket og sætte dem ind i stedet for andre øvelser. Du kan også justere antallet af runder eller holde længere pauser.
+Vågn med lidt morgengymnastik, sæt tid af til at strække ud, eller prøv et program, hvor du starter med at holde planken i 20 sekunder. Du kan se, hvor lang tid træningen tager, før du starter.
 
-Du kan starte som gæst. Kalenderen viser dine træningsdage, og næste træning ligger klar, når du kommer tilbage. Indstil en daglig påmindelse til et tidspunkt, der passer dig. Vil du beholde dine træninger som gæst, skal du tilknytte en Google-konto, som du aldrig har brugt til morning30 før. Logger du allerede ind med Google, kan du bruge den samme konto på en anden enhed og se dit program og din træningshistorik.
+Tryk på tegningen af en øvelse for at se bevægelsen trin for trin og læse om typiske fejl. Sover resten af huset stadig? Skift hop ud med mere stille øvelser. Du kan også ændre antallet af runder og længden på pauserne.
+
+Prøv den første træning som gæst. Bliver du afbrudt, kan du fortsætte på samme enhed. I kalenderen kan du se dine træningsdage, og du kan sætte en daglig påmindelse til et tidspunkt, der passer dig. Tilknyt en Google-konto, så du også kan se din plan og din træningshistorik på dine andre enheder.
 
 Appen er reklamefri og kræver internetforbindelse. Voksne, der følger et program for almindelig motion, kan vælge at gemme gennemførte træninger i Health Connect på kompatible enheder.
 

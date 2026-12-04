@@ -4,15 +4,17 @@ morning30: Train thuis
 
 ## Short description
 
-Train 30 dagen thuis met een timer en gesproken aanwijzingen voor elke stap.
+Train 30 dagen thuis. Leg je telefoon neer en volg de gesproken aanwijzingen.
 
 ## Full description
 
-Begin aan dag één van je 30-daagse trainingsplan voor thuis. De timer houdt bij hoe lang je beweegt en rust. Van de warming-up tot de cooling-down hoor je wat er komt. Zo kun je je telefoon neerleggen en je op de oefeningen concentreren.
+Wat ga je vandaag trainen? In je schema voor 30 dagen staat de training al klaar, van warming-up tot coolingdown. Ga in de plank staan en laat je telefoon op de grond liggen. De timer houdt de tijd bij en een stem geeft aan wanneer je van kant wisselt of aan de volgende oefening begint.
 
-Wil je voor het ontbijt al even bewegen? Kies ‘Ochtendtraining’ en bekijk hoelang de training van vandaag duurt. Werk je liever aan kracht of lenigheid? Kies een ander plan en bekijk de oefeningen voordat je begint. Wil je thuis minder lawaai maken, zoek dan in de bibliotheek naar oefeningen zonder sprongen en vervang er oefeningen uit je plan mee. Je kunt ook het aantal rondes aanpassen of langer rusten.
+Begin de dag met een ochtendtraining, neem de tijd om te rekken of kies het plankschema. Daar begin je met 20 seconden planken. Je ziet vooraf hoe lang de training duurt.
 
-Je kunt als gast beginnen. De kalender laat zien op welke dagen je hebt getraind. Als je terugkomt, staat je volgende training klaar. Stel een dagelijkse herinnering in op een tijd die jou uitkomt. Wil je je trainingen als gast bewaren, koppel dan een Google-account dat je nog nooit voor morning30 hebt gebruikt. Log je al in met Google? Gebruik hetzelfde account op een ander apparaat om je plan en eerdere trainingen te bekijken.
+Tik op de tekening bij een oefening voor uitleg per stap en veelgemaakte fouten. Slaapt de rest van het huis nog? Vervang sprongen door stillere oefeningen. Je kunt ook het aantal rondes en de rusttijd aanpassen.
+
+Probeer de eerste training als gast. Komt er iets tussen, dan ga je op hetzelfde apparaat verder waar je gebleven was. In de kalender zie je op welke dagen je hebt getraind. Stel een dagelijkse herinnering in op een tijd die je uitkomt. Met een gekoppeld Google-account kun je ook op andere apparaten bij je schema en trainingsgeschiedenis.
 
 De app is reclamevrij en heeft een internetverbinding nodig. Volwassenen die een algemeen fitnessprogramma volgen, kunnen op geschikte apparaten hun voltooide trainingen opslaan in Health Connect.
 

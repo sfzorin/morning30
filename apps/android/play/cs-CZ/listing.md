@@ -4,15 +4,17 @@ morning30: Cvičení doma
 
 ## Short description
 
-Cvičte doma 30 dní. Časovač hlídá čas a hlasové pokyny vás provedou tréninkem.
+Cvičte doma 30 dní. Odložte telefon a nechte se vést hlasovými pokyny.
 
 ## Full description
 
-Začněte prvním dnem 30denního plánu na cvičení doma. Časovač odměřuje délku cviků i přestávek. Od rozcvičení až po závěrečné zklidnění vám hlas řekne, co bude následovat. Telefon tak můžete odložit a soustředit se na pohyb.
+Co si dnes zacvičit? V plánu na 30 dní už máte dnešní trénink připravený od zahřátí až po závěrečné zklidnění. Zaujměte pozici prkna a nechte telefon na podlaze. Čas hlídají stopky a hlas vám řekne, kdy vystřídat strany nebo přejít na další cvik.
 
-Chcete se protáhnout ještě před snídaní? Vyberte „Ranní cvičení“ a podívejte se, jak dlouho dnešní trénink potrvá. Pokud se chcete zaměřit na sílu nebo pružnost, vyberte jiný plán a prohlédněte si cviky předem. Chcete cvičit tišeji? V knihovně si vyfiltrujte cviky bez skoků a nahraďte jimi některé pohyby ve svém plánu. Můžete také změnit počet kol nebo si prodloužit přestávky.
+Probuďte se ranní rozcvičkou, dopřejte si chvíli na protažení nebo zkuste plán zaměřený na prkno. Začnete výdrží na 20 sekund. Předem uvidíte, kolik času trénink zabere.
 
-Můžete začít jako host. V kalendáři uvidíte dny, kdy jste cvičili, a při návratu na vás bude čekat další trénink. Nastavte si denní připomínku na čas, který vám vyhovuje. Chcete-li si uchovat tréninky z režimu hosta, propojte účet Google, který jste v morning30 dosud nepoužili. Pokud se už přihlašujete přes Google, použijte stejný účet na jiném zařízení a otevřete si svůj plán i historii tréninků.
+Klepnutím na obrázek cviku si zobrazíte postup i časté chyby. Ještě doma všichni spí? Nahraďte skoky tiššími cviky. Upravit můžete také počet kol a délku přestávek.
+
+První trénink si vyzkoušejte bez registrace. Když vás někdo vyruší, můžete pokračovat na stejném zařízení tam, kde jste skončili. V kalendáři uvidíte dny, kdy jste cvičili, a můžete si nastavit denní připomínku. Propojte profil s účtem Google a svůj plán i historii tréninků najdete také na dalších zařízeních.
 
 Aplikace je bez reklam a vyžaduje připojení k internetu. Dospělí, kteří cvičí podle plánu pro všeobecnou kondici, si mohou na kompatibilních zařízeních ukládat dokončené tréninky do Health Connect.
 
