@@ -3,9 +3,10 @@
 //
 //	assets/static/icon.svg, icon-180.png, icon-192.png, icon-512.png
 //	apps/ios/…/AppIcon.appiconset/icon-1024.png
-//	apps/android/…/mipmap-*/ic_launcher.png
+//	apps/android/…/mipmap-*/ic_launcher.png and drawable/ic_launcher_foreground.xml
 //
-// PNGs are full-bleed squares; the phones round the corners themselves.
+// PNGs are full-bleed squares. Android launchers mask a separate foreground
+// and background; the Trusted Web Activity splash screen uses the PNG.
 // Run from the repository root: go run ./cmd/genicons
 package main
 
@@ -94,5 +95,6 @@ func main() {
 	for dir, s := range map[string]int{"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192} {
 		write(s, filepath.Join("apps", "android", "app", "src", "main", "res", "mipmap-"+dir, "ic_launcher.png"))
 	}
+	writeAndroidForeground()
 	println("wrote icons")
 }
