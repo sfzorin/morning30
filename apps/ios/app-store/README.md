@@ -80,11 +80,17 @@ Choose a daily reminder in Settings. With your permission, a completed personal 
 
 ## App Review Information
 
-Сборка поддерживает системный вход **Sign in with Apple**. В [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list) откройте **Identifiers**, выберите `com.morning30.app`, включите **Sign in with Apple** и сохраните изменения. В [Keys](https://developer.apple.com/account/resources/authkeys/list) выберите ключ для этого App ID с разрешением **Sign in with Apple**. На сервере настройте `APPLE_TEAM_ID` (идентификатор команды), `APPLE_KEY_ID` (идентификатор ключа), `APPLE_PRIVATE_KEY` (содержимое файла .p8) и `APPLE_TOKEN_ENCRYPTION_KEY` (отдельный 32-байтовый ключ в формате Base64). Перед отправкой откройте подписанную сборку на iPhone и выполните вход с Apple ID, выбрав скрытие адреса почты. После успешного входа приложение откроет профиль. Если включён вход через Google, проверьте, что на том же экране доступен и вход через Apple. [Правило Apple 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)
+В закрытой форме App Store Connect выбрано **Sign-in required — Yes**. Для проверки синхронизации создан отдельный демоаккаунт morning30. Его данные указываются в **Username** и **Password**, а имя, телефон и почта представителя — в **Contact Information**.
 
-В **Sign-in required** укажите **No**. Гостю доступны каталог, тренировки и настройки. В **Notes** вставьте текст ниже. В **Contact Information** укажите действующие имя и телефон представителя команды и адрес `s.f.zorin@gmail.com`. Имя и телефон увидит команда проверки Apple.
+На рабочем сервере включены **Continue with Apple** и **Continue with Google** для iOS. Перед отправкой откройте подписанную сборку на iPhone, нажмите **Continue with Apple** и выберите **Hide My Email**. После входа откройте **Settings** и проверьте адрес в **Account**. Выйдите через **Log out** и снова войдите с тем же Apple Account. Должен открыться тот же профиль. [Правило Apple 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)
 
-> Tap “Continue without signing up” on the first screen. Tap “Skip” below the optional fitness profile, then tap “Start” on the home screen. During a workout, the screen stays awake and the player shows exercise cues and a timer. Open Settings and choose a time under Reminder to test local notifications. On a supported device, complete an adult workout lasting at least one minute to see the optional Apple Health write permission for Workouts. Child profiles and children's programs do not export workouts to Apple Health. In Settings, “Delete account” followed by “Yes, delete” removes the current account and its training data.
+В поле **Notes** вставьте текст для ревьюера.
+
+> To check account sync, enter the review credentials supplied above and tap “Log in”. In Settings, change “Voice cues” to a different option. Sign in to the same morning30 account on a second device and open Settings. “Voice cues” will show the option you selected.
+>
+> To try a guest workout, tap “Log out” in Settings, then “Continue without signing up”. If the optional fitness profile appears, tap “Skip”. Tap “Start” on the home screen to open the workout player with exercise cues and a timer. In Settings, choose a time under “Reminder” to test local notifications.
+>
+> On a supported device, complete an adult workout lasting at least one minute to see the optional Apple Health permission for Workouts. Health export is disabled for child profiles and children’s programs. To test account deletion, use the guest profile, open Settings, tap “Delete account”, then “Yes, delete”. This removes that profile and its training data.
 
 ## App Privacy
 
