@@ -799,6 +799,49 @@ test('a removed side-rest checkpoint cannot run a program-owned pause', () => {
   assert.equal(second.completed.length, 0);
 });
 
+test('Back during rest immediately reopens the preceding exercise and cancels the rest', () => {
+  const p = player([item({ name: 'First', rest: 6 }), item({ name: 'Second' })],
+    { voiceMode: 'normal', cues: { rest: 'Rest now' } });
+  p.advance(3);
+  p.get('.ctl-done').click();
+  assert.equal(p.get('.rest-index').textContent, '2 / 2');
+  p.get('.rest-back').click();
+  assert.ok(hidden(p.get('.rest-overlay')));
+  assert.equal(p.get('.ex-index').textContent, '1 / 2');
+  assert.equal(p.get('.ex-name').textContent, 'First');
+  p.advance(7);
+  assert.equal(p.persistence.data.checkpoint.state.phase, 'exercise');
+  assert.equal(p.persistence.data.checkpoint.state.index, 0);
+  assert.ok(!p.spoken.includes('Rest now'));
+});
+
+test('Back during a restored preparation uses the exercise shown in the preview', () => {
+  const items = ['First', 'Second', 'Third'].map(name => item({ name }));
+  const first = player(items);
+  first.advance(3);
+  first.get('.ctl-done').click();
+  first.get('.ctl-done').click();
+  first.get('.ctl-prev').click();
+  assert.equal(first.get('.rest-index').textContent, '2 / 3');
+  first.cleanup();
+  const p = player(items, {}, { persistence: first.persistence });
+  p.get('.resume-continue').click();
+  p.get('.rest-back').click();
+  assert.ok(hidden(p.get('.rest-overlay')));
+  assert.equal(p.get('.ex-name').textContent, 'First');
+  p.advance(3);
+  assert.equal(p.get('.ex-index').textContent, '1 / 3');
+});
+
+test('initial preparation has no previous exercise and keeps its countdown', () => {
+  const p = player([item()]);
+  p.advance(2);
+  assert.equal(p.get('.rest-back').disabled, true);
+  p.get('.rest-back').click();
+  p.advance(1);
+  assert.ok(hidden(p.get('.rest-overlay')));
+});
+
 test('reload during normal rest keeps its destination and Skip starts that exercise', () => {
   const items = [item({ rest: 90 }), item({ id: 'b', name: 'Next' })];
   const first = player(items);

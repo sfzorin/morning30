@@ -765,6 +765,7 @@
     clearNarr(); clearReaction(); stopFrames();
     state.phase = isReady ? "ready" : "rest";
     state.nextIndex = items.indexOf(upItem);
+    if (el.restBack) el.restBack.disabled = state.nextIndex <= 0;
     state.nextSide = 1;
     state.remainingMs = remainingMs == null ? seconds * 1000 : remainingMs;
     el.stage.classList.add("hidden");
@@ -776,7 +777,7 @@
     // Keep the counter, phase label and bar aligned with the exercise the rest
     // leads into — the upcoming phase lights up during its lead-in pause.
     if (upItem) {
-      var upIdx = items.indexOf(upItem);
+      var upIdx = state.nextIndex;
       el.restIndex.textContent = (upIdx + 1) + " / " + items.length;
       setPhaseLabel(upItem);
       renderProgress(upIdx, upItem.slot);
@@ -800,14 +801,18 @@
     }, remainingMs);
   }
 
-  // prev returns to the previous exercise (or restarts the current one when
-  // resting), in case the user skipped or advanced by accident.
+  // During a countdown the visible exercise is its destination; i still
+  // points at the last active exercise until the countdown completes.
   function prev() {
     if (paused || finished) return;
     shutUp();
     clearTicker();
-    paused = false;
-    var target = vis(el.rest) || state.phase === "side-change" ? i : Math.max(0, i - 1);
+    if (state.phase === "rest" || state.phase === "ready") {
+      pendingStart = null;
+      startItem(Math.max(0, state.nextIndex - 1));
+      return;
+    }
+    var target = state.phase === "side-change" ? i : Math.max(0, i - 1);
     doRest(3, items[target], true, function () { startItem(target); });
   }
 

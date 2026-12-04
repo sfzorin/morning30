@@ -641,7 +641,8 @@ body:has(.player) {
 
 .rest-actions { display: flex; gap: 10px; margin-top: 10px; }
 .rest-back, .rest-skip { background: var(--card2); color: var(--fg); border: none; border-radius: 999px; padding: 12px 26px; font-size: 15px; cursor: pointer; }
-.rest-back:active, .rest-skip:active { transform: scale(.96); }
+.rest-back:disabled { opacity: .3; cursor: default; }
+.rest-back:enabled:active, .rest-skip:active { transform: scale(.96); }
 
 /* Rest overlay */
 .rest-overlay {
