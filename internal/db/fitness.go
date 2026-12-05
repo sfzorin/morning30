@@ -18,12 +18,12 @@ type FitnessProfile struct {
 
 // WorkoutAudience reads the active program's source and the profile that will
 // use it. A guest without a profile or a selected program still has a user row.
-func (d *DB) WorkoutAudience(userID int64) (source string, adult bool, err error) {
-	err = d.sql.QueryRow(`SELECT COALESCE(p.source, ''), COALESCE(NOT f.child AND f.age BETWEEN 18 AND 110, 0)
+func (d *DB) WorkoutAudience(userID int64) (source string, child bool, age int, err error) {
+	err = d.sql.QueryRow(`SELECT COALESCE(p.source, ''), COALESCE(f.child != 0, 0), COALESCE(f.age, 0)
 		FROM users u
 		LEFT JOIN selected_programs p ON p.id = u.current_selected AND p.user_id = u.id
 		LEFT JOIN fitness_profiles f ON f.user_id = u.id
-		WHERE u.id = ?`, userID).Scan(&source, &adult)
+		WHERE u.id = ?`, userID).Scan(&source, &child, &age)
 	return
 }
 
@@ -61,6 +61,18 @@ func (d *DB) SaveFitnessProfile(userID int64, p FitnessProfile) error {
 		ON CONFLICT(user_id) DO UPDATE SET child = excluded.child, age = excluded.age, height_cm = excluded.height_cm,
 			weight_kg = excluded.weight_kg, concerns = excluded.concerns, updated_at = excluded.updated_at`,
 		userID, child, p.Age, p.Height, p.Weight, strings.TrimSpace(p.Concerns), time.Now().UTC().Format(time.RFC3339))
+	return err
+}
+
+// SetMissingFitnessAge records the first age supplied for a non-child profile.
+func (d *DB) SetMissingFitnessAge(userID int64, age int) error {
+	if age < 3 || age > 110 {
+		return errors.New("fitness age must be between 3 and 110")
+	}
+	_, err := d.sql.Exec(`INSERT INTO fitness_profiles (user_id, age, updated_at) VALUES (?, ?, ?)
+		ON CONFLICT(user_id) DO UPDATE SET age = excluded.age, updated_at = excluded.updated_at
+		WHERE fitness_profiles.age = 0 AND NOT fitness_profiles.child`,
+		userID, age, time.Now().UTC().Format(time.RFC3339))
 	return err
 }
 

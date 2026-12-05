@@ -26,9 +26,14 @@ import (
 type coachPage struct {
 	sess    auth.Session
 	path    doors.Source[path.Path]
+	access  doors.Source[app.WorkoutEligibility]
 	allowed doors.Source[bool]
 	cfg     coach.Config
 	busy    *atomic.Bool // a reply is in progress on this page
+}
+
+type coachAgeForm struct {
+	Age string `form:"age"`
 }
 
 type coachForm struct {
@@ -92,13 +97,9 @@ func loadCoach(userID int64) coachView {
 
 elem (c coachPage) Main() {
 	~{
-		c.busy = new(atomic.Bool)
-		c.allowed = doors.NewSource(false)
 		c.cfg = coach.FromEnv()
 		l := i18n.Lang(c.sess.Lang)
-		view := doors.NewSourceEqual(loadCoach(c.sess.UserID), func(coachView, coachView) bool { return false })
-		enabled := c.cfg.Enabled() && app.AdultWorkout(c.sess.UserID)
-		examples := []string{i18n.T(l, "coach.ex1"), i18n.T(l, "coach.ex2"), i18n.T(l, "coach.ex3")}
+		c.access = doors.NewSource(c.eligibility())
 	}
 	<title>~(i18n.T(l, "coach.title"))</title>
 	<main class="screen coach">
@@ -109,101 +110,163 @@ elem (c coachPage) Main() {
 				<p class="coach-sub">~(app.ProgramTitle(c.sess.UserID, c.sess.Lang))</p>
 			</div>
 		</div>
-		~(view.Bind(elem(v coachView) {
-			<div class="coach-thread">
-				~(if len(v.Lines) == 0 && v.Pending == "" {
-					<p class="coach-lead">~(i18n.T(l, "coach.lead"))</p>
-					~(if enabled {
-						~(c.allowed.Bind(elem(allowed bool) {
-							~(if allowed {
-								<div class="coach-examples">
-									~(for _, ex := range examples {
-										~>doors.AClick{On: c.sendText(view, ex)} <button class="chip-btn" type="button">~(ex)</button>
-									})
-								</div>
-							})
-						}))
-					})
+		~(c.access.Bind(elem(access app.WorkoutEligibility) {
+			~(if access == app.WorkoutEligible {
+				~(c.chat(l))
+			} else {
+				~(c.accessNotice(l, access))
+			})
+		}))
+		<script>
+			// The back arrow returns to where the coach was opened from (home or
+			// the program page); opened directly, it goes to the program page.
+			if (!window.__coachBack) {
+				window.__coachBack = true
+				window.addEventListener("click", (e) => {
+					if (e.target.closest && e.target.closest(".coach .lib-back") && history.length > 1) {
+						e.preventDefault()
+						e.stopImmediatePropagation()
+						history.back()
+					}
+				}, true)
+			}
+			$on("coach-sent", () => {
+				const field = document.querySelector(".coach-input input[name=text]")
+				if (field) field.value = ""
+			})
+		</script>
+	</main>
+}
+
+func (c coachPage) eligibility() app.WorkoutEligibility {
+	if !c.cfg.Enabled() {
+		return app.WorkoutUnavailable
+	}
+	return app.WorkoutAccess(c.sess.UserID)
+}
+
+elem (c coachPage) accessNotice(l i18n.Lang, access app.WorkoutEligibility) {
+	~(if access == app.WorkoutNeedsAge {
+		~{
+			problem := doors.NewSource("")
+		}
+		~>doors.ASubmit[coachAgeForm]{On: c.saveAge(problem)} <form class="coach-permission">
+			<p>~(i18n.T(l, "coach.age_prompt"))</p>
+			<label><span class="fit-label">~(i18n.T(l, "fitness.age"))</span><input class="text-input" type="number" inputmode="numeric" name="age" min="3" max="110" required></label>
+			~(problem.Bind(elem(key string) {
+				~(if key != "" {
+					<p class="err" role="alert">~(i18n.T(l, key))</p>
 				})
-				~(for _, line := range v.Lines {
-					~(if line.Mine {
-						<div class="bubble me">~(line.Text)</div>
-					} else {
-						<div class="bubble ai">
-							<p>~(line.Text)</p>
-							~(if len(line.Changes) > 0 {
-								<ul class=(coachChangesClass(line.Undone))>
-									~(for _, ch := range line.Changes {
-										<li>~(coachChange(l, ch))</li>
-									})
-								</ul>
-							})
-							~(if line.CanUndo {
-								~>doors.AClick{On: c.undo(view, line.ID)} <button class="coach-undo" type="button">~(i18n.T(l, "coach.undo"))</button>
-							} else if line.Undone {
-								<p class="coach-undone">~(i18n.T(l, "coach.undone"))</p>
-							})
-							~(if line.Reported {
-								<p class="coach-undone" role="status">~(i18n.T(l, "coach.reported"))</p>
-							} else {
-								~>doors.AClick{On: c.report(view, line.ID)} <button type="button" class="coach-undo">~(i18n.T(l, "coach.report"))</button>
+			}))
+			<button class="btn primary" type="submit">~(i18n.T(l, "home.continue"))</button>
+		</form>
+	} else if access == app.WorkoutKidsProgram {
+		<div class="coach-permission">
+			<p>~(i18n.T(l, "coach.kids_program"))</p>
+			~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="courses-link">~(i18n.T(l, "programs.title"))</a>
+		</div>
+	} else if access == app.WorkoutChildProfile {
+		<div class="coach-permission"><p>~(i18n.T(l, "coach.adults_only"))</p></div>
+	} else {
+		<div class="coach-permission"><p>~(i18n.T(l, "coach.off"))</p></div>
+	})
+}
+
+func (c coachPage) saveAge(problem doors.Source[string]) func(context.Context, doors.RequestForm[coachAgeForm]) bool {
+	return func(ctx context.Context, r doors.RequestForm[coachAgeForm]) bool {
+		if access := c.eligibility(); access != app.WorkoutNeedsAge {
+			c.access.Update(ctx, access)
+			return false
+		}
+		age := atoi(r.Data().Age)
+		if age < 3 || age > 110 {
+			problem.Update(ctx, "coach.age_invalid")
+			return false
+		}
+		if err := app.DB.SetMissingFitnessAge(c.sess.UserID, age); err != nil {
+			log.Printf("coach age: %v", err)
+			problem.Update(ctx, "settings.save_failed")
+			return false
+		}
+		c.access.Update(ctx, c.eligibility())
+		return false
+	}
+}
+
+elem (c coachPage) chat(l i18n.Lang) {
+	~{
+		c.busy = new(atomic.Bool)
+		c.allowed = doors.NewSource(false)
+		view := doors.NewSourceEqual(loadCoach(c.sess.UserID), func(coachView, coachView) bool { return false })
+		examples := []string{i18n.T(l, "coach.ex1"), i18n.T(l, "coach.ex2"), i18n.T(l, "coach.ex3")}
+	}
+	~(view.Bind(elem(v coachView) {
+		<div class="coach-thread">
+			~(if len(v.Lines) == 0 && v.Pending == "" {
+				<p class="coach-lead">~(i18n.T(l, "coach.lead"))</p>
+				~(c.allowed.Bind(elem(allowed bool) {
+					~(if allowed {
+						<div class="coach-examples">
+							~(for _, ex := range examples {
+								~>doors.AClick{On: c.sendText(view, ex)} <button class="chip-btn" type="button">~(ex)</button>
 							})
 						</div>
 					})
-				})
-				~(if v.Pending != "" {
-					<div class="bubble me">~(v.Pending)</div>
-					<div class="bubble ai typing" role="status" aria-label=(i18n.T(l, "coach.thinking"))><span></span><span></span><span></span></div>
-				})
-				~(if v.Err != "" {
-					<p class="err" role="alert">~(coachErr(l, v.Err))</p>
-				})
-				<script src=(assets.CoachScroll) inline></script>
-			</div>
-		}))
-		~(if enabled {
-			~(c.allowed.Bind(elem(allowed bool) {
-				~(if allowed {
-					~>doors.ASubmit[coachForm]{On: c.submit(view)} <form class="coach-input" autocomplete="off">
-						<input class="text-input" name="text" type="text" maxlength=(coachMaxText) placeholder=(i18n.T(l, "coach.placeholder")) aria-label=(i18n.T(l, "coach.placeholder"))>
-						<button class="coach-send" type="submit" aria-label=(i18n.T(l, "coach.send"))>~(icon("up", false))</button>
-					</form>
+				}))
+			})
+			~(for _, line := range v.Lines {
+				~(if line.Mine {
+					<div class="bubble me">~(line.Text)</div>
 				} else {
-					<div class="coach-permission">
-						<p>~(i18n.Tf(l, "coach.permission", c.cfg.Recipients()))</p>
-						<a href=("/privacy?lang=" + string(l))>~(i18n.T(l, "app.privacy"))</a>
-						~>doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
-							c.allowed.Update(ctx, true)
-							return false
-						}} <button class="btn primary" type="button">~(i18n.T(l, "coach.allow"))</button>
+					<div class="bubble ai">
+						<p>~(line.Text)</p>
+						~(if len(line.Changes) > 0 {
+							<ul class=(coachChangesClass(line.Undone))>
+								~(for _, ch := range line.Changes {
+									<li>~(coachChange(l, ch))</li>
+								})
+							</ul>
+						})
+						~(if line.CanUndo {
+							~>doors.AClick{On: c.undo(view, line.ID)} <button class="coach-undo" type="button">~(i18n.T(l, "coach.undo"))</button>
+						} else if line.Undone {
+							<p class="coach-undone">~(i18n.T(l, "coach.undone"))</p>
+						})
+						~(if line.Reported {
+							<p class="coach-undone" role="status">~(i18n.T(l, "coach.reported"))</p>
+						} else {
+							~>doors.AClick{On: c.report(view, line.ID)} <button type="button" class="coach-undo">~(i18n.T(l, "coach.report"))</button>
+						})
 					</div>
 				})
-			}))
-			<script>
-				// The back arrow returns to where the coach was opened from (home or
-				// the program page); opened directly, it goes to the program page.
-				if (!window.__coachBack) {
-					window.__coachBack = true
-					window.addEventListener("click", (e) => {
-						if (e.target.closest && e.target.closest(".coach .lib-back") && history.length > 1) {
-							e.preventDefault()
-							e.stopImmediatePropagation()
-							history.back()
-						}
-					}, true)
-				}
-				$on("coach-sent", () => {
-					const field = document.querySelector(".coach-input input[name=text]")
-					if (field) field.value = ""
-				})
-			</script>
-		} else {
-			<p class="coach-lead">~(i18n.T(l, "coach.off"))</p>
-			~(if c.cfg.Enabled() {
-				~>doors.ALink{Model: path.Path{Page: path.About}} <a class="courses-link">~(i18n.T(l, "fitness.about"))</a>
 			})
+			~(if v.Pending != "" {
+				<div class="bubble me">~(v.Pending)</div>
+				<div class="bubble ai typing" role="status" aria-label=(i18n.T(l, "coach.thinking"))><span></span><span></span><span></span></div>
+			})
+			~(if v.Err != "" {
+				<p class="err" role="alert">~(coachErr(l, v.Err))</p>
+			})
+			<script src=(assets.CoachScroll) inline></script>
+		</div>
+	}))
+	~(c.allowed.Bind(elem(allowed bool) {
+		~(if allowed {
+			~>doors.ASubmit[coachForm]{On: c.submit(view)} <form class="coach-input" autocomplete="off">
+				<input class="text-input" name="text" type="text" maxlength=(coachMaxText) placeholder=(i18n.T(l, "coach.placeholder")) aria-label=(i18n.T(l, "coach.placeholder"))>
+				<button class="coach-send" type="submit" aria-label=(i18n.T(l, "coach.send"))>~(icon("up", false))</button>
+			</form>
+		} else {
+			<div class="coach-permission">
+				<p>~(i18n.Tf(l, "coach.permission", c.cfg.Recipients()))</p>
+				<a href=("/privacy?lang=" + string(l))>~(i18n.T(l, "app.privacy"))</a>
+				~>doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
+					c.allowed.Update(ctx, true)
+					return false
+				}} <button class="btn primary" type="button">~(i18n.T(l, "coach.allow"))</button>
+			</div>
 		})
-	</main>
+	}))
 }
 
 func coachChangesClass(undone bool) string {
@@ -331,11 +394,14 @@ func (c coachPage) send(ctx context.Context, view doors.Source[coachView], text 
 		cancel()
 		if err != nil {
 			log.Printf("coach %d: %v", uid, err)
+			if err == coach.ErrDisabled {
+				if access := c.eligibility(); access != app.WorkoutEligible {
+					<-c.access.XUpdate(bg, access)
+					return
+				}
+			}
 			next := loadCoach(uid)
 			next.Err = "coach.error"
-			if err == coach.ErrDisabled {
-				next.Err = "coach.off"
-			}
 			<-view.XUpdate(bg, next)
 			return
 		}

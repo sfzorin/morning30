@@ -34,3 +34,45 @@ func TestFitnessProfileAndTests(t *testing.T) {
 		t.Fatal("no time")
 	}
 }
+
+func TestSetMissingFitnessAge(t *testing.T) {
+	d := openTest(t)
+	u, err := d.CreateUser("age@example.test", "hash", "en", "Test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, age := range []int{-1, 0, 2, 111} {
+		if err := d.SetMissingFitnessAge(u.ID, age); err == nil {
+			t.Fatalf("accepted invalid age %d", age)
+		}
+	}
+	if _, ok, err := d.FitnessProfile(u.ID); ok || err != nil {
+		t.Fatalf("invalid age created a profile: %v, %v", ok, err)
+	}
+	check := func(age int, want FitnessProfile) {
+		t.Helper()
+		if err := d.SetMissingFitnessAge(u.ID, age); err != nil {
+			t.Fatal(err)
+		}
+		got, ok, err := d.FitnessProfile(u.ID)
+		if err != nil || !ok || got != want {
+			t.Fatalf("set age %d: profile = %+v, %v, %v; want %+v", age, got, ok, err, want)
+		}
+	}
+	check(3, FitnessProfile{Age: 3})
+	check(40, FitnessProfile{Age: 3})
+
+	p := FitnessProfile{Height: 178, Weight: 70, Concerns: "back,knees"}
+	if err := d.SaveFitnessProfile(u.ID, p); err != nil {
+		t.Fatal(err)
+	}
+	p.Age = 110
+	check(110, p)
+	check(30, p)
+
+	p.Child, p.Age = true, 0
+	if err := d.SaveFitnessProfile(u.ID, p); err != nil {
+		t.Fatal(err)
+	}
+	check(30, p)
+}
