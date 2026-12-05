@@ -315,9 +315,12 @@ elem (w workoutPage) Main() {
 	<title>~(i18n.T(l, "app.name"))</title>
 	<div class="player">
 		<div class="player-top">
-			~>doors.ALink{Model: path.Path{Page: path.Home}} <a class="quit" aria-label=(i18n.T(l, "workout.quit"))>~(icon("close", false))</a>
+			<a class="quit" href="/" aria-label=(i18n.T(l, "workout.quit"))>~(icon("close", false))</a>
+			<div class="player-heading">
+				<b>~(i18n.Tf(l, "fmt.day", w.clampDay()))</b>
+				<div class="phase"></div>
+			</div>
 			<div class="pbar"></div>
-			<div class="phase"></div>
 		</div>
 
 		~// In-workout difficulty nudge (applies to all remaining sets this session).
@@ -354,10 +357,13 @@ elem (w workoutPage) Main() {
 		</div>
 
 		~// Exercise detail card (full technique / mistake / safety warning).
-		<div class="info-overlay hidden">
+		<div class="info-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exercise-info-title">
 			<div class="info-card">
+				<div class="info-head">
+					<button class="lib-back info-close" type="button" aria-label=(i18n.T(l, "info.close"))>~(icon("back", false))</button>
+					<h2 class="info-name" id="exercise-info-title"></h2>
+				</div>
 				<div class="info-visual"><img class="info-media" alt=""></div>
-				<h2 class="info-name"></h2>
 				<p class="info-desc"></p>
 				<div class="info-sec info-how-sec">
 					<h3>~(i18n.T(l, "info.how"))</h3>
@@ -380,22 +386,23 @@ elem (w workoutPage) Main() {
 					<p class="info-warn"></p>
 				</div>
 				<button class="info-replace btn" type="button">~(i18n.T(l, "info.replace"))</button>
-				<button class="info-close btn primary" type="button">~(i18n.T(l, "info.close"))</button>
 			</div>
 		</div>
 
 		<div class="done-overlay hidden">
-			<div class="applause">~(trophyMark())</div>
-			<div class="done-title"></div>
-			<div class="done-enc"></div>
-			<div class="done-streak"></div>
-			~(if courseEnd && hadTest {
-				<div class="done-start">~(i18n.Tf(l, "fitness.start_index", startFitness.Index))</div>
-			})
-			~(if courseEnd {
-				<a class="btn primary retest" href="/test">~(i18n.T(l, "fitness.retest"))</a>
-			})
-			<a class=(homeClass) href="/">~(i18n.T(l, "done.back_home"))</a>
+			<div class="done-content">
+				<div class="applause">~(trophyMark())</div>
+				<div class="done-title"></div>
+				<div class="done-enc"></div>
+				<div class="done-streak"></div>
+				~(if courseEnd && hadTest {
+					<div class="done-start">~(i18n.Tf(l, "fitness.start_index", startFitness.Index))</div>
+				})
+				~(if courseEnd {
+					<a class="btn primary retest" href="/test">~(i18n.T(l, "fitness.retest"))</a>
+				})
+				<a class=(homeClass) href="/">~(i18n.T(l, "done.back_home"))</a>
+			</div>
 		</div>
 
 		<script

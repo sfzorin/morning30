@@ -27,4 +27,5 @@ const (
 type Path struct {
 	Page Page `path:"/ | /login | /register | /day/:Day | /settings | /library | /start | /today | /programs | /editor | /program | /settings/exercises | /about | /test | /fitness | /coach"`
 	Day  int
+	From string `query:"from,omitempty"`
 }

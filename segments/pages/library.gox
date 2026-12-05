@@ -68,6 +68,7 @@ elem (p libraryPage) Main() {
 // startAdd opens the add sheet with the exercise's own part and a default amount.
 func (p libraryPage) startAdd(s libState, id string) libState {
 	next := s.list()
+	next.Card = s.Card
 	next.Add = id
 	next.Part = string(content.Main)
 	next.Where = whereState{Mode: "all"}
@@ -94,7 +95,7 @@ elem (p libraryPage) list(l i18n.Lang, st doors.Source[libState], s libState) {
 		group := ""
 	}
 	<div class="lib-head">
-		~>doors.ALink{Model: path.Path{Page: path.Program}} <a class="lib-back" aria-label=(i18n.T(l, "programs.title"))>~(icon("back", false))</a>
+		~>doors.ALink{Model: path.Path{Page: path.Program}} <a class="lib-back" data-back-paths="/program /today" aria-label=(i18n.T(l, "workout.prev"))>~(icon("back", false))</a>
 		<h1>~(i18n.T(l, "library.title"))</h1>
 	</div>
 	~(if s.Done != "" {
@@ -175,9 +176,19 @@ elem (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 			return next
 		}
 		today := app.CurrentDay(p.sess.UserID)
+		back := func(ctx context.Context, r doors.RequestPointer) bool {
+			next := s.list()
+			next.Card = s.Card
+			st.Update(ctx, next)
+			toTop(r)
+			return false
+		}
 	}
 	<div class="sheet">
-		<h1>~(cat.Name(l, s.Add))</h1>
+		<div class="lib-head">
+			~>doors.AClick{On: back} <button class="lib-back" type="button" aria-label=(i18n.T(l, "workout.prev"))>~(icon("back", false))</button>
+			<h1>~(cat.Name(l, s.Add))</h1>
+		</div>
 		<p class="lib-intro">~(i18n.Tf(l, "library.into", app.ProgramTitle(p.sess.UserID, p.sess.Lang)))</p>
 		<h2 class="lib-grp">~(i18n.T(l, "library.part"))</h2>
 		<div class="seg3">
@@ -227,10 +238,7 @@ elem (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 				st.Update(ctx, done)
 				return false
 			}} <button class="btn primary" type="button">~(i18n.T(l, "library.add"))</button>
-			~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
-				st.Update(ctx, s.list())
-				return false
-			}} <button class="btn" type="button">~(i18n.T(l, "settings.cancel"))</button>
+			~>doors.AClick{On: back} <button class="btn" type="button">~(i18n.T(l, "settings.cancel"))</button>
 		</div>
 	</div>
 }

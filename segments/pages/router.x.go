@@ -111,12 +111,21 @@ func (r Root) privateRoutes(s auth.Session) gox.Elem {
 			Comp(settingsPage{sess: s, auth: r.Auth, path: r.Path, mode: "program"}),
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.SettingsExercises }).
 			Comp(settingsPage{sess: s, auth: r.Auth, path: r.Path, mode: "exercises"}),
-		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.About }).
-			Comp(aboutPage{sess: s, path: r.Path}),
-		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Test }).
-			Comp(testPage{sess: s, path: r.Path}),
-		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Fitness }).
-			Comp(fitnessPage{sess: s, path: r.Path}),
+		doors.RouteDerive(func(p path.Path) (bool, bool) {
+			return p.From == "settings", p.Page == path.About
+		}).Bind(func(fromSettings bool) gox.Elem {
+			return aboutPage{sess: s, path: r.Path, fromSettings: fromSettings}.Main()
+		}),
+		doors.RouteDerive(func(p path.Path) (bool, bool) {
+			return p.From == "settings", p.Page == path.Test
+		}).Bind(func(fromSettings bool) gox.Elem {
+			return testPage{sess: s, fromSettings: fromSettings}.Main()
+		}),
+		doors.RouteDerive(func(p path.Path) (bool, bool) {
+			return p.From == "settings", p.Page == path.Fitness
+		}).Bind(func(fromSettings bool) gox.Elem {
+			return fitnessPage{sess: s, path: r.Path, fromSettings: fromSettings}.Main()
+		}),
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Coach }).
 			Comp(coachPage{sess: s, path: r.Path}),
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.Start }).
@@ -129,5 +138,5 @@ func (r Root) privateRoutes(s auth.Session) gox.Elem {
 		doors.RouteDefaultComp[path.Path](homePage{sess: s, auth: r.Auth, path: r.Path}),
 	)); if __e != nil { return }
 	return })
-//line router.gox:90
+//line router.gox:99
 }

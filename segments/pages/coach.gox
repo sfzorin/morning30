@@ -104,7 +104,7 @@ elem (c coachPage) Main() {
 	<title>~(i18n.T(l, "coach.title"))</title>
 	<main class="screen coach">
 		<div class="lib-head">
-			~>doors.ALink{Model: path.Path{Page: path.Program}} <a class="lib-back" aria-label=(i18n.T(l, "workout.prev"))>~(icon("back", false))</a>
+			~>doors.ALink{Model: path.Path{Page: path.Program}} <a class="lib-back" data-back-paths="/ /program" aria-label=(i18n.T(l, "workout.prev"))>~(icon("back", false))</a>
 			<div>
 				<h1>~(i18n.T(l, "coach.title"))</h1>
 				<p class="coach-sub">~(app.ProgramTitle(c.sess.UserID, c.sess.Lang))</p>
@@ -118,18 +118,6 @@ elem (c coachPage) Main() {
 			})
 		}))
 		<script>
-			// The back arrow returns to where the coach was opened from (home or
-			// the program page); opened directly, it goes to the program page.
-			if (!window.__coachBack) {
-				window.__coachBack = true
-				window.addEventListener("click", (e) => {
-					if (e.target.closest && e.target.closest(".coach .lib-back") && history.length > 1) {
-						e.preventDefault()
-						e.stopImmediatePropagation()
-						history.back()
-					}
-				}, true)
-			}
 			$on("coach-sent", () => {
 				const field = document.querySelector(".coach-input input[name=text]")
 				if (field) field.value = ""

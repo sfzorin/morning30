@@ -867,6 +867,7 @@
   function finish(completedAt) {
     if (finished) return;
     finished = true;
+    el.phase.textContent = t("day_done");
     paused = false;
     state.phase = "complete";
     state.remainingMs = null;
@@ -1239,9 +1240,10 @@
     el.voiceStatus = addNode(root, "p", "voice-status hidden");
     el.voiceStatus.setAttribute("role", "status");
   }
-  el.saveStatus = addNode(el.doneOverlay, "p", "save-status");
+  var doneContent = $(".done-content") || el.doneOverlay;
+  el.saveStatus = addNode(doneContent, "p", "save-status");
   el.saveStatus.setAttribute("role", "status");
-  el.saveRetry = addNode(el.doneOverlay, "button", "save-retry btn hidden", t("save_retry"));
+  el.saveRetry = addNode(doneContent, "button", "save-retry btn hidden", t("save_retry"));
   el.saveRetry.type = "button";
   el.saveRetry.addEventListener("click", sendCompletion);
 

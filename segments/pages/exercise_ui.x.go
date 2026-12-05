@@ -423,26 +423,27 @@ func (c exerciseCard) Main() gox.Elem {
 //line exercise_ui.gox:173
 			__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 			c.onAdd(ctx)
+			toTop(r)
 			return false
 		}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 				ctx := __c.Context(); _ = ctx
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line exercise_ui.gox:176
+//line exercise_ui.gox:177
 					__e = __c.Set("class", "btn primary wide"); if __e != nil { return }
-//line exercise_ui.gox:176
+//line exercise_ui.gox:177
 					__e = __c.Set("type", "button"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:176
+//line exercise_ui.gox:177
 					__e = __c.Any(icon("plus", false)); if __e != nil { return }
-//line exercise_ui.gox:176
+//line exercise_ui.gox:177
 					__e = __c.Any(i18n.T(l, "library.add_to_program")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 			return })); if __e != nil { return }
 		}
 	return })
-//line exercise_ui.gox:178
+//line exercise_ui.gox:179
 }
 
 var _ = gox.Elem(nil)

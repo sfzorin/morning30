@@ -1,0 +1,63 @@
+package main
+
+import (
+	"context"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/doors-dev/doors"
+	"morning30/internal/app"
+	"morning30/internal/db"
+	"morning30/internal/i18n"
+)
+
+func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
+	database, err := db.Open(filepath.Join(t.TempDir(), "fitness-ui.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous := app.DB
+	app.DB = database
+	t.Cleanup(func() { app.DB = previous; database.Close() })
+	guest, err := database.CreateGuest("guest:fitness-ui", "ru")
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := doors.NewApp(func(_ context.Context, _ doors.Request) App {
+		return App{auth: doors.NewSource(app.SessionFromUser(guest))}
+	})
+	t.Cleanup(func() { handler.Drain(nil) })
+	render := func(url string) string {
+		t.Helper()
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest("GET", url, nil))
+		if w.Code != 200 {
+			t.Fatalf("%s returned HTTP %d", url, w.Code)
+		}
+		return w.Body.String()
+	}
+	check := func(hasScore bool) {
+		t.Helper()
+		page := render("/settings")
+		for _, want := range []string{`href="/about?from=settings"`, `href="/test?from=settings"`, i18n.T("ru", "fitness.test_tasks"), i18n.T("ru", "fitness.retest")} {
+			if !strings.Contains(page, want) {
+				t.Fatalf("settings missing %q", want)
+			}
+		}
+		if strings.Contains(page, `href="/fitness?from=settings"`) != hasScore {
+			t.Fatalf("result link visibility disagrees with recorded score: %t", hasScore)
+		}
+	}
+	check(false)
+	if _, err := database.AddFitnessTest(guest.ID, db.FitnessTest{PushUps: 12, Score: 54}); err != nil {
+		t.Fatal(err)
+	}
+	check(true)
+	for _, url := range []string{"/about?from=settings", "/test?from=settings", "/fitness?from=settings"} {
+		if !strings.Contains(render(url), `href="/settings"`) {
+			t.Fatalf("%s is missing the return link to settings", url)
+		}
+	}
+}

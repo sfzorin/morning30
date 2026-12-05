@@ -172,6 +172,7 @@ elem (c exerciseCard) Main() {
 	~(if c.onAdd != nil {
 		~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 			c.onAdd(ctx)
+			toTop(r)
 			return false
 		}} <button class="btn primary wide" type="button">~(icon("plus", false)) ~(i18n.T(l, "library.add_to_program"))</button>
 	})

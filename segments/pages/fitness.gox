@@ -48,6 +48,7 @@ type aboutForm struct {
 type aboutPage struct {
 	sess auth.Session
 	path doors.Source[path.Path]
+	fromSettings bool
 }
 
 func numberValue(v int) string {
@@ -62,6 +63,11 @@ elem (a aboutPage) Main() {
 		l := i18n.Lang(a.sess.Lang)
 		p, _ := app.FitnessProfile(a.sess.UserID)
 		female := p.Female()
+		status := doors.NewSource("")
+		back, backLabel, action := path.Home, "nav.home", "fitness.next"
+		if a.fromSettings {
+			back, backLabel, action = path.Settings, "nav.settings", "settings.save"
+		}
 		concerns := []struct{ Key, Label string }{
 			{fitness.Back, "fitness.c_back"}, {fitness.Knees, "fitness.c_knees"},
 			{fitness.Pressure, "fitness.c_pressure"}, {fitness.Feet, "fitness.c_feet"},
@@ -70,9 +76,17 @@ elem (a aboutPage) Main() {
 	<title>~(i18n.T(l, "fitness.about"))</title>
 	<main class="screen">
 		<section class="fit about">
-			<h1>~(i18n.T(l, "fitness.about"))</h1>
+			<div class="lib-head">
+				~>doors.ALink{Model: path.Path{Page: back}} <a class="lib-back" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
+				<h1>~(i18n.T(l, "fitness.about"))</h1>
+			</div>
 			<p class="fit-lead">~(i18n.T(l, "fitness.lead"))</p>
-			~>doors.ASubmit[aboutForm]{On: a.submit} <form class="fit-form" novalidate>
+			~>doors.ASubmit[aboutForm]{On: a.submit(status)} <form class="fit-form">
+				<div class="fit-nums">
+					<label><span class="fit-label">~(i18n.T(l, "fitness.age"))</span><input class="text-input" name="age" type="number" inputmode="numeric" min="3" max="110" value=(numberValue(p.Age))></label>
+					<label><span class="fit-label">~(i18n.T(l, "fitness.height"))</span><input class="text-input" name="height" type="number" inputmode="numeric" min="80" max="250" value=(numberValue(p.Height))></label>
+					<label><span class="fit-label">~(i18n.T(l, "fitness.weight"))</span><input class="text-input" name="weight" type="number" inputmode="numeric" min="15" max="300" value=(numberValue(p.Weight))></label>
+				</div>
 				<p class="fit-label">~(i18n.T(l, "fitness.who"))</p>
 				<div class="seg">
 					<label><input type="radio" name="who" value="self" checked=(!p.Child)><span>~(i18n.T(l, "fitness.self"))</span></label>
@@ -88,20 +102,18 @@ elem (a aboutPage) Main() {
 						</label>
 					})
 				</div>
-				<div class="fit-nums">
-					<label><span class="fit-label">~(i18n.T(l, "fitness.age"))</span><input class="text-input" name="age" type="number" inputmode="numeric" min="3" max="110" value=(numberValue(p.Age))></label>
-					<label><span class="fit-label">~(i18n.T(l, "fitness.height"))</span><input class="text-input" name="height" type="number" inputmode="numeric" min="80" max="250" value=(numberValue(p.Height))></label>
-					<label><span class="fit-label">~(i18n.T(l, "fitness.weight"))</span><input class="text-input" name="weight" type="number" inputmode="numeric" min="15" max="300" value=(numberValue(p.Weight))></label>
-				</div>
 				<p class="fit-label">~(i18n.T(l, "fitness.concerns"))</p>
 				<div class="chips">
 					~(for _, c := range concerns {
 						<label class="fit-chip"><input type="checkbox" name=("c_" + c.Key) value="1" checked=(p.Has(c.Key))><span>~(i18n.T(l, c.Label))</span></label>
 					})
 				</div>
-				<button class="btn primary fit-go" type="submit">~(i18n.T(l, "fitness.next"))</button>
+				~(status.Bind(elem(key string) { ~(if key != "" { <p class="err" role="alert">~(i18n.T(l, key))</p> }) }))
+				<button class="btn primary fit-go" type="submit">~(i18n.T(l, action))</button>
 			</form>
-			~>doors.ALink{Model: path.Path{Page: path.Home}} <a class="fit-skip">~(i18n.T(l, "workout.skip"))</a>
+			~(if !a.fromSettings {
+				~>doors.ALink{Model: path.Path{Page: path.Home}} <a class="fit-skip">~(i18n.T(l, "workout.skip"))</a>
+			})
 		</section>
 	</main>
 }
@@ -111,24 +123,34 @@ func atoi(s string) int {
 	return n
 }
 
-// submit saves the answers and opens the test.
-func (a aboutPage) submit(ctx context.Context, r doors.RequestForm[aboutForm]) bool {
-	f := r.Data()
-	p := fitness.Profile{Child: f.Who == "child", Sex: "m", Age: atoi(f.Age), Height: atoi(f.Height), Weight: atoi(f.Weight)}
-	if f.Sex == "2" {
-		p.Sex = "f"
-	}
-	for key, on := range map[string]string{fitness.Back: f.Back, fitness.Knees: f.Knees, fitness.Pressure: f.Pressure, fitness.Feet: f.Feet} {
-		if on != "" {
-			p.Concerns = append(p.Concerns, key)
+func (a aboutPage) submit(status doors.Source[string]) func(context.Context, doors.RequestForm[aboutForm]) bool {
+	return func(ctx context.Context, r doors.RequestForm[aboutForm]) bool {
+		f := r.Data()
+		p := fitness.Profile{Child: f.Who == "child", Sex: "m", Age: atoi(f.Age), Height: atoi(f.Height), Weight: atoi(f.Weight)}
+		if strings.TrimSpace(f.Age) != "" && (p.Age < 3 || p.Age > 110) {
+			status.Update(ctx, "coach.age_invalid")
+			return false
 		}
-	}
-	if err := app.SaveFitnessProfile(a.sess.UserID, p); err != nil {
-		log.Printf("about save: %v", err)
+		if f.Sex == "2" {
+			p.Sex = "f"
+		}
+		for key, on := range map[string]string{fitness.Back: f.Back, fitness.Knees: f.Knees, fitness.Pressure: f.Pressure, fitness.Feet: f.Feet} {
+			if on != "" {
+				p.Concerns = append(p.Concerns, key)
+			}
+		}
+		if err := app.SaveFitnessProfile(a.sess.UserID, p); err != nil {
+			log.Printf("about save: %v", err)
+			status.Update(ctx, "settings.save_failed")
+			return false
+		}
+		next := path.Test
+		if a.fromSettings {
+			next = path.Settings
+		}
+		a.path.Update(ctx, path.Path{Page: next})
 		return false
 	}
-	a.path.Update(ctx, path.Path{Page: path.Test})
-	return false
 }
 
 // testStep is one exercise of the self-test as the page script sees it.
@@ -143,13 +165,14 @@ type testStep struct {
 type testPayload struct {
 	BCP47  string            `json:"bcp47"`
 	Voice  bool              `json:"voice"`
+	FromSettings bool        `json:"fromSettings"`
 	Steps  []testStep        `json:"steps"`
 	Labels map[string]string `json:"labels"`
 }
 
 type testPage struct {
 	sess auth.Session
-	path doors.Source[path.Path]
+	fromSettings bool
 }
 
 func (t testPage) payload() testPayload {
@@ -162,6 +185,7 @@ func (t testPage) payload() testPayload {
 	return testPayload{
 		BCP47: i18n.BCP47(l),
 		Voice: t.sess.VoiceMode != "off",
+		FromSettings: t.fromSettings,
 		Steps: []testStep{
 			step("push", "count", "P01", "fitness.push_hint"),
 			step("squat", "minute", "L10", "fitness.squat_hint"),
@@ -184,11 +208,15 @@ func (t testPage) payload() testPayload {
 elem (t testPage) Main() {
 	~{
 		l := i18n.Lang(t.sess.Lang)
+		back, backLabel := path.About, "fitness.about"
+		if t.fromSettings {
+			back, backLabel = path.Settings, "nav.settings"
+		}
 	}
 	<title>~(i18n.T(l, "fitness.test"))</title>
 	<div class="player fit-test">
 		<div class="player-top">
-			~>doors.ALink{Model: path.Path{Page: path.Home}} <a class="quit" aria-label=(i18n.T(l, "nav.close"))>~(icon("close", false))</a>
+			~>doors.ALink{Model: path.Path{Page: back}} <a class="quit" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
 			<div class="pbar fit-bar"></div>
 			<div class="phase">~(i18n.T(l, "fitness.test"))</div>
 		</div>
@@ -218,6 +246,7 @@ elem (t testPage) Main() {
 type fitnessPage struct {
 	sess auth.Session
 	path doors.Source[path.Path]
+	fromSettings bool
 }
 
 // clock writes seconds as m:ss.
@@ -238,6 +267,11 @@ func resultValue(v int, seconds bool) string {
 elem (f fitnessPage) Main() {
 	~{
 		l := i18n.Lang(f.sess.Lang)
+		back, backLabel := path.Home, "nav.home"
+		test := path.Path{Page: path.Test}
+		if f.fromSettings {
+			back, backLabel, test.From = path.Settings, "nav.settings", "settings"
+		}
 		latest, previous, has, hasPrev := app.LatestFitness(f.sess.UserID)
 		plan := app.FitnessPlan(f.sess.UserID)
 		prog, _ := content.ReadyByKey(plan.Program)
@@ -255,7 +289,10 @@ elem (f fitnessPage) Main() {
 	<title>~(i18n.T(l, "fitness.title"))</title>
 	<main class="screen">
 		<section class="fit result">
-			<h1>~(i18n.T(l, "fitness.title"))</h1>
+			<div class="lib-head">
+				~>doors.ALink{Model: path.Path{Page: back}} <a class="lib-back" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
+				<h1>~(i18n.T(l, "fitness.title"))</h1>
+			</div>
 			~(if has {
 				<div class="fit-score">
 					<span class="fit-index">~(latest.Index)</span>
@@ -271,6 +308,7 @@ elem (f fitnessPage) Main() {
 					})
 				</div>
 			})
+			~>doors.ALink{Model: test} <a class="btn fit-go">~(i18n.T(l, "fitness.retest"))</a>
 			<div class="settings-card fit-plan">
 				<p class="fit-plan-name">~(prog.TitleIn(f.sess.Lang))</p>
 				<p class="fit-plan-meta">

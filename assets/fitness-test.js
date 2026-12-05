@@ -123,14 +123,17 @@
     if (sending) return;
     stopClock(); clearInterval(frameTimer);
     var body = { pushUps: pick("push"), squats: pick("squat"), plankSec: pick("plank"), pullUps: pick("pull") };
-    if (body.pushUps < 0 && body.squats < 0 && body.plankSec < 0 && body.pullUps < 0) { window.location.href = "/"; return; }
+    if (body.pushUps < 0 && body.squats < 0 && body.plankSec < 0 && body.pullUps < 0) {
+      window.location.href = data.fromSettings ? "/settings" : "/";
+      return;
+    }
     sending = true;
     window.fetch("/api/fitness/test", {
       method: "POST", credentials: "same-origin",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
     }).then(function (r) {
       if (!r.ok) throw new Error("status " + r.status);
-      window.location.href = "/fitness";
+      if (root.isConnected) window.location.href = data.fromSettings ? "/fitness?from=settings" : "/fitness";
     }).catch(function () {
       sending = false;
       el.err.textContent = L.error || "";
@@ -156,5 +159,10 @@
   el.skip.addEventListener("click", function () { stopClock(); record(-1); });
   el.back.textContent = L.back || "";
   el.skip.textContent = L.skip || "";
+  $sys.clean(function () {
+    stopClock();
+    clearInterval(frameTimer);
+    if (data.voice && window.speechSynthesis) window.speechSynthesis.cancel();
+  });
   open(0);
 })();

@@ -115,20 +115,38 @@ var supportTexts = map[string]privacyText{
 
 var privacyTmpl = template.Must(template.New("privacy").Parse(`<!doctype html>
 <html lang="{{.Lang}}" dir="{{.Dir}}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{.Text.Title}} — morning30.com</title>
 <link rel="canonical" href="` + Origin + `{{.Path}}">
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png">
-<style>body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6;margin:0;padding:24px 16px}
-main{max-width:680px;margin:0 auto}h1{font-size:26px}h2{font-size:18px;margin-top:28px}a{color:#fb923c}.muted{color:#94a3b8}</style>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6;margin:0}
+main{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.info-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 0 8px;background:#0f172a;border-bottom:1px solid #334155}
+.info-head a{display:grid;place-items:center;min-width:44px;height:44px;border-radius:50%;color:#e2e8f0;background:#1e293b}
+.info-head h1{margin:0;font-size:1.25rem;line-height:1.25;overflow-wrap:anywhere}
+h2{font-size:18px;margin-top:28px}a{color:#fb923c}.muted{color:#94a3b8}</style>
 </head><body><main>
-<p><a href="/">morning30.com</a></p>
-<h1>{{.Text.Title}}</h1>{{if .Text.Updated}}<p class="muted">{{.Text.Updated}}</p>{{end}}
+<header class="info-head">
+<a href="/" aria-label="{{.Back}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+<h1>{{.Text.Title}}</h1>
+</header>
+{{if .Text.Updated}}<p class="muted">{{.Text.Updated}}</p>{{end}}
 {{if eq .Path "/delete-account"}}<p><a href="/settings">{{.Settings}}</a></p>{{end}}
 {{range .Text.Sections}}<h2>{{.Heading}}</h2>{{range .Body}}<p>{{.}}</p>{{end}}{{end}}
 <nav>{{range .Links}}<p><a href="{{.URL}}">{{.Label}}</a></p>{{end}}</nav>
-</main></body></html>`))
+</main><script>
+const backLink = document.querySelector('.info-head a');
+if (document.referrer && history.length > 1 && new URL(document.referrer).origin === location.origin) {
+  backLink.addEventListener('click', event => {
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      history.back();
+    }
+  });
+}
+</script></body></html>`))
 
 func serveAppInfo(w http.ResponseWriter, r *http.Request) {
 	lang := i18n.FromAcceptLanguage(r.Header.Get("Accept-Language"))
@@ -161,7 +179,7 @@ func serveAppInfo(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=3600")
 	w.Header().Set("Vary", "Accept-Language")
-	_ = privacyTmpl.Execute(w, map[string]any{"Lang": language, "Dir": i18n.Dir(lang), "Path": r.URL.Path, "Text": text, "Links": links, "Settings": i18n.T(lang, "nav.settings")})
+	_ = privacyTmpl.Execute(w, map[string]any{"Lang": language, "Dir": i18n.Dir(lang), "Path": r.URL.Path, "Text": text, "Links": links, "Settings": i18n.T(lang, "nav.settings"), "Back": i18n.T(lang, "workout.prev")})
 }
 
 // serveAssetLinks proves to Android that the app and the site belong together,

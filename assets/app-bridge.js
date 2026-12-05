@@ -7,6 +7,40 @@
 // Android: the app opens the site with ?app=android#reminder=HH:MM; the values
 // are kept in localStorage, and changes go back through an intent:// link.
 (function () {
+  // Some screens have more than one entry point. Use a known in-app history
+  // entry when possible. A direct visit uses the link's normal destination.
+  if (!window.__m30BackLinks) {
+    window.__m30BackLinks = true;
+    // Older WebViews do not expose the preceding entry. Doors creates these
+    // entries with pushState, so record the source on the entry itself. This
+    // also survives reload and back/forward without tracking other tabs.
+    if (!window.navigation) {
+      var push = history.pushState;
+      history.pushState = function (state, title, url) {
+        if (state == null || Object.getPrototypeOf(state) === Object.prototype) {
+          state = Object.assign({}, state, { m30PreviousPath: location.pathname });
+        }
+        return push.call(this, state, title, url);
+      };
+    }
+    window.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest && event.target.closest("a[data-back-paths]");
+      if (!link) return;
+      var nav = window.navigation;
+      var previous = nav && nav.currentEntry && nav.entries()[nav.currentEntry.index - 1];
+      var previousPath = !nav && history.state && history.state.m30PreviousPath;
+      if (previous && previous.url) {
+        var url = new URL(previous.url);
+        if (url.origin === location.origin) previousPath = url.pathname;
+      }
+      if (!previousPath || !link.dataset.backPaths.split(" ").includes(previousPath.replace(/\/$/, "") || "/")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (nav) nav.traverseTo(previous.key).finished.catch(function () { location.assign(link.href); });
+      else history.back();
+    }, true);
+  }
   var KEY = "m30.app";
   var data = {};
   try {

@@ -43,6 +43,11 @@ elem (a authPage) Main() {
 		switchText := i18n.T(l, "auth.no_account")
 		switchLabel := i18n.T(l, "auth.register")
 		switchTo := path.Path{Page: path.Register}
+		backTo := path.Login
+		if a.sess.Authorized {
+			backTo = path.Home
+		}
+		showBack := a.register || a.sess.Authorized
 		if a.register {
 			title = i18n.T(l, "auth.register")
 			submitLabel = i18n.T(l, "auth.register_btn")
@@ -53,11 +58,17 @@ elem (a authPage) Main() {
 	}
 	<title>~(i18n.T(l, "app.name") + " — " + i18n.T(l, "app.tagline"))</title>
 	<main class="auth">
+		~(if showBack {
+			<div class="lib-head auth-head">
+				~>doors.ALink{Model: path.Path{Page: backTo}} <a class="lib-back" data-back-paths="/ /login /register /settings" aria-label=(i18n.T(l, "workout.prev"))>~(icon("back", false))</a>
+				<h1>~(title)</h1>
+			</div>
+		})
 		<div class="auth-card">
 			<div class="logo">~(logoMark(64))</div>
 			<h1 class="brand">~(i18n.T(l, "app.name"))</h1>
 			<p class="tagline">~(i18n.T(l, "app.tagline"))</p>
-			<h2>~(title)</h2>
+			~(if !showBack { <h2>~(title)</h2> })
 			~(if a.appleSignIn {
 				~(appleButton(l, a.sess.IsGuest))
 			})

@@ -115,7 +115,9 @@ func (t todayPage) list(l i18n.Lang, st doors.Source[todayState], s todayState) 
 //line today.gox:69
 					__e = __c.Set("class", "lib-back"); if __e != nil { return }
 //line today.gox:69
-					__e = __c.Set("aria-label", i18n.T(l, "nav.home")); if __e != nil { return }
+					__e = __c.Set("data-back-paths", "/ /program"); if __e != nil { return }
+//line today.gox:69
+					__e = __c.Set("aria-label", i18n.T(l, "workout.prev")); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 //line today.gox:69
 					__e = __c.Any(icon("back", false)); if __e != nil { return }

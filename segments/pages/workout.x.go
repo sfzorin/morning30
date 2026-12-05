@@ -335,32 +335,44 @@ func (w workoutPage) Main() gox.Elem {
 //line workout.gox:317
 				__e = __c.Set("class", "player-top"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:318
-				__e = (doors.ALink{Model: path.Path{Page: path.Home}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
-					ctx := __c.Context(); _ = ctx
-					__e = __c.Init("a"); if __e != nil { return }
-					{
-//line workout.gox:318
-						__e = __c.Set("class", "quit"); if __e != nil { return }
-//line workout.gox:318
-						__e = __c.Set("aria-label", i18n.T(l, "workout.quit")); if __e != nil { return }
-						__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:318
-						__e = __c.Any(icon("close", false)); if __e != nil { return }
-					}
-					__e = __c.Close(); if __e != nil { return }
-				return })); if __e != nil { return }
-				__e = __c.Init("div"); if __e != nil { return }
+				__e = __c.Init("a"); if __e != nil { return }
 				{
-//line workout.gox:319
-					__e = __c.Set("class", "pbar"); if __e != nil { return }
+//line workout.gox:318
+					__e = __c.Set("class", "quit"); if __e != nil { return }
+//line workout.gox:318
+					__e = __c.Set("href", "/"); if __e != nil { return }
+//line workout.gox:318
+					__e = __c.Set("aria-label", i18n.T(l, "workout.quit")); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
+//line workout.gox:318
+					__e = __c.Any(icon("close", false)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
+//line workout.gox:319
+					__e = __c.Set("class", "player-heading"); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+					__e = __c.Init("b"); if __e != nil { return }
+					{
+						__e = __c.Submit(); if __e != nil { return }
 //line workout.gox:320
-					__e = __c.Set("class", "phase"); if __e != nil { return }
+						__e = __c.Any(i18n.Tf(l, "fmt.day", w.clampDay())); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+					__e = __c.Init("div"); if __e != nil { return }
+					{
+//line workout.gox:321
+						__e = __c.Set("class", "phase"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+				__e = __c.Init("div"); if __e != nil { return }
+				{
+//line workout.gox:323
+					__e = __c.Set("class", "pbar"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -368,39 +380,39 @@ func (w workoutPage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line workout.gox:324
+//line workout.gox:327
 				__e = __c.Set("class", "lvl-row"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line workout.gox:325
+//line workout.gox:328
 					__e = __c.Set("class", "lvl-btn lvl-down"); if __e != nil { return }
-//line workout.gox:325
+//line workout.gox:328
 					__e = __c.Set("type", "button"); if __e != nil { return }
-//line workout.gox:325
+//line workout.gox:328
 					__e = __c.Set("aria-label", i18n.T(l, "workout.easier")); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:325
+//line workout.gox:328
 					__e = __c.Any(icon("minus", false)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("span"); if __e != nil { return }
 				{
-//line workout.gox:326
+//line workout.gox:329
 					__e = __c.Set("class", "lvl-label"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line workout.gox:327
+//line workout.gox:330
 					__e = __c.Set("class", "lvl-btn lvl-up"); if __e != nil { return }
-//line workout.gox:327
+//line workout.gox:330
 					__e = __c.Set("type", "button"); if __e != nil { return }
-//line workout.gox:327
+//line workout.gox:330
 					__e = __c.Set("aria-label", i18n.T(l, "workout.harder")); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:327
+//line workout.gox:330
 					__e = __c.Any(icon("plus", false)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -408,30 +420,30 @@ func (w workoutPage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line workout.gox:330
+//line workout.gox:333
 				__e = __c.Set("class", "stage"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:331
+//line workout.gox:334
 					__e = __c.Set("class", "ex-index"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line workout.gox:332
+//line workout.gox:335
 					__e = __c.Set("class", "ex-visual"); if __e != nil { return }
-//line workout.gox:332
+//line workout.gox:335
 					__e = __c.Set("type", "button"); if __e != nil { return }
-//line workout.gox:332
+//line workout.gox:335
 					__e = __c.Set("aria-label", i18n.T(l, "info.how")); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.InitVoid("img"); if __e != nil { return }
 					{
-//line workout.gox:332
+//line workout.gox:335
 						__e = __c.Set("class", "ex-svg"); if __e != nil { return }
-//line workout.gox:332
+//line workout.gox:335
 						__e = __c.Set("alt", ""); if __e != nil { return }
 					}
 					__e = __c.Submit(); if __e != nil { return }
@@ -439,16 +451,16 @@ func (w workoutPage) Main() gox.Elem {
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line workout.gox:333
+//line workout.gox:336
 					__e = __c.Set("class", "ex-name"); if __e != nil { return }
-//line workout.gox:333
+//line workout.gox:336
 					__e = __c.Set("type", "button"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:334
+//line workout.gox:337
 					__e = __c.Set("class", "ex-value"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
@@ -457,14 +469,14 @@ func (w workoutPage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line workout.gox:337
+//line workout.gox:340
 				__e = __c.Set("class", "done-row"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line workout.gox:338
+//line workout.gox:341
 					__e = __c.Set("class", "ctl-done btn primary"); if __e != nil { return }
-//line workout.gox:338
+//line workout.gox:341
 					__e = __c.Set("type", "button"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
@@ -473,23 +485,23 @@ func (w workoutPage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line workout.gox:340
+//line workout.gox:343
 				__e = __c.Set("class", "controls"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line workout.gox:341
+//line workout.gox:344
 					__e = __c.Set("class", "ctl-prev btn"); if __e != nil { return }
-//line workout.gox:341
+//line workout.gox:344
 					__e = __c.Set("type", "button"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line workout.gox:342
+//line workout.gox:345
 					__e = __c.Set("class", "ctl-skip btn"); if __e != nil { return }
-//line workout.gox:342
+//line workout.gox:345
 					__e = __c.Set("type", "button"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
@@ -498,56 +510,56 @@ func (w workoutPage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line workout.gox:345
+//line workout.gox:348
 				__e = __c.Set("class", "rest-overlay hidden"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:346
+//line workout.gox:349
 					__e = __c.Set("class", "rest-index"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:347
+//line workout.gox:350
 					__e = __c.Set("class", "rest-title"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:348
+//line workout.gox:351
 					__e = __c.Set("class", "rest-count"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:349
+//line workout.gox:352
 					__e = __c.Set("class", "rest-next"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:350
+//line workout.gox:353
 					__e = __c.Set("class", "rest-actions"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line workout.gox:351
+//line workout.gox:354
 						__e = __c.Set("class", "rest-back"); if __e != nil { return }
-//line workout.gox:351
+//line workout.gox:354
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line workout.gox:352
+//line workout.gox:355
 						__e = __c.Set("class", "rest-skip"); if __e != nil { return }
-//line workout.gox:352
+//line workout.gox:355
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 					}
@@ -558,59 +570,44 @@ func (w workoutPage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line workout.gox:357
+//line workout.gox:360
 				__e = __c.Set("class", "info-overlay hidden"); if __e != nil { return }
+//line workout.gox:360
+				__e = __c.Set("role", "dialog"); if __e != nil { return }
+//line workout.gox:360
+				__e = __c.Set("aria-modal", "true"); if __e != nil { return }
+//line workout.gox:360
+				__e = __c.Set("aria-labelledby", "exercise-info-title"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:358
+//line workout.gox:361
 					__e = __c.Set("class", "info-card"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line workout.gox:359
-						__e = __c.Set("class", "info-visual"); if __e != nil { return }
-						__e = __c.Submit(); if __e != nil { return }
-						__e = __c.InitVoid("img"); if __e != nil { return }
-						{
-//line workout.gox:359
-							__e = __c.Set("class", "info-media"); if __e != nil { return }
-//line workout.gox:359
-							__e = __c.Set("alt", ""); if __e != nil { return }
-						}
-						__e = __c.Submit(); if __e != nil { return }
-					}
-					__e = __c.Close(); if __e != nil { return }
-					__e = __c.Init("h2"); if __e != nil { return }
-					{
-//line workout.gox:360
-						__e = __c.Set("class", "info-name"); if __e != nil { return }
-						__e = __c.Submit(); if __e != nil { return }
-					}
-					__e = __c.Close(); if __e != nil { return }
-					__e = __c.Init("p"); if __e != nil { return }
-					{
-//line workout.gox:361
-						__e = __c.Set("class", "info-desc"); if __e != nil { return }
-						__e = __c.Submit(); if __e != nil { return }
-					}
-					__e = __c.Close(); if __e != nil { return }
-					__e = __c.Init("div"); if __e != nil { return }
-					{
 //line workout.gox:362
-						__e = __c.Set("class", "info-sec info-how-sec"); if __e != nil { return }
+						__e = __c.Set("class", "info-head"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-						__e = __c.Init("h3"); if __e != nil { return }
+						__e = __c.Init("button"); if __e != nil { return }
 						{
+//line workout.gox:363
+							__e = __c.Set("class", "lib-back info-close"); if __e != nil { return }
+//line workout.gox:363
+							__e = __c.Set("type", "button"); if __e != nil { return }
+//line workout.gox:363
+							__e = __c.Set("aria-label", i18n.T(l, "info.close")); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 //line workout.gox:363
-							__e = __c.Any(i18n.T(l, "info.how")); if __e != nil { return }
+							__e = __c.Any(icon("back", false)); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
-						__e = __c.Init("ol"); if __e != nil { return }
+						__e = __c.Init("h2"); if __e != nil { return }
 						{
 //line workout.gox:364
-							__e = __c.Set("class", "info-how"); if __e != nil { return }
+							__e = __c.Set("class", "info-name"); if __e != nil { return }
+//line workout.gox:364
+							__e = __c.Set("id", "exercise-info-title"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -619,18 +616,61 @@ func (w workoutPage) Main() gox.Elem {
 					__e = __c.Init("div"); if __e != nil { return }
 					{
 //line workout.gox:366
+						__e = __c.Set("class", "info-visual"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+						__e = __c.InitVoid("img"); if __e != nil { return }
+						{
+//line workout.gox:366
+							__e = __c.Set("class", "info-media"); if __e != nil { return }
+//line workout.gox:366
+							__e = __c.Set("alt", ""); if __e != nil { return }
+						}
+						__e = __c.Submit(); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+					__e = __c.Init("p"); if __e != nil { return }
+					{
+//line workout.gox:367
+						__e = __c.Set("class", "info-desc"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+					__e = __c.Init("div"); if __e != nil { return }
+					{
+//line workout.gox:368
+						__e = __c.Set("class", "info-sec info-how-sec"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+						__e = __c.Init("h3"); if __e != nil { return }
+						{
+							__e = __c.Submit(); if __e != nil { return }
+//line workout.gox:369
+							__e = __c.Any(i18n.T(l, "info.how")); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+						__e = __c.Init("ol"); if __e != nil { return }
+						{
+//line workout.gox:370
+							__e = __c.Set("class", "info-how"); if __e != nil { return }
+							__e = __c.Submit(); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+					__e = __c.Init("div"); if __e != nil { return }
+					{
+//line workout.gox:372
 						__e = __c.Set("class", "info-sec info-correct-sec"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Init("h3"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:367
+//line workout.gox:373
 							__e = __c.Any(i18n.T(l, "info.correct")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 						__e = __c.Init("ul"); if __e != nil { return }
 						{
-//line workout.gox:368
+//line workout.gox:374
 							__e = __c.Set("class", "info-correct"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 						}
@@ -639,19 +679,19 @@ func (w workoutPage) Main() gox.Elem {
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line workout.gox:370
+//line workout.gox:376
 						__e = __c.Set("class", "info-sec info-wrong-sec"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Init("h3"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:371
+//line workout.gox:377
 							__e = __c.Any(i18n.T(l, "info.wrong")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 						__e = __c.Init("ul"); if __e != nil { return }
 						{
-//line workout.gox:372
+//line workout.gox:378
 							__e = __c.Set("class", "info-wrong"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 						}
@@ -660,19 +700,19 @@ func (w workoutPage) Main() gox.Elem {
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line workout.gox:374
+//line workout.gox:380
 						__e = __c.Set("class", "info-sec info-breathing-sec"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Init("h3"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:375
+//line workout.gox:381
 							__e = __c.Any(i18n.T(l, "info.breathing")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 						__e = __c.Init("p"); if __e != nil { return }
 						{
-//line workout.gox:376
+//line workout.gox:382
 							__e = __c.Set("class", "info-breathing"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 						}
@@ -681,19 +721,19 @@ func (w workoutPage) Main() gox.Elem {
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line workout.gox:378
+//line workout.gox:384
 						__e = __c.Set("class", "info-sec info-warn-sec"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Init("h3"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:379
+//line workout.gox:385
 							__e = __c.Any(i18n.T(l, "info.warning")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 						__e = __c.Init("p"); if __e != nil { return }
 						{
-//line workout.gox:380
+//line workout.gox:386
 							__e = __c.Set("class", "info-warn"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 						}
@@ -702,24 +742,13 @@ func (w workoutPage) Main() gox.Elem {
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line workout.gox:382
+//line workout.gox:388
 						__e = __c.Set("class", "info-replace btn"); if __e != nil { return }
-//line workout.gox:382
+//line workout.gox:388
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:382
+//line workout.gox:388
 						__e = __c.Any(i18n.T(l, "info.replace")); if __e != nil { return }
-					}
-					__e = __c.Close(); if __e != nil { return }
-					__e = __c.Init("button"); if __e != nil { return }
-					{
-//line workout.gox:383
-						__e = __c.Set("class", "info-close btn primary"); if __e != nil { return }
-//line workout.gox:383
-						__e = __c.Set("type", "button"); if __e != nil { return }
-						__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:383
-						__e = __c.Any(i18n.T(l, "info.close")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				}
@@ -728,84 +757,91 @@ func (w workoutPage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line workout.gox:387
+//line workout.gox:392
 				__e = __c.Set("class", "done-overlay hidden"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line workout.gox:388
-					__e = __c.Set("class", "applause"); if __e != nil { return }
+//line workout.gox:393
+					__e = __c.Set("class", "done-content"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:388
-					__e = __c.Any(trophyMark()); if __e != nil { return }
-				}
-				__e = __c.Close(); if __e != nil { return }
-				__e = __c.Init("div"); if __e != nil { return }
-				{
-//line workout.gox:389
-					__e = __c.Set("class", "done-title"); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-				}
-				__e = __c.Close(); if __e != nil { return }
-				__e = __c.Init("div"); if __e != nil { return }
-				{
-//line workout.gox:390
-					__e = __c.Set("class", "done-enc"); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-				}
-				__e = __c.Close(); if __e != nil { return }
-				__e = __c.Init("div"); if __e != nil { return }
-				{
-//line workout.gox:391
-					__e = __c.Set("class", "done-streak"); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-				}
-				__e = __c.Close(); if __e != nil { return }
-//line workout.gox:392
-				if courseEnd && hadTest {
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line workout.gox:393
-						__e = __c.Set("class", "done-start"); if __e != nil { return }
+//line workout.gox:394
+						__e = __c.Set("class", "applause"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:393
-						__e = __c.Any(i18n.Tf(l, "fitness.start_index", startFitness.Index)); if __e != nil { return }
+//line workout.gox:394
+						__e = __c.Any(trophyMark()); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
-				}
+					__e = __c.Init("div"); if __e != nil { return }
+					{
 //line workout.gox:395
-				if courseEnd {
-					__e = __c.Init("a"); if __e != nil { return }
+						__e = __c.Set("class", "done-title"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+					__e = __c.Init("div"); if __e != nil { return }
 					{
 //line workout.gox:396
-						__e = __c.Set("class", "btn primary retest"); if __e != nil { return }
-//line workout.gox:396
-						__e = __c.Set("href", "/test"); if __e != nil { return }
+						__e = __c.Set("class", "done-enc"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:396
-						__e = __c.Any(i18n.T(l, "fitness.retest")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
-				}
-				__e = __c.Init("a"); if __e != nil { return }
-				{
+					__e = __c.Init("div"); if __e != nil { return }
+					{
+//line workout.gox:397
+						__e = __c.Set("class", "done-streak"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
 //line workout.gox:398
-					__e = __c.Set("class", homeClass); if __e != nil { return }
-//line workout.gox:398
-					__e = __c.Set("href", "/"); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-//line workout.gox:398
-					__e = __c.Any(i18n.T(l, "done.back_home")); if __e != nil { return }
+					if courseEnd && hadTest {
+						__e = __c.Init("div"); if __e != nil { return }
+						{
+//line workout.gox:399
+							__e = __c.Set("class", "done-start"); if __e != nil { return }
+							__e = __c.Submit(); if __e != nil { return }
+//line workout.gox:399
+							__e = __c.Any(i18n.Tf(l, "fitness.start_index", startFitness.Index)); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+					}
+//line workout.gox:401
+					if courseEnd {
+						__e = __c.Init("a"); if __e != nil { return }
+						{
+//line workout.gox:402
+							__e = __c.Set("class", "btn primary retest"); if __e != nil { return }
+//line workout.gox:402
+							__e = __c.Set("href", "/test"); if __e != nil { return }
+							__e = __c.Submit(); if __e != nil { return }
+//line workout.gox:402
+							__e = __c.Any(i18n.T(l, "fitness.retest")); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+					}
+					__e = __c.Init("a"); if __e != nil { return }
+					{
+//line workout.gox:404
+						__e = __c.Set("class", homeClass); if __e != nil { return }
+//line workout.gox:404
+						__e = __c.Set("href", "/"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+//line workout.gox:404
+						__e = __c.Any(i18n.T(l, "done.back_home")); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("script"); if __e != nil { return }
 			{
-//line workout.gox:402
+//line workout.gox:409
 				__e = __c.Set("src", assets.PersistentPlayer()); if __e != nil { return }
 				__e = __c.Set("inline", true); if __e != nil { return }
-//line workout.gox:404
+//line workout.gox:411
 				__e = __c.Set("data:payload", payload); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Raw(""); if __e != nil { return }
@@ -814,5 +850,5 @@ func (w workoutPage) Main() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line workout.gox:407
+//line workout.gox:414
 }

@@ -391,8 +391,30 @@ elem (s settingsPage) Main() {
 					if vm == "" {
 						vm = "normal"
 					}
+					profile, _, _ := app.DB.FitnessProfile(s.sess.UserID)
+					age := numberValue(profile.Age)
+					if age == "" {
+						age = i18n.T(l, "fitness.set_age")
+					}
+					score := fitnessSummary(l, s.sess.UserID)
 				}
 				~// Only what belongs to the person; workout settings live with each program.
+				<h2 class="sgroup">~(i18n.T(l, "fitness.about"))</h2>
+				<div class="settings-card">
+					<div class="srow">
+						~>doors.ALink{Model: path.Path{Page: path.About, From: "settings"}} <a class="row-link fit-row"><span>~(i18n.T(l, "fitness.age"))</span><span class="row-value">~(age)~(icon("next", false))</span></a>
+					</div>
+					<div class="srow col fit-assessment">
+						<div class="row-between">
+							<span>~(i18n.T(l, "fitness.assessment"))</span>
+							~(if score != "" {
+								~>doors.ALink{Model: path.Path{Page: path.Fitness, From: "settings"}} <a class="row-value fit-score-link" aria-label=(i18n.T(l, "fitness.assessment") + " " + score)>~(score)~(icon("next", false))</a>
+							})
+						</div>
+						<p class="fit-tasks">~(i18n.T(l, "fitness.test_tasks"))</p>
+						~>doors.ALink{Model: path.Path{Page: path.Test, From: "settings"}} <a class="btn primary small fit-test-start">~(i18n.T(l, "fitness.retest"))</a>
+					</div>
+				</div>
 				<h2 class="sgroup">~(i18n.T(l, "settings.group_voice"))</h2>
 				<div class="settings-card">
 					<div class="srow">
@@ -433,9 +455,6 @@ elem (s settingsPage) Main() {
 					<div class="srow">
 						<span>~(i18n.T(l, "auth.name"))</span>
 						<input class="text-input compact" type="text" maxlength="40" value=(s.sess.Name) aria-label=(i18n.T(l, "auth.name")) (doors.AChange{On: s.saveSetting("name", saveStatus)})>
-					</div>
-					<div class="srow">
-						~>doors.ALink{Model: path.Path{Page: path.About}} <a class="row-link fit-row"><span>~(i18n.T(l, "fitness.row"))</span><span class="row-value">~(fitnessSummary(l, s.sess.UserID))~(icon("next", false))</span></a>
 					</div>
 				<div class="srow">
 					<span>~(i18n.T(l, "settings.account"))</span>
