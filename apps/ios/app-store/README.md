@@ -1,6 +1,6 @@
 # morning30 в App Store Connect
 
-Для карточки **iOS App** выберите категорию **Health & Fitness**. Bundle ID проекта — `com.morning30.app`, версия — `1.0`, сборка — `1`, минимальная версия системы — iOS/iPadOS 16. Если в App Store Connect уже есть сборка этой версии с номером 1, следующей загрузке потребуется больший номер в `CURRENT_PROJECT_VERSION` проекта.
+Для карточки **iOS App** выберите категорию **Health & Fitness**. Bundle ID проекта — `com.morning30.app`, версия — `1.0`, сборка — `2`, минимальная версия системы — iOS/iPadOS 16. Если в App Store Connect уже есть сборка этой версии с тем же номером, следующей загрузке потребуется больший номер в `CURRENT_PROJECT_VERSION` проекта.
 
 ## Языки карточки
 
