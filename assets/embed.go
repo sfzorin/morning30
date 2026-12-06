@@ -13,6 +13,11 @@ import (
 //go:embed style.css
 var Style []byte
 
+// EarlyControls runs while the document is parsed, before Doors attaches event handlers.
+//
+//go:embed early-controls.js
+var EarlyControls []byte
+
 // Player is the client-side workout engine, served as a managed inline script.
 //
 //go:embed player.js

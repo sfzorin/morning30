@@ -105,7 +105,7 @@ func (p libraryPage) startAdd(s libState, id string) libState {
 	next.Card = s.Card
 	next.Add = id
 	next.Part = string(content.Main)
-	next.Where = whereState{Mode: "all"}
+	next.Where = whereState{Mode: "today"}
 	next.Value = 10
 	if def, ok := app.UserCatalog(p.sess.UserID).Def(id); ok {
 		if def.Slot != "" {
@@ -325,6 +325,7 @@ func (p libraryPage) list(l i18n.Lang, st doors.Source[libState], s libState) go
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("button"); if __e != nil { return }
 						{
+							__e = __c.Set("data-early-action", true); if __e != nil { return }
 //line library.gox:145
 							__e = __c.Set("class", "lib-open"); if __e != nil { return }
 //line library.gox:145

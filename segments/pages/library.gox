@@ -71,7 +71,7 @@ func (p libraryPage) startAdd(s libState, id string) libState {
 	next.Card = s.Card
 	next.Add = id
 	next.Part = string(content.Main)
-	next.Where = whereState{Mode: "all"}
+	next.Where = whereState{Mode: "today"}
 	next.Value = 10
 	if def, ok := app.UserCatalog(p.sess.UserID).Def(id); ok {
 		if def.Slot != "" {
@@ -142,7 +142,7 @@ elem (p libraryPage) list(l i18n.Lang, st doors.Source[libState], s libState) {
 					st.Update(ctx, next)
 					toTop(r)
 					return false
-				}} <button class="lib-open" type="button">
+				}} <button data-early-action class="lib-open" type="button">
 					~(if src := firstFrame(app.ExerciseFrames(cat, e.ID, fig)); src != "" {
 						<img class="lib-thumb" loading="lazy" src=(src) alt="">
 					} else {

@@ -143,6 +143,8 @@ func (a aboutPage) Main() gox.Elem {
 					__e = __c.Init("form"); if __e != nil { return }
 					{
 //line fitness.gox:87
+						__e = __c.Set("method", "post"); if __e != nil { return }
+//line fitness.gox:87
 						__e = __c.Set("class", "fit-form"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Init("div"); if __e != nil { return }

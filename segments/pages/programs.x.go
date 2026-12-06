@@ -539,6 +539,7 @@ func (p programsPage) catalog(l i18n.Lang, st doors.Source[progState], s progSta
 								ctx := __c.Context(); _ = ctx
 								__e = __c.Init("button"); if __e != nil { return }
 								{
+									__e = __c.Set("data-early-action", true); if __e != nil { return }
 //line programs.gox:191
 									__e = __c.Set("class", "prog-main"); if __e != nil { return }
 //line programs.gox:191
@@ -845,6 +846,7 @@ func (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("select"); if __e != nil { return }
 		{
+			__e = __c.Set("data-early-change", true); if __e != nil { return }
 //line programs.gox:273
 			__e = __c.Set("class", "lang-select preview-day-select"); if __e != nil { return }
 //line programs.gox:273

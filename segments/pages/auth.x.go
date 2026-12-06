@@ -166,6 +166,8 @@ func (a authPage) Main() gox.Elem {
 					__e = __c.Init("form"); if __e != nil { return }
 					{
 //line auth.gox:78
+						__e = __c.Set("method", "post"); if __e != nil { return }
+//line auth.gox:78
 						__e = __c.Set("class", "form"); if __e != nil { return }
 						__e = __c.Set("novalidate", true); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
@@ -287,6 +289,7 @@ func (a authPage) Main() gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
+						__e = __c.Set("data-early-action", true); if __e != nil { return }
 //line auth.gox:104
 						__e = __c.Set("class", "guest-link"); if __e != nil { return }
 //line auth.gox:104

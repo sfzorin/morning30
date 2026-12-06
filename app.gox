@@ -24,6 +24,7 @@ elem (a App) Main() {
 	<html lang="en">
 		<head>
 			<meta charset="utf-8">
+			<script src=(assets.EarlyControls) raw></script>
 			<meta
 				name="viewport"
 				content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">

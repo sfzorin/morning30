@@ -144,7 +144,7 @@ elem (c coachPage) accessNotice(l i18n.Lang, access app.WorkoutEligibility) {
 		~{
 			problem := doors.NewSource("")
 		}
-		~>doors.ASubmit[coachAgeForm]{On: c.saveAge(problem)} <form class="coach-permission">
+		~>doors.ASubmit[coachAgeForm]{On: c.saveAge(problem)} <form method="post" class="coach-permission">
 			<p>~(i18n.T(l, "coach.age_prompt"))</p>
 			<label><span class="fit-label">~(i18n.T(l, "fitness.age"))</span><input class="text-input" type="number" inputmode="numeric" name="age" min="3" max="110" required></label>
 			~(problem.Bind(elem(key string) {
@@ -241,7 +241,7 @@ elem (c coachPage) chat(l i18n.Lang) {
 	}))
 	~(c.allowed.Bind(elem(allowed bool) {
 		~(if allowed {
-			~>doors.ASubmit[coachForm]{On: c.submit(view)} <form class="coach-input" autocomplete="off">
+			~>doors.ASubmit[coachForm]{On: c.submit(view)} <form method="post" class="coach-input" autocomplete="off">
 				<input class="text-input" name="text" type="text" maxlength=(coachMaxText) placeholder=(i18n.T(l, "coach.placeholder")) aria-label=(i18n.T(l, "coach.placeholder"))>
 				<button class="coach-send" type="submit" aria-label=(i18n.T(l, "coach.send"))>~(icon("up", false))</button>
 			</form>
@@ -488,7 +488,7 @@ elem (c coachPage) parentCoach(l i18n.Lang) {
 		~(if !v.Open {
 			<div class="coach-permission">
 				<p>~(i18n.T(l, "coach.parent_intro"))</p>
-				~>doors.AClick{On: c.openParentCoach(l, st)} <button class="btn primary" type="button">~(i18n.T(l, "coach.parent_open"))</button>
+				~>doors.AClick{On: c.openParentCoach(l, st)} <button data-early-action class="btn primary" type="button">~(i18n.T(l, "coach.parent_open"))</button>
 			</div>
 		} else if v.Workout == nil {
 			<div class="coach-permission">

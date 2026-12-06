@@ -75,7 +75,7 @@ elem (a authPage) Main() {
 			~(if a.googleSignIn {
 				~(googleButton(l, false, a.sess.IsGuest))
 			})
-			~>doors.ASubmit[credentials]{On: a.submit(msg)} <form class="form" novalidate>
+			~>doors.ASubmit[credentials]{On: a.submit(msg)} <form method="post" class="form" novalidate>
 				~(if a.register {
 					<label>
 						~(i18n.T(l, "auth.name"))
@@ -101,7 +101,7 @@ elem (a authPage) Main() {
 				~(switchText, " ")
 				~>doors.ALink{Model: switchTo} <a>~(switchLabel)</a>
 			</p>
-			~>doors.AClick{On: a.guest} <a class="guest-link" role="button">~(i18n.T(l, "auth.continue_guest"))</a>
+			~>doors.AClick{On: a.guest} <a data-early-action class="guest-link" role="button">~(i18n.T(l, "auth.continue_guest"))</a>
 			<a class="courses-link" href=(landing.IndexPath(a.sess.Lang))>~(i18n.T(l, "home.courses"))</a>
 			<a class="courses-link" href=("/privacy?lang=" + string(l))>~(i18n.T(l, "app.privacy"))</a>
 			<a class="courses-link" href=("/support?lang=" + string(l))>~(i18n.T(l, "app.support"))</a>

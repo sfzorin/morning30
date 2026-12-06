@@ -226,6 +226,8 @@ func (c coachPage) accessNotice(l i18n.Lang, access app.WorkoutEligibility) gox.
 				__e = __c.Init("form"); if __e != nil { return }
 				{
 //line coach.gox:147
+					__e = __c.Set("method", "post"); if __e != nil { return }
+//line coach.gox:147
 					__e = __c.Set("class", "coach-permission"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Init("p"); if __e != nil { return }
@@ -598,6 +600,8 @@ func (c coachPage) chat(l i18n.Lang) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("form"); if __e != nil { return }
 					{
+//line coach.gox:244
+						__e = __c.Set("method", "post"); if __e != nil { return }
 //line coach.gox:244
 						__e = __c.Set("class", "coach-input"); if __e != nil { return }
 //line coach.gox:244
@@ -1045,6 +1049,7 @@ func (c coachPage) parentCoach(l i18n.Lang) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("button"); if __e != nil { return }
 						{
+							__e = __c.Set("data-early-action", true); if __e != nil { return }
 //line coach.gox:491
 							__e = __c.Set("class", "btn primary"); if __e != nil { return }
 //line coach.gox:491

@@ -231,12 +231,12 @@ elem (h homePage) month(monthOffset doors.Source[int]) {
 			~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				monthOffset.Mutate(ctx, func(o int) int { return o - 1 })
 				return false
-			}} <button class="cal-nav" type="button">~(icon("prev", false))</button>
+			}} <button data-early-action class="cal-nav" type="button">~(icon("prev", false))</button>
 			<span class="cal-title">~(i18n.Month(l, month), " ", year)</span>
 			~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				monthOffset.Mutate(ctx, func(o int) int { return o + 1 })
 				return false
-			}} <button class="cal-nav" type="button">~(icon("next", false))</button>
+			}} <button data-early-action class="cal-nav" type="button">~(icon("next", false))</button>
 		</div>
 		<div class="cal-week">
 			~(for wd := 0; wd < 7; wd++ {

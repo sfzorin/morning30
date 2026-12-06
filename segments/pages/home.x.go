@@ -610,6 +610,7 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
+						__e = __c.Set("data-early-action", true); if __e != nil { return }
 //line home.gox:234
 						__e = __c.Set("class", "cal-nav"); if __e != nil { return }
 //line home.gox:234
@@ -637,6 +638,7 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
+						__e = __c.Set("data-early-action", true); if __e != nil { return }
 //line home.gox:239
 						__e = __c.Set("class", "cal-nav"); if __e != nil { return }
 //line home.gox:239

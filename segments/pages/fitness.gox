@@ -84,7 +84,7 @@ elem (a aboutPage) Main() {
 				<h1>~(i18n.T(l, "fitness.about"))</h1>
 			</div>
 			<p class="fit-lead">~(i18n.T(l, "fitness.lead"))</p>
-			~>doors.ASubmit[aboutForm]{On: a.submit(status)} <form class="fit-form">
+			~>doors.ASubmit[aboutForm]{On: a.submit(status)} <form method="post" class="fit-form">
 				<div class="fit-nums">
 					<label><span class="fit-label">~(i18n.T(l, "fitness.age"))</span><input class="text-input" name="age" type="number" inputmode="numeric" min="3" max="110" value=(numberValue(p.Age))></label>
 					<label><span class="fit-label">~(i18n.T(l, "fitness.height"))</span><input class="text-input" name="height" type="number" inputmode="numeric" min="80" max="250" value=(numberValue(p.Height))></label>
