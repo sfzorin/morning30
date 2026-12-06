@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -64,7 +65,7 @@ func TestEveryCoursePageInEveryLanguage(t *testing.T) {
 			if n := strings.Count(page, `<link rel="alternate" hreflang=`); n != len(i18n.Order)+1 {
 				t.Errorf("%s %s: %d alternates", lang, c.Key, n)
 			}
-			if n := strings.Count(page, `<div class="head">`); n != content.TotalDays {
+			if n := strings.Count(page, `<summary>`); n != content.TotalDays {
 				t.Errorf("%s %s: %d day rows", lang, c.Key, n)
 			}
 			// Every exercise is named in words, never by its internal id.
@@ -76,6 +77,54 @@ func TestEveryCoursePageInEveryLanguage(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+// A visitor can expand any day without starting a program or running JavaScript.
+func TestPublicCourseShowsWorkoutPhasesAndDoses(t *testing.T) {
+	const l = i18n.EN
+	c, ok := content.CourseByKey("plank30")
+	if !ok {
+		t.Fatal("missing plank course")
+	}
+	body := get(newMux(t), "GET", CoursePath(string(l), c)).Body.String()
+	if strings.Count(body, "<details open>") != 1 {
+		t.Fatal("one day should be open on first visit")
+	}
+	cat := catalog.New("")
+	r := c.Resolve()
+	for _, number := range []int{1, 7, 30} {
+		_, day, found := strings.Cut(body, `id="day-`+strconv.Itoa(number)+`">`)
+		if !found {
+			t.Fatalf("missing day %d", number)
+		}
+		day, _, _ = strings.Cut(day, "</details>")
+		w := r.Workout(number, 0, pageRests)
+		var phase content.Slot
+		wantItems := 0
+		for _, it := range w.Items {
+			if it.Round > 1 {
+				continue
+			}
+			if it.Slot != phase {
+				title := i18n.T(l, "workout."+string(it.Slot))
+				if it.Slot == content.Main {
+					title += " · " + i18n.Tn(l, "fmt.rounds", content.MainRounds)
+				}
+				if !strings.Contains(day, "<h3>"+escaped(title)+"</h3>") {
+					t.Fatalf("day %d lacks %s heading", number, it.Slot)
+				}
+				phase = it.Slot
+			}
+			name := cat.Name(l, it.ExerciseID)
+			if !strings.Contains(day, "<li>"+escaped(dose(l, name, it))+"</li>") {
+				t.Fatalf("day %d missing %q", number, name)
+			}
+			wantItems++
+		}
+		if n := strings.Count(day, "<li>"); n != wantItems {
+			t.Fatalf("day %d has %d stations, want %d", number, n, wantItems)
 		}
 	}
 }

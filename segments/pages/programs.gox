@@ -4,10 +4,10 @@ import (
 	"context"
 	"slices"
 	"strconv"
-	"strings"
 
 	"morning30/internal/app"
 	"morning30/internal/auth"
+	"morning30/internal/catalog"
 	"morning30/internal/content"
 	"morning30/internal/i18n"
 	"morning30/path"
@@ -33,7 +33,6 @@ type progState struct {
 	Rename     bool   // renaming the current program
 	ConfirmID  int64  // selected program waiting for "discard edits"
 	ConfirmKey string // catalog program waiting for "discard edits"
-	Tick       int    // bumped to redraw after a change made in place
 }
 
 elem (p programsPage) Main() {
@@ -43,7 +42,16 @@ elem (p programsPage) Main() {
 		if src, ok := content.ReadyByKey(app.CurrentSource(p.sess.UserID)); ok {
 			cat = src.Category
 		}
-		st := doors.NewSource(progState{Cat: cat})
+		if p.path.Get().From == content.CatKids {
+			cat = content.CatKids
+		}
+		initial := progState{Cat: cat}
+		if key := p.path.Get().Course; key != "" {
+			if course, ok := content.ReadyByKey(key); ok {
+				initial.Cat, initial.Preview = course.Category, course.Key
+			}
+		}
+		st := doors.NewSource(initial)
 	}
 	<title>~(i18n.T(l, "programs.title"))</title>
 	<main class="screen">
@@ -217,22 +225,22 @@ elem (p programsPage) catalog(l i18n.Lang, st doors.Source[progState], s progSta
 elem (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progState) {
 	~{
 		rp, _ := content.ReadyByKey(s.Preview)
-		r := rp.Build()
-		tags := content.ProgramTags(r)
-		first, peak := content.MinutesSpan(r)
+		preview := app.PreviewCourse(p.sess.UserID, rp)
+		tags := content.ProgramTags(preview.Program)
+		first := (preview.Workout(1).EstSec + 59) / 60
+		peak := (preview.Workout(content.TotalDays - 1).EstSec + 59) / 60
 		cat := app.UserCatalog(p.sess.UserID)
-		w, m, c := app.DB.Rests(p.sess.UserID)
-		rests := content.Rests{Warmup: w, Main: m, Cooldown: c}
-		isStarred := false
-		for _, sp := range app.SelectedPrograms(p.sess.UserID) {
-			isStarred = isStarred || sp.Source == rp.Key
-		}
+		day := doors.NewSource(preview.Day)
+		starred := doors.NewSource(preview.Saved)
 	}
 	<div class="lib-head">
-		~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
-			st.Update(ctx, progState{Cat: s.Cat, NoJumps: s.NoJumps, NoEquip: s.NoEquip})
-			return false
-		}} <button class="lib-back" type="button" aria-label=(i18n.T(l, "programs.title"))>~(icon("back", false))</button>
+		~(if p.path.Get().From == "home" && p.path.Get().Course == rp.Key {
+			<a class="lib-back" data-back-paths="/" href="/" aria-label=(i18n.T(l, "nav.home"))>~(icon("back", false))</a>
+		} else {
+			~(nestedBack(i18n.T(l, "programs.title"), func(ctx context.Context, _ doors.RequestAfter) {
+				st.Update(ctx, progState{Cat: s.Cat, NoJumps: s.NoJumps, NoEquip: s.NoEquip})
+			}))
+		})
 		<h1>~(rp.TitleIn(p.sess.Lang))</h1>
 	</div>
 	<p class="lib-desc">~(rp.AboutIn(p.sess.Lang))</p>
@@ -248,36 +256,66 @@ elem (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 			}
 			return false
 		}} <button class="btn primary" type="button">~(i18n.T(l, "programs.start"))</button>
-		~(if !isStarred {
-			~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
-				if _, err := app.StarReady(p.sess.UserID, rp.Key, p.sess.Lang); err == nil {
-					st.Update(ctx, progState{Cat: s.Cat, NoJumps: s.NoJumps, NoEquip: s.NoEquip, Preview: rp.Key, Tick: s.Tick + 1})
-				}
-				return false
-			}} <button class="btn" type="button">~(icon("star", false)) ~(i18n.T(l, "programs.star"))</button>
-		} else {
-			<span class="pill on">~(icon("star", true)) ~(i18n.T(l, "programs.in_selected"))</span>
-		})
+		~(starred.Bind(elem(saved bool) {
+			~(if !saved {
+				~>doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
+					if _, err := app.StarReady(p.sess.UserID, rp.Key, p.sess.Lang); err == nil {
+						starred.Update(ctx, true)
+					}
+					return false
+				}} <button class="btn" type="button">~(icon("star", false)) ~(i18n.T(l, "programs.star"))</button>
+			} else {
+				<span class="pill on">~(icon("star", true)) ~(i18n.T(l, "programs.in_selected"))</span>
+			})
+		}))
 	</div>
 	<h2 class="lib-grp">~(i18n.T(l, "landing.plan"))</h2>
-	<ol class="plan-days">
-		~(for i, d := range r.Days {
-			~{
-				var items []string
-				for _, it := range d.Items {
-					items = append(items, cat.Name(l, it.ID)+" "+doseLabel(l, string(it.Unit), it.Value, false))
-				}
-				est := r.Workout(i+1, 0, rests).EstSec
+	<select class="lang-select preview-day-select" aria-label=(i18n.T(l, "home.day"))
+		(doors.AChange{On: func(ctx context.Context, req doors.RequestEvent[doors.ChangeEvent]) bool {
+			d, err := strconv.Atoi(req.Event().Value)
+			if err == nil && d >= 1 && d <= content.TotalDays {
+				day.Update(ctx, d)
 			}
-			<li>
-				<div class="plan-head">
-					<b>~(i18n.Tf(l, "fmt.day", d.Day))~(if content.IsRecoveryDay(d.Day) { <span class="light"> · ~(i18n.T(l, "landing.light"))</span> })</b>
-					<span class="m">~("≈ ", i18n.Tf(l, "fmt.min", (est+59)/60))</span>
-				</div>
-				<p class="m">~(strings.Join(items, ", "))</p>
-			</li>
+			return false
+		}})>
+		~(for d := 1; d <= content.TotalDays; d++ {
+			<option value=(d) selected=func { return d == preview.Day }>~(i18n.Tf(l, "fmt.day", d))~(if content.IsRecoveryDay(d) { ~(" · ", i18n.T(l, "landing.light")) })</option>
 		})
-	</ol>
+	</select>
+	~(day.Bind(elem(d int) {
+		~(courseDayPreview(l, preview.Workout(d), cat))
+	}))
+}
+
+// Render just the chosen day's workout. A repeated main sequence is shown
+// once with its actual round count, like the editable day screen.
+elem courseDayPreview(l i18n.Lang, w content.Workout, cat catalog.Catalog) {
+	~{
+		rounds := 0
+		for _, it := range w.Items {
+			if it.Slot == content.Main {
+				rounds = max(rounds, it.Round)
+			}
+		}
+	}
+	<div class="preview-day" data-day=(w.Day)>
+		<p class="m" role="status">~(i18n.Tf(l, "fmt.day", w.Day), " · ≈ ", i18n.Tf(l, "fmt.min", (w.EstSec + 59) / 60))</p>
+		~(for _, phase := range []content.Slot{content.Warmup, content.Main, content.Cooldown} {
+			<section class="preview-phase" data-phase=(string(phase))>
+				<h3>~(i18n.T(l, "workout." + string(phase)))~(if phase == content.Main { ~(" · ", i18n.Tn(l, "fmt.rounds", rounds)) })</h3>
+				<ol class="preview-exercises">
+					~(for _, it := range w.Items {
+						~(if it.Slot == phase && (phase != content.Main || it.Round == 1) {
+							<li class="preview-exercise">
+								<span class="preview-exercise-name">~(cat.Name(l, it.ExerciseID))</span>
+								<span class="preview-exercise-dose">~(doseLabel(l, string(it.Unit), it.Value, it.PerSide))</span>
+							</li>
+						})
+					})
+				</ol>
+			</section>
+		})
+	</div>
 }
 
 func selRowClass(current bool) string {

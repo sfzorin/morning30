@@ -414,45 +414,29 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 			return next
 		}
 		today := app.CurrentDay(p.sess.UserID)
-		back := func(ctx context.Context, r doors.RequestPointer) bool {
+		back := func(ctx context.Context, r doors.RequestAfter) {
 			next := s.list()
 			next.Card = s.Card
 			st.Update(ctx, next)
 			toTop(r)
-			return false
 		}
 
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line library.gox:187
+//line library.gox:186
 			__e = __c.Set("class", "sheet"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line library.gox:188
+//line library.gox:187
 				__e = __c.Set("class", "lib-head"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line library.gox:189
-				__e = (doors.AClick{On: back}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
-					ctx := __c.Context(); _ = ctx
-					__e = __c.Init("button"); if __e != nil { return }
-					{
-//line library.gox:189
-						__e = __c.Set("class", "lib-back"); if __e != nil { return }
-//line library.gox:189
-						__e = __c.Set("type", "button"); if __e != nil { return }
-//line library.gox:189
-						__e = __c.Set("aria-label", i18n.T(l, "workout.prev")); if __e != nil { return }
-						__e = __c.Submit(); if __e != nil { return }
-//line library.gox:189
-						__e = __c.Any(icon("back", false)); if __e != nil { return }
-					}
-					__e = __c.Close(); if __e != nil { return }
-				return })); if __e != nil { return }
+//line library.gox:188
+				__e = __c.Any(nestedBack(i18n.T(l, "workout.prev"), back)); if __e != nil { return }
 				__e = __c.Init("h1"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line library.gox:190
+//line library.gox:189
 					__e = __c.Any(cat.Name(l, s.Add)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -460,30 +444,30 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("p"); if __e != nil { return }
 			{
-//line library.gox:192
+//line library.gox:191
 				__e = __c.Set("class", "lib-intro"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line library.gox:192
+//line library.gox:191
 				__e = __c.Any(i18n.Tf(l, "library.into", app.ProgramTitle(p.sess.UserID, p.sess.Lang))); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("h2"); if __e != nil { return }
 			{
-//line library.gox:193
+//line library.gox:192
 				__e = __c.Set("class", "lib-grp"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line library.gox:193
+//line library.gox:192
 				__e = __c.Any(i18n.T(l, "library.part")); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line library.gox:194
+//line library.gox:193
 				__e = __c.Set("class", "seg3"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line library.gox:195
+//line library.gox:194
 				for _, part := range []struct{ Slot, Key string }{{"warmup", "workout.warmup"}, {"main", "workout.main"}, {"cooldown", "workout.cooldown"}} {
-//line library.gox:196
+//line library.gox:195
 					__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 					st.Update(ctx, with(func(n *libState) { n.Part = part.Slot }))
 					return false
@@ -491,12 +475,12 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("button"); if __e != nil { return }
 						{
-//line library.gox:199
+//line library.gox:198
 							__e = __c.Set("type", "button"); if __e != nil { return }
-//line library.gox:199
+//line library.gox:198
 							__e = __c.Set("class", segClass(s.Part == part.Slot)); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line library.gox:199
+//line library.gox:198
 							__e = __c.Any(i18n.T(l, part.Key)); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -506,32 +490,32 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("h2"); if __e != nil { return }
 			{
-//line library.gox:202
+//line library.gox:201
 				__e = __c.Set("class", "lib-grp"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line library.gox:202
+//line library.gox:201
 				__e = __c.Any(i18n.T(l, "library.days")); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line library.gox:203
+//line library.gox:202
 			__e = __c.Any(wherePicker(l, s.Where, func(ctx context.Context, w whereState) {
 			st.Update(ctx, with(func(n *libState) { n.Where = w }))
 		})); if __e != nil { return }
 			__e = __c.Init("h2"); if __e != nil { return }
 			{
-//line library.gox:206
+//line library.gox:205
 				__e = __c.Set("class", "lib-grp"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line library.gox:206
+//line library.gox:205
 				__e = __c.Any(i18n.T(l, "library.amount")); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line library.gox:207
+//line library.gox:206
 				__e = __c.Set("class", "stepper"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line library.gox:208
+//line library.gox:207
 				__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				st.Update(ctx, with(func(n *libState) {
 					if n.Value-step >= 1 {
@@ -543,12 +527,12 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line library.gox:215
+//line library.gox:214
 						__e = __c.Set("type", "button"); if __e != nil { return }
-//line library.gox:215
+//line library.gox:214
 						__e = __c.Set("aria-label", "−"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line library.gox:215
+//line library.gox:214
 						__e = __c.Any(icon("minus", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -556,11 +540,11 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 				__e = __c.Init("b"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line library.gox:216
+//line library.gox:215
 					__e = __c.Any(doseLabel(l, string(def.Unit), s.Value, def.PerSide)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line library.gox:217
+//line library.gox:216
 				__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				st.Update(ctx, with(func(n *libState) { n.Value += step }))
 				return false
@@ -568,38 +552,38 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line library.gox:220
+//line library.gox:219
 						__e = __c.Set("type", "button"); if __e != nil { return }
-//line library.gox:220
+//line library.gox:219
 						__e = __c.Set("aria-label", "+"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line library.gox:220
+//line library.gox:219
 						__e = __c.Any(icon("plus", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line library.gox:222
+//line library.gox:221
 			if s.Err != "" {
 				__e = __c.Init("p"); if __e != nil { return }
 				{
-//line library.gox:223
+//line library.gox:222
 					__e = __c.Set("class", "err"); if __e != nil { return }
-//line library.gox:223
+//line library.gox:222
 					__e = __c.Set("role", "alert"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line library.gox:223
+//line library.gox:222
 					__e = __c.Any(i18n.T(l, s.Err)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 			}
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line library.gox:225
+//line library.gox:224
 				__e = __c.Set("class", "preview-actions"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line library.gox:226
+//line library.gox:225
 				__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				err := app.AddToCurrent(p.sess.UserID, s.Add, content.Slot(s.Part), s.Where.days(today), s.Value)
 				if err != nil {
@@ -618,27 +602,30 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line library.gox:240
+//line library.gox:239
 						__e = __c.Set("class", "btn primary"); if __e != nil { return }
-//line library.gox:240
+//line library.gox:239
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line library.gox:240
+//line library.gox:239
 						__e = __c.Any(i18n.T(l, "library.add")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line library.gox:241
-				__e = (doors.AClick{On: back}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+//line library.gox:240
+				__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
+				back(ctx, r)
+				return false
+			}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line library.gox:241
+//line library.gox:243
 						__e = __c.Set("class", "btn"); if __e != nil { return }
-//line library.gox:241
+//line library.gox:243
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line library.gox:241
+//line library.gox:243
 						__e = __c.Any(i18n.T(l, "settings.cancel")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -648,7 +635,7 @@ func (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line library.gox:244
+//line library.gox:246
 }
 
 var _ = gox.Elem(nil)

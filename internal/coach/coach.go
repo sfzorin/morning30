@@ -11,6 +11,7 @@ import (
 	"morning30/internal/app"
 	"morning30/internal/content"
 	"morning30/internal/db"
+	"morning30/internal/fitness"
 	"morning30/internal/i18n"
 	"morning30/internal/langs"
 )
@@ -210,8 +211,8 @@ Answer in ` + langName + ` (the interface language), in 1–4 short sentences of
 			fmt.Fprintf(&b, "- told us about: %s\n", strings.Join(p.Concerns, ", "))
 		}
 	}
-	if latest, _, ok, _ := app.LatestFitness(userID); ok {
-		fmt.Fprintf(&b, "- fitness index %d of 100 (%s)\n", latest.Index, latest.Level)
+	if index, ok := app.LatestFitnessIndex(userID); ok {
+		fmt.Fprintf(&b, "- fitness index %d of 100 (%s)\n", index, fitness.Level(index))
 	}
 	if n, _ := app.DB.Position(userID); n > 0 {
 		fmt.Fprintf(&b, "- workouts done in this program: %d\n", n)

@@ -343,7 +343,7 @@ func (h homePage) Main() gox.Elem {
 			}
 			__e = __c.Close(); if __e != nil { return }
 //line home.gox:131
-			if coach.FromEnv().Enabled() {
+			if coach.FromEnv().Enabled() || coach.ParentContext(app.WorkoutAccess(h.sess.UserID)) {
 //line home.gox:132
 				__e = (doors.ALink{Model: path.Path{Page: path.Coach}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
@@ -431,14 +431,12 @@ func (h homePage) programs(selected []app.SelectedView) gox.Elem {
 						first, peak := content.MinutesSpan(p.Build())
 
 //line home.gox:165
-						__e = (doors.AClick{On: h.pickReady(key)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+						__e = (doors.ALink{Model: path.Path{Page: path.Programs, From: "home", Course: key}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 							ctx := __c.Context(); _ = ctx
-							__e = __c.Init("button"); if __e != nil { return }
+							__e = __c.Init("a"); if __e != nil { return }
 							{
 //line home.gox:165
 								__e = __c.Set("class", courseClass(key == current)); if __e != nil { return }
-//line home.gox:165
-								__e = __c.Set("type", "button"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
 								__e = __c.Init("span"); if __e != nil { return }
 								{
@@ -566,16 +564,6 @@ func courseClass(on bool) string {
 	return "course-card"
 }
 
-// pickReady switches to a ready program and reloads the home screen.
-func (h homePage) pickReady(key string) func(context.Context, doors.RequestPointer) bool {
-	return func(ctx context.Context, r doors.RequestPointer) bool {
-		if app.SelectReady(h.sess.UserID, key, h.sess.Lang) == nil {
-			_ = r.After(doors.ActionLocationReload{})
-		}
-		return false
-	}
-}
-
 // pickSelected switches to one of the user's selected programs.
 func (h homePage) pickSelected(id int64) func(context.Context, doors.RequestPointer) bool {
 	return func(ctx context.Context, r doors.RequestPointer) bool {
@@ -587,15 +575,15 @@ func (h homePage) pickSelected(id int64) func(context.Context, doors.RequestPoin
 }
 
 // month renders the date calendar for the current month ± offset, reactively.
-//line home.gox:224
+//line home.gox:214
 func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line home.gox:225
+//line home.gox:215
 		__e = __c.Any(monthOffset.Bind(func(off int) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
-//line home.gox:227
+//line home.gox:217
 			now := time.Now()
 			base := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.Local)
 			disp := base.AddDate(0, off, 0)
@@ -611,10 +599,10 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line home.gox:240
+//line home.gox:230
 				__e = __c.Set("class", "cal-head"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:241
+//line home.gox:231
 				__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				monthOffset.Mutate(ctx, func(o int) int { return o - 1 })
 				return false
@@ -622,26 +610,26 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line home.gox:244
+//line home.gox:234
 						__e = __c.Set("class", "cal-nav"); if __e != nil { return }
-//line home.gox:244
+//line home.gox:234
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:244
+//line home.gox:234
 						__e = __c.Any(icon("prev", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
 				__e = __c.Init("span"); if __e != nil { return }
 				{
-//line home.gox:245
+//line home.gox:235
 					__e = __c.Set("class", "cal-title"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:245
+//line home.gox:235
 					__e = __c.Many(i18n.Month(l, month), " ", year); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line home.gox:246
+//line home.gox:236
 				__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				monthOffset.Mutate(ctx, func(o int) int { return o + 1 })
 				return false
@@ -649,12 +637,12 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line home.gox:249
+//line home.gox:239
 						__e = __c.Set("class", "cal-nav"); if __e != nil { return }
-//line home.gox:249
+//line home.gox:239
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:249
+//line home.gox:239
 						__e = __c.Any(icon("next", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -663,15 +651,15 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line home.gox:251
+//line home.gox:241
 				__e = __c.Set("class", "cal-week"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:252
+//line home.gox:242
 				for wd := 0; wd < 7; wd++ {
 					__e = __c.Init("span"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:253
+//line home.gox:243
 						__e = __c.Any(i18n.Weekday(l, wd)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -680,39 +668,39 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line home.gox:256
+//line home.gox:246
 				__e = __c.Set("class", "cal-grid month"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:257
+//line home.gox:247
 				for b := 0; b < lead; b++ {
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line home.gox:258
+//line home.gox:248
 						__e = __c.Set("class", "cal-blank"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				}
-//line home.gox:260
+//line home.gox:250
 				for dd := 1; dd <= daysIn; dd++ {
-//line home.gox:261
+//line home.gox:251
 					__e = __c.Any(h.dayCell(year, month, dd, acts, todayStr)); if __e != nil { return }
 				}
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line home.gox:264
+//line home.gox:254
 	})); if __e != nil { return }
 	return })
-//line home.gox:265
+//line home.gox:255
 }
 
 // dayCell renders one date cell, marked when the user worked out that day.
-//line home.gox:268
+//line home.gox:258
 func (h homePage) dayCell(year, month, dd int, acts map[string]bool, todayStr string) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line home.gox:270
+//line home.gox:260
 		ds := fmt.Sprintf("%04d-%02d-%02d", year, month, dd)
 		cls := "cal-day"
 		if acts[ds] {
@@ -727,27 +715,27 @@ func (h homePage) dayCell(year, month, dd int, acts map[string]bool, todayStr st
 
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line home.gox:284
+//line home.gox:274
 			__e = __c.Set("class", cls); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line home.gox:285
+//line home.gox:275
 				__e = __c.Set("class", "cal-in"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("span"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:286
+//line home.gox:276
 					__e = __c.Any(dd); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("i"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:287
+//line home.gox:277
 					if acts[ds] {
-//line home.gox:287
+//line home.gox:277
 						__e = __c.Any(flameMark(12)); if __e != nil { return }
 					}
 				}
@@ -757,17 +745,17 @@ func (h homePage) dayCell(year, month, dd int, acts map[string]bool, todayStr st
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line home.gox:290
+//line home.gox:280
 }
 
 // cycleCell renders one of the 30 program days; sequential, looping each cycle.
 // Days ahead show how long they take, so the build-up and the lighter days
 // (green, found from the actual load) are visible right in the grid.
-//line home.gox:295
+//line home.gox:285
 func (h homePage) cycleCell(l i18n.Lang, d, current, sec int, light bool) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line home.gox:297
+//line home.gox:287
 		done := d < current
 		isCurrent := d == current
 		locked := d > current
@@ -785,20 +773,20 @@ func (h homePage) cycleCell(l i18n.Lang, d, current, sec int, light bool) gox.El
 			cls += " light"
 		}
 
-//line home.gox:315
+//line home.gox:305
 		__e = (doors.ALink{Model: path.Path{Page: path.Day, Day: d}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line home.gox:315
+//line home.gox:305
 				__e = __c.Set("class", cls); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:318
+//line home.gox:308
 				__e = __c.Any(d); if __e != nil { return }
 				__e = __c.Init("small"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:319
+//line home.gox:309
 					__e = __c.Any(i18n.Tf(l, "fmt.min", minutes(sec))); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -806,5 +794,5 @@ func (h homePage) cycleCell(l i18n.Lang, d, current, sec int, light bool) gox.El
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line home.gox:321
+//line home.gox:311
 }

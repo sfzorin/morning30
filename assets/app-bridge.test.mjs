@@ -62,3 +62,48 @@ test('an external entry with an allowed pathname does not handle Back', () => {
   page.history.pushState(null, '', 'https://morning.test/coach');
   assert.equal(page.clickBack('/ /program'), false);
 });
+
+test('Android export is offered only on the finished workout and never consumes a navigation tap', () => {
+  const local = new Map([['m30.health.pending', '[{"title":"older workout"}]']]);
+  const documentHandlers = new Map();
+  const windowClicks = [];
+  const exportLink = { classList: { remove(name) { assert.equal(name, 'hidden'); } } };
+  const location = { origin: 'https://morning.test', search: '?app=android', hash: '', href: 'https://morning.test/' };
+  const window = {
+    location,
+    addEventListener(name, handler) { if (name === 'click') windowClicks.push(handler); },
+    localStorage: {
+      setItem: (k, v) => local.set(k, v),
+      getItem: k => local.get(k) ?? null,
+      removeItem: k => local.delete(k),
+    },
+  };
+  const document = {
+    addEventListener: (name, handler) => documentHandlers.set(name, handler),
+    querySelector: selector => selector.includes('data-health-export') ? exportLink : null,
+  };
+  runInNewContext(script, { window, location, history: {}, document, URLSearchParams });
+  assert.equal(local.has('m30.health.pending'), false);
+  assert.equal(documentHandlers.has('click'), false);
+  const detail = { start: 1000, end: 61000, title: 'Mobility', kind: 'stretch' };
+  documentHandlers.get('m30:workout')({ detail: { ...detail, end: 1500 } });
+  assert.equal(exportLink.href, undefined);
+  documentHandlers.get('m30:workout')({ detail });
+  assert.match(exportLink.href, /^intent:\/\/health\?start=1000&end=61000&kind=stretch&title=Mobility#/);
+  assert.equal(location.href, 'https://morning.test/');
+
+  const route = { origin: location.origin, target: '', hasAttribute: () => false };
+  let hookStopped = false, browserDefaultPrevented = false;
+  const click = {
+    button: 0,
+    target: { closest: selector => selector.includes('data-d0c') ? route : null },
+    preventDefault() { browserDefaultPrevented = true; },
+    stopImmediatePropagation() { hookStopped = true; },
+  };
+  for (const handler of windowClicks) handler(click);
+  assert.equal(hookStopped, true);
+  assert.equal(browserDefaultPrevented, false);
+  hookStopped = false;
+  for (const handler of windowClicks) handler({ ...click, ctrlKey: true });
+  assert.equal(hookStopped, false);
+});

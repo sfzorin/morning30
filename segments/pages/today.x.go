@@ -447,29 +447,13 @@ func (t todayPage) replace(l i18n.Lang, st doors.Source[todayState], s todayStat
 			__e = __c.Set("class", "lib-head"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 //line today.gox:177
-			__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
+			__e = __c.Any(nestedBack(i18n.T(l, "nav.close"), func(ctx context.Context, _ doors.RequestAfter) {
 			st.Update(ctx, todayState{Where: s.Where})
-			return false
-		}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
-				ctx := __c.Context(); _ = ctx
-				__e = __c.Init("button"); if __e != nil { return }
-				{
-//line today.gox:180
-					__e = __c.Set("class", "lib-back"); if __e != nil { return }
-//line today.gox:180
-					__e = __c.Set("type", "button"); if __e != nil { return }
-//line today.gox:180
-					__e = __c.Set("aria-label", i18n.T(l, "nav.close")); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-//line today.gox:180
-					__e = __c.Any(icon("back", false)); if __e != nil { return }
-				}
-				__e = __c.Close(); if __e != nil { return }
-			return })); if __e != nil { return }
+		})); if __e != nil { return }
 			__e = __c.Init("h1"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line today.gox:181
+//line today.gox:180
 				__e = __c.Many(i18n.T(l, "today.replace"), ": ", cat.Name(l, s.Replace)); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
@@ -477,74 +461,74 @@ func (t todayPage) replace(l i18n.Lang, st doors.Source[todayState], s todayStat
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("h2"); if __e != nil { return }
 		{
-//line today.gox:183
+//line today.gox:182
 			__e = __c.Set("class", "lib-grp"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line today.gox:183
+//line today.gox:182
 			__e = __c.Any(i18n.T(l, "replace.where")); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line today.gox:184
+//line today.gox:183
 		__e = __c.Any(wherePicker(l, s.Where, func(ctx context.Context, w whereState) {
 		st.Update(ctx, todayState{Replace: s.Replace, Where: w})
 	})); if __e != nil { return }
-//line today.gox:187
+//line today.gox:186
 		if s.Err != "" {
 			__e = __c.Init("p"); if __e != nil { return }
 			{
-//line today.gox:188
+//line today.gox:187
 				__e = __c.Set("class", "err"); if __e != nil { return }
-//line today.gox:188
+//line today.gox:187
 				__e = __c.Set("role", "alert"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line today.gox:188
+//line today.gox:187
 				__e = __c.Any(i18n.T(l, s.Err)); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
-//line today.gox:190
+//line today.gox:189
 		for _, g := range groups {
-//line today.gox:191
+//line today.gox:190
 			if len(g.List) > 0 {
 				__e = __c.Init("h2"); if __e != nil { return }
 				{
-//line today.gox:192
+//line today.gox:191
 					__e = __c.Set("class", "lib-grp"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line today.gox:192
+//line today.gox:191
 					__e = __c.Any(i18n.T(l, g.Key)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line today.gox:193
+//line today.gox:192
 					__e = __c.Set("class", "lib-list"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line today.gox:194
+//line today.gox:193
 					for _, e := range g.List {
 						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line today.gox:195
+//line today.gox:194
 							__e = __c.Set("class", "lib-item"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line today.gox:196
+//line today.gox:195
 							if src := firstFrame(app.ExerciseFrames(cat, e.ID, fig)); src != "" {
 								__e = __c.InitVoid("img"); if __e != nil { return }
 								{
-//line today.gox:197
+//line today.gox:196
 									__e = __c.Set("class", "lib-thumb"); if __e != nil { return }
-//line today.gox:197
+//line today.gox:196
 									__e = __c.Set("loading", "lazy"); if __e != nil { return }
-//line today.gox:197
+//line today.gox:196
 									__e = __c.Set("src", src); if __e != nil { return }
-//line today.gox:197
+//line today.gox:196
 									__e = __c.Set("alt", ""); if __e != nil { return }
 								}
 								__e = __c.Submit(); if __e != nil { return }
 							} else  {
 								__e = __c.Init("span"); if __e != nil { return }
 								{
-//line today.gox:199
+//line today.gox:198
 									__e = __c.Set("class", "lib-thumb"); if __e != nil { return }
 									__e = __c.Submit(); if __e != nil { return }
 								}
@@ -552,14 +536,14 @@ func (t todayPage) replace(l i18n.Lang, st doors.Source[todayState], s todayStat
 							}
 							__e = __c.Init("span"); if __e != nil { return }
 							{
-//line today.gox:201
+//line today.gox:200
 								__e = __c.Set("class", "lib-item-name"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
-//line today.gox:201
+//line today.gox:200
 								__e = __c.Any(e.Name); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
-//line today.gox:202
+//line today.gox:201
 							__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 							days := s.Where.days(today)
 							if _, err := app.ReplaceInCurrent(t.sess.UserID, s.Replace, e.ID, days); err != nil {
@@ -572,12 +556,12 @@ func (t todayPage) replace(l i18n.Lang, st doors.Source[todayState], s todayStat
 								ctx := __c.Context(); _ = ctx
 								__e = __c.Init("button"); if __e != nil { return }
 								{
-//line today.gox:210
+//line today.gox:209
 									__e = __c.Set("class", "btn small"); if __e != nil { return }
-//line today.gox:210
+//line today.gox:209
 									__e = __c.Set("type", "button"); if __e != nil { return }
 									__e = __c.Submit(); if __e != nil { return }
-//line today.gox:210
+//line today.gox:209
 									__e = __c.Any(i18n.T(l, "replace.pick")); if __e != nil { return }
 								}
 								__e = __c.Close(); if __e != nil { return }
@@ -590,7 +574,7 @@ func (t todayPage) replace(l i18n.Lang, st doors.Source[todayState], s todayStat
 			}
 		}
 	return })
-//line today.gox:216
+//line today.gox:215
 }
 
 var _ = gox.Elem(nil)

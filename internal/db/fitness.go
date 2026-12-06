@@ -31,7 +31,7 @@ func (d *DB) WorkoutAudience(userID int64) (source string, child bool, age int, 
 type FitnessTest struct {
 	ID                                 int64
 	PushUps, Squats, PlankSec, PullUps int
-	Score                              int
+	Score                              int // -1 when no overall index was recorded
 	TakenAt                            time.Time
 }
 
@@ -87,10 +87,35 @@ func (d *DB) AddFitnessTest(userID int64, t FitnessTest) (int64, error) {
 	return res.LastInsertId()
 }
 
+// SetPendingFitnessScore keeps the first index calculated once the age is known.
+// Concurrent views of the same attempt receive the same stored index.
+func (d *DB) SetPendingFitnessScore(userID, testID int64, score int) (int, error) {
+	err := d.sql.QueryRow(`UPDATE fitness_tests SET score = CASE WHEN score < 0 THEN ? ELSE score END
+		WHERE user_id = ? AND id = ? RETURNING score`, score, userID, testID).Scan(&score)
+	return score, err
+}
+
+// Older releases recorded a numeric index even for a skipped exercise.
+const fitnessTestColumns = `SELECT id, push_ups, squats, plank_sec, pull_ups,
+	CASE WHEN min(push_ups, squats, plank_sec, pull_ups) >= 0 THEN score ELSE -1 END, taken_at
+	FROM fitness_tests`
+
 // FitnessTests returns the user's latest self-tests, newest first.
 func (d *DB) FitnessTests(userID int64, limit int) ([]FitnessTest, error) {
-	rows, err := d.sql.Query(`SELECT id, push_ups, squats, plank_sec, pull_ups, score, taken_at FROM fitness_tests
-		WHERE user_id = ? ORDER BY id DESC LIMIT ?`, userID, limit)
+	return d.fitnessTests(fitnessTestColumns+` WHERE user_id = ? ORDER BY id DESC LIMIT ?`, userID, limit)
+}
+
+// FitnessSummary returns the latest attempt and the most recent earlier attempt
+// with all four measurements. Both come from the same snapshot.
+func (d *DB) FitnessSummary(userID int64) ([]FitnessTest, error) {
+	return d.fitnessTests(fitnessTestColumns+` WHERE user_id = ? AND (
+		id = (SELECT max(id) FROM fitness_tests WHERE user_id = ?)
+		OR min(push_ups, squats, plank_sec, pull_ups) >= 0
+	) ORDER BY id DESC LIMIT 2`, userID, userID)
+}
+
+func (d *DB) fitnessTests(query string, args ...any) ([]FitnessTest, error) {
+	rows, err := d.sql.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}

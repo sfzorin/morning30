@@ -174,10 +174,9 @@ elem (t todayPage) replace(l i18n.Lang, st doors.Source[todayState], s todayStat
 		today := app.CurrentDay(t.sess.UserID)
 	}
 	<div class="lib-head">
-		~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
+		~(nestedBack(i18n.T(l, "nav.close"), func(ctx context.Context, _ doors.RequestAfter) {
 			st.Update(ctx, todayState{Where: s.Where})
-			return false
-		}} <button class="lib-back" type="button" aria-label=(i18n.T(l, "nav.close"))>~(icon("back", false))</button>
+		}))
 		<h1>~(i18n.T(l, "today.replace"), ": ", cat.Name(l, s.Replace))</h1>
 	</div>
 	<h2 class="lib-grp">~(i18n.T(l, "replace.where"))</h2>

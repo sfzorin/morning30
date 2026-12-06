@@ -80,9 +80,16 @@ type card struct {
 }
 
 type dayRow struct {
-	Label, Minutes string // "Day 3", "≈ 14 min"
+	Number         int
+	Label, Minutes string
 	Light          bool
-	Items          []string
+	Phases         []dayPhase
+}
+
+type dayPhase struct {
+	Slot  content.Slot
+	Label string
+	Items []string
 }
 
 type page struct {
@@ -103,7 +110,7 @@ type page struct {
 
 var uiKeys = []string{
 	"app.name", "home.courses", "home.day", "home.min", "landing.intro", "landing.how", "landing.start",
-	"landing.start_note", "landing.plan", "landing.plan_note", "landing.light", "landing.all", "landing.a_day",
+	"landing.start_note", "landing.plan", "landing.light", "landing.all", "landing.a_day",
 }
 
 func base(l i18n.Lang, path func(string) string) page {
@@ -174,11 +181,28 @@ func coursePage(l i18n.Lang, c content.Course) page {
 	p.Desc = c.AboutIn(string(l))
 	p.Lead = p.Desc
 	p.Minutes = span(l, r)
+	exercises := catalog.New("")
+	names := make(map[string]string)
 	for _, d := range r.Days {
-		row := dayRow{Label: i18n.Tf(l, "fmt.day", d.Day), Light: content.IsRecoveryDay(d.Day),
-			Minutes: "≈ " + i18n.Tf(l, "fmt.min", minutes(r.Workout(d.Day, 0, pageRests).EstSec))}
-		for _, it := range d.Items {
-			row.Items = append(row.Items, dose(l, it))
+		w := r.Workout(d.Day, 0, pageRests)
+		row := dayRow{Number: d.Day, Label: i18n.Tf(l, "fmt.day", d.Day), Light: content.IsRecoveryDay(d.Day),
+			Minutes: "≈ " + i18n.Tf(l, "fmt.min", minutes(w.EstSec))}
+		for _, it := range w.Items {
+			if it.Round > 1 {
+				continue // repeated rounds use the same stations; show the count in the phase heading
+			}
+			if len(row.Phases) == 0 || row.Phases[len(row.Phases)-1].Slot != it.Slot {
+				label := i18n.T(l, "workout."+string(it.Slot))
+				if it.Slot == content.Main {
+					label += " · " + i18n.Tn(l, "fmt.rounds", content.MainRounds)
+				}
+				row.Phases = append(row.Phases, dayPhase{Slot: it.Slot, Label: label})
+			}
+			if _, ok := names[it.ExerciseID]; !ok {
+				names[it.ExerciseID] = exercises.Name(l, it.ExerciseID)
+			}
+			phase := &row.Phases[len(row.Phases)-1]
+			phase.Items = append(phase.Items, dose(l, names[it.ExerciseID], it))
 		}
 		p.Days = append(p.Days, row)
 	}
@@ -217,19 +241,14 @@ func jsonLD(v any) template.JS {
 }
 
 // dose formats one station, e.g. "Forearm plank · 20 sec" or "Push-ups × 6".
-func dose(l i18n.Lang, it content.RItem) string {
-	name := it.ID
-	if doc, ok := catalog.Builtin(it.ID); ok {
-		if loc, ok := doc.Content[string(l)]; ok && loc.Name != "" {
-			name = loc.Name
-		} else if loc, ok := doc.Content["en"]; ok && loc.Name != "" {
-			name = loc.Name
-		}
-	}
+func dose(l i18n.Lang, name string, it content.Item) string {
 	var s string
-	if it.Unit == content.Seconds {
+	switch it.Unit {
+	case content.Seconds:
 		s = name + " · " + i18n.Tf(l, "fmt.sec", it.Value)
-	} else {
+	case content.Breaths:
+		s = name + " · " + i18n.Tn(l, "fmt.breaths", it.Value)
+	default:
 		s = fmt.Sprintf("%s × %d", name, it.Value)
 	}
 	if it.PerSide {
@@ -293,12 +312,18 @@ h2{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.5p
 .card small{display:block;color:var(--muted);margin-top:4px}
 .card p{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .days{list-style:none;margin:0;padding:0}
-.days li{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
-.days .head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.days>li{background:var(--card);border-radius:12px;margin-bottom:8px}
+.days summary{display:list-item;padding:13px 14px;cursor:pointer}
+.days summary::marker{color:var(--accent)}
+.days summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+.days .head{display:inline-flex;justify-content:space-between;gap:8px;align-items:baseline;width:calc(100% - 1.5em)}
 .days .n{font-weight:700}
 .days .light{color:var(--ok);font-size:13px;font-weight:600}
 .days .min{color:var(--muted);font-size:13px;white-space:nowrap}
-.days .items{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.days .phases{padding:0 16px 14px}
+.phases h3{margin:0;padding:12px 0 4px;font-size:15px;border-top:1px solid var(--line)}
+.phases ul{font-size:15px;margin:0 0 6px;padding-inline-start:1.3em}
+.phases li{padding-block:2px}
 </style>
 </head>
 <body>
@@ -316,12 +341,12 @@ h2{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.5p
 <a class="cta" href="/">{{.T.landing_start}}</a>
 <p class="muted">{{.T.landing_start_note}}</p>
 <h2>{{.T.landing_plan}}</h2>
-<p class="muted">{{.T.landing_plan_note}}</p>
 <ol class="days">
-{{range .Days}}<li>
-<div class="head"><span class="n">{{.Label}}{{if .Light}} <span class="light">· {{$.T.landing_light}}</span>{{end}}</span><span class="min">{{.Minutes}}</span></div>
-<p class="items">{{range $i, $it := .Items}}{{if $i}}, {{end}}{{$it}}{{end}}</p>
-</li>
+{{range .Days}}<li><details{{if eq .Number 1}} open{{end}}>
+<summary><span class="head"><span class="n">{{.Label}}{{if .Light}} <span class="light">· {{$.T.landing_light}}</span>{{end}}</span><span class="min">{{.Minutes}}</span></span></summary>
+<div class="phases" id="day-{{.Number}}">{{range .Phases}}
+<h3>{{.Label}}</h3><ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>{{end}}</div>
+</details></li>
 {{end}}</ol>
 <a class="cta" href="/">{{.T.landing_start}}</a>
 <h2>{{.T.landing_all}}</h2>

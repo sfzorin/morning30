@@ -101,12 +101,12 @@ elem (c coachPage) Main() {
 		l := i18n.Lang(c.sess.Lang)
 		c.access = doors.NewSource(c.eligibility())
 	}
-	<title>~(i18n.T(l, "coach.title"))</title>
+	<title>~(i18n.T(l, coachTitleKey(c.access.Get())))</title>
 	<main class="screen coach">
 		<div class="lib-head">
 			~>doors.ALink{Model: path.Path{Page: path.Program}} <a class="lib-back" data-back-paths="/ /program" aria-label=(i18n.T(l, "workout.prev"))>~(icon("back", false))</a>
 			<div>
-				<h1>~(i18n.T(l, "coach.title"))</h1>
+				<h1>~(c.access.Bind(elem(access app.WorkoutEligibility) { ~(i18n.T(l, coachTitleKey(access))) }))</h1>
 				<p class="coach-sub">~(app.ProgramTitle(c.sess.UserID, c.sess.Lang))</p>
 			</div>
 		</div>
@@ -127,10 +127,16 @@ elem (c coachPage) Main() {
 }
 
 func (c coachPage) eligibility() app.WorkoutEligibility {
-	if !c.cfg.Enabled() {
+	access := app.WorkoutAccess(c.sess.UserID)
+	if !coach.ParentContext(access) && !c.cfg.Enabled() {
 		return app.WorkoutUnavailable
 	}
-	return app.WorkoutAccess(c.sess.UserID)
+	return access
+}
+
+func coachTitleKey(access app.WorkoutEligibility) string {
+	if coach.ParentContext(access) { return "coach.parent_title" }
+	return "coach.title"
 }
 
 elem (c coachPage) accessNotice(l i18n.Lang, access app.WorkoutEligibility) {
@@ -148,13 +154,8 @@ elem (c coachPage) accessNotice(l i18n.Lang, access app.WorkoutEligibility) {
 			}))
 			<button class="btn primary" type="submit">~(i18n.T(l, "home.continue"))</button>
 		</form>
-	} else if access == app.WorkoutKidsProgram {
-		<div class="coach-permission">
-			<p>~(i18n.T(l, "coach.kids_program"))</p>
-			~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="courses-link">~(i18n.T(l, "programs.title"))</a>
-		</div>
-	} else if access == app.WorkoutChildProfile {
-		<div class="coach-permission"><p>~(i18n.T(l, "coach.adults_only"))</p></div>
+	} else if coach.ParentContext(access) {
+		~(c.parentCoach(l))
 	} else {
 		<div class="coach-permission"><p>~(i18n.T(l, "coach.off"))</p></div>
 	})
@@ -445,6 +446,146 @@ func (c coachPage) undo(view doors.Source[coachView], id int64) func(context.Con
 			v.Err = "coach.error"
 		}
 		view.Update(ctx, v)
+		return false
+	}
+}
+
+type parentCoachView struct {
+	Open, Pending bool
+	Index int
+	Workout *coach.ParentWorkout
+	Preview *coach.ParentProposal
+	Message string
+}
+
+func parentWorkoutView(uid int64, l i18n.Lang) parentCoachView {
+	w, err := coach.LoadParentWorkout(uid, l)
+	v := parentCoachView{Open: true, Index: -1, Workout: w}
+	if err == coach.ErrParentCourse {
+		v.Message = "coach.parent_kids"
+	} else if err != nil {
+		v.Message = "coach.error"
+	}
+	return v
+}
+
+func (c coachPage) openParentCoach(l i18n.Lang, st doors.Source[parentCoachView]) func(context.Context, doors.RequestPointer) bool {
+	return func(ctx context.Context, _ doors.RequestPointer) bool {
+		if access := c.eligibility(); !coach.ParentContext(access) {
+			c.access.Update(ctx, access)
+			return false
+		}
+		st.Update(ctx, parentWorkoutView(c.sess.UserID, l))
+		return false
+	}
+}
+
+elem (c coachPage) parentCoach(l i18n.Lang) {
+	~{
+		st := doors.NewSource(parentCoachView{})
+	}
+	~(st.Bind(elem(v parentCoachView) {
+		~(if !v.Open {
+			<div class="coach-permission">
+				<p>~(i18n.T(l, "coach.parent_intro"))</p>
+				~>doors.AClick{On: c.openParentCoach(l, st)} <button class="btn primary" type="button">~(i18n.T(l, "coach.parent_open"))</button>
+			</div>
+		} else if v.Workout == nil {
+			<div class="coach-permission">
+				<p>~(i18n.T(l, v.Message))</p>
+				~>doors.ALink{Model: path.Path{Page: path.Programs, From: "kids"}} <a class="courses-link">~(i18n.T(l, "cat.kids"))</a>
+			</div>
+		} else {
+			<div class="coach-permission">
+				<h2>~(i18n.Tf(l, "fmt.day", v.Workout.Day)) · ~(i18n.T(l, "workout.main"))</h2>
+				~(if v.Message != "" { <p role="status">~(i18n.T(l, v.Message))</p> })
+				~(if v.Index == -1 {
+					<p>~(i18n.T(l, "coach.parent_exercise"))</p>
+					~(for i, item := range v.Workout.Items {
+						~>doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
+							st.Update(ctx, parentCoachView{Open: true, Workout: v.Workout, Index: i})
+							return false
+						}} <button class="btn" type="button">~(parentExerciseLabel(l, item))</button>
+					})
+				} else if v.Pending {
+					<p role="status">~(i18n.T(l, "coach.thinking"))</p>
+				} else {
+					~{
+						item := v.Workout.Items[v.Index]
+					}
+					~(if v.Preview != nil {
+						<p>~(parentExerciseLabel(l, v.Preview.From)) ~(icon("to", false)) ~(parentExerciseLabel(l, v.Preview.To))</p>
+						~>doors.AClick{On: c.applyParentChange(l, st, v.Preview)} <button class="btn primary" type="button">~(i18n.T(l, "coach.parent_apply"))</button>
+					} else {
+						<p><strong>~(parentExerciseLabel(l, item))</strong></p>
+						~(if item.CanReduce {
+							<p>~(i18n.T(l, "coach.parent_local"))</p>
+							~>doors.AClick{On: c.parentSuggestion(l, st, v, coach.ParentReduce)} <button class="btn" type="button">~(i18n.T(l, "coach.parent_less"))</button>
+						})
+						~(if item.CanLighten || item.CanAvoidJumps {
+							~(if c.cfg.Enabled() { <p>~(i18n.Tf(l, "coach.parent_ai", c.cfg.Recipients()))</p> })
+							~(if item.CanLighten {
+								~>doors.AClick{On: c.parentSuggestion(l, st, v, coach.ParentLighter)} <button class="btn" type="button">~(i18n.T(l, "coach.parent_easier"))</button>
+							})
+							~(if item.CanAvoidJumps {
+								~>doors.AClick{On: c.parentSuggestion(l, st, v, coach.ParentNoJumps)} <button class="btn" type="button">~(i18n.T(l, "coach.parent_no_jumps"))</button>
+							})
+						})
+						~(if !item.CanReduce && !item.CanLighten && !item.CanAvoidJumps { <p>~(i18n.T(l, "coach.parent_empty"))</p> })
+					})
+					~>doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
+						st.Update(ctx, parentWorkoutView(c.sess.UserID, l))
+						return false
+					}} <button class="btn" type="button">~(i18n.T(l, "settings.cancel"))</button>
+				})
+			</div>
+		})
+	}))
+}
+
+func parentExerciseLabel(l i18n.Lang, item coach.ParentItem) string {
+	return item.Name + " · " + doseLabel(l, string(item.Unit), item.Value, item.PerSide)
+}
+
+func (c coachPage) parentSuggestion(l i18n.Lang, st doors.Source[parentCoachView], v parentCoachView, goal coach.ParentGoal) func(context.Context, doors.RequestPointer) bool {
+	return func(ctx context.Context, _ doors.RequestPointer) bool {
+		if v != st.Get() || !v.Open || v.Pending { return false }
+		v.Pending, v.Message = true, ""
+		st.Update(ctx, v)
+		bg := doors.InstanceContext(ctx)
+		go func() {
+			p, err := v.Workout.Suggest(bg, c.cfg, c.sess.UserID, l, v.Index, goal)
+			v.Pending = false
+			switch err {
+			case nil:
+				v.Preview = p
+			case coach.ErrParentChanged:
+				v = parentWorkoutView(c.sess.UserID, l)
+				if v.Workout != nil { v.Message = "coach.parent_changed" }
+			case coach.ErrParentOption:
+				v.Message = "coach.parent_empty"
+			default:
+				v.Message = "coach.error"
+			}
+			<-st.XUpdate(bg, v)
+		}()
+		return false
+	}
+}
+
+func (c coachPage) applyParentChange(l i18n.Lang, st doors.Source[parentCoachView], p *coach.ParentProposal) func(context.Context, doors.RequestPointer) bool {
+	return func(ctx context.Context, _ doors.RequestPointer) bool {
+		if v := st.Get(); !v.Open || v.Preview != p { return false }
+		err := p.Apply(c.sess.UserID)
+		v := parentWorkoutView(c.sess.UserID, l)
+		if v.Workout != nil {
+			switch err {
+			case nil: v.Message = "coach.parent_saved"
+			case coach.ErrParentChanged: v.Message = "coach.parent_changed"
+			default: v.Message = "settings.save_failed"
+			}
+		}
+		st.Update(ctx, v)
 		return false
 	}
 }

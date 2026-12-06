@@ -27,6 +27,51 @@ type SelectedProgram struct {
 	AddedAt  string `json:"addedAt"`
 }
 
+// ActiveProgramRevision binds a preview to the exact program, day, difficulty
+// and exercise definitions the parent saw. These fields stay on the server.
+type ActiveProgramRevision struct {
+	ID                               int64
+	Source, Program, CustomExercises string
+	Position, Level, Epoch           int
+}
+
+func (d *DB) ActiveRevision(userID int64) (rev ActiveProgramRevision, err error) {
+	err = d.sql.QueryRow(`SELECT u.current_selected, COALESCE(p.source, ''), u.program_json,
+		u.custom_exercises, u.position, u.level, u.program_epoch FROM users u
+		LEFT JOIN selected_programs p ON p.id = u.current_selected AND p.user_id = u.id
+		WHERE u.id = ?`, userID).Scan(&rev.ID, &rev.Source, &rev.Program, &rev.CustomExercises,
+		&rev.Position, &rev.Level, &rev.Epoch)
+	return
+}
+
+// SavePreviewedProgram edits only the selected program, provided a workout
+// completion, program switch or other editor hasn't invalidated the preview.
+func (d *DB) SavePreviewedProgram(userID int64, rev ActiveProgramRevision, next string) (bool, error) {
+	tx, err := d.sql.Begin()
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(`UPDATE users SET program_json = ? WHERE id = ?
+		AND current_selected = ? AND program_json = ? AND custom_exercises = ?
+		AND position = ? AND level = ? AND program_epoch = ?
+		AND EXISTS (SELECT 1 FROM selected_programs WHERE id = ? AND user_id = ? AND source = ?)`,
+		next, userID, rev.ID, rev.Program, rev.CustomExercises, rev.Position, rev.Level, rev.Epoch,
+		rev.ID, userID, rev.Source)
+	if err != nil {
+		return false, err
+	}
+	count, err := res.RowsAffected()
+	if err != nil || count != 1 {
+		return false, err
+	}
+	if _, err = tx.Exec(`UPDATE selected_programs SET program_json = ? WHERE id = ? AND user_id = ?`,
+		next, rev.ID, userID); err != nil {
+		return false, err
+	}
+	return true, tx.Commit()
+}
+
 // ProgramEpoch counts program switches. It is part of the key that resumes an
 // interrupted workout, so switching away makes that workout stale for good,
 // even after switching back.

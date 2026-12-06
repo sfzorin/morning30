@@ -312,7 +312,7 @@ func (w workoutPage) Main() gox.Elem {
 		payload := w.playerData()
 		// The last day of the 30-day course offers the fitness test again.
 		courseEnd := w.clampDay() == content.TotalDays
-		startFitness, _, hadTest, _ := app.LatestFitness(w.sess.UserID)
+		startIndex, hadTest := app.LatestFitnessIndex(w.sess.UserID)
 		homeClass := "btn primary back-home"
 		if courseEnd {
 			homeClass = "btn back-home"
@@ -803,7 +803,7 @@ func (w workoutPage) Main() gox.Elem {
 							__e = __c.Set("class", "done-start"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 //line workout.gox:399
-							__e = __c.Any(i18n.Tf(l, "fitness.start_index", startFitness.Index)); if __e != nil { return }
+							__e = __c.Any(i18n.Tf(l, "fitness.start_index", startIndex)); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					}
@@ -832,16 +832,26 @@ func (w workoutPage) Main() gox.Elem {
 						__e = __c.Any(i18n.T(l, "done.back_home")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
+					__e = __c.Init("a"); if __e != nil { return }
+					{
+//line workout.gox:405
+						__e = __c.Set("class", "btn hidden"); if __e != nil { return }
+						__e = __c.Set("data-health-export", true); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+//line workout.gox:405
+						__e = __c.Any(i18n.T(l, "done.health_connect")); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("script"); if __e != nil { return }
 			{
-//line workout.gox:409
+//line workout.gox:410
 				__e = __c.Set("src", assets.PersistentPlayer()); if __e != nil { return }
 				__e = __c.Set("inline", true); if __e != nil { return }
-//line workout.gox:411
+//line workout.gox:412
 				__e = __c.Set("data:payload", payload); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Raw(""); if __e != nil { return }
@@ -850,5 +860,5 @@ func (w workoutPage) Main() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line workout.gox:414
+//line workout.gox:415
 }

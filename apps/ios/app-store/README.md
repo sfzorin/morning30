@@ -90,6 +90,8 @@ Choose a daily reminder in Settings. With your permission, a completed personal 
 >
 > To try a guest workout, tap “Log out” in Settings, then “Continue without signing up”. If the optional fitness profile appears, tap “Skip”. Tap “Start” on the home screen to open the workout player with exercise cues and a timer. In Settings, choose a time under “Reminder” to test local notifications.
 >
+> In a Kids program, open the coach from the home screen and tap “Open the coach for parents”. Select an exercise, choose a change, then tap “Apply to this day”. The next workout shows the updated exercise. The replacement service receives a preset goal and public catalog options. The child’s profile and workout history stay in morning30.
+>
 > On a supported device, complete an adult workout lasting at least one minute to see the optional Apple Health permission for Workouts. Health export is disabled for child profiles and children’s programs. To test account deletion, use the guest profile, open Settings, tap “Delete account”, then “Yes, delete”. This removes that profile and its training data.
 
 ## App Privacy

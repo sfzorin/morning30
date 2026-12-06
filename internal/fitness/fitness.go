@@ -4,7 +4,7 @@
 //
 // Each test is compared with a typical result for the person's age and sex:
 // the typical result scores 50 points, twice that scores 100. The index is the
-// average over the tests that were done. The reference values are rounded
+// average of the four results. The reference values are rounded
 // figures from common fitness-test tables; they set a starting load, they are
 // not a medical assessment.
 package fitness
@@ -48,6 +48,9 @@ func (p Profile) Has(c string) bool {
 // Female reports whether the norms for women and girls apply.
 func (p Profile) Female() bool { return p.Sex == "f" || p.Sex == "g" }
 
+// HasAge reports whether the profile contains a usable age.
+func (p Profile) HasAge() bool { return p.Age >= 3 && p.Age <= 110 }
+
 // Results of one test. A negative value means the test was skipped.
 type Results struct {
 	PushUps  int `json:"pushUps"`
@@ -56,10 +59,26 @@ type Results struct {
 	PullUps  int `json:"pullUps"`
 }
 
-// Done reports whether at least one test has a result.
-func (r Results) Done() bool {
-	return r.PushUps >= 0 || r.Squats >= 0 || r.PlankSec >= 0 || r.PullUps >= 0
+const (
+	MaxPushUps  = 200
+	MaxSquats   = 150
+	MaxPlankSec = 1200
+	MaxPullUps  = 100
+)
+
+// Count is the number of exercises with a recorded result, including zero.
+func (r Results) Count() int {
+	count := 0
+	for _, result := range [...]int{r.PushUps, r.Squats, r.PlankSec, r.PullUps} {
+		if result >= 0 {
+			count++
+		}
+	}
+	return count
 }
+
+// Done reports whether at least one exercise has a recorded result.
+func (r Results) Done() bool { return r.Count() > 0 }
 
 // Clamp keeps results in a sane range (a typo must not give 100 points).
 func (r Results) Clamp() Results {
@@ -72,7 +91,8 @@ func (r Results) Clamp() Results {
 		}
 		return v
 	}
-	return Results{PushUps: c(r.PushUps, 200), Squats: c(r.Squats, 150), PlankSec: c(r.PlankSec, 1200), PullUps: c(r.PullUps, 100)}
+	return Results{PushUps: c(r.PushUps, MaxPushUps), Squats: c(r.Squats, MaxSquats),
+		PlankSec: c(r.PlankSec, MaxPlankSec), PullUps: c(r.PullUps, MaxPullUps)}
 }
 
 // norm is the typical result in each test for one age band and sex.
@@ -89,7 +109,7 @@ var (
 
 func (p Profile) norm() norm {
 	if p.Child {
-		band := 1 // unknown age: the middle band
+		band := 1
 		switch {
 		case p.Age > 0 && p.Age <= 9:
 			band = 0
@@ -101,7 +121,7 @@ func (p Profile) norm() norm {
 		}
 		return boyNorms[band]
 	}
-	band := 1 // unknown age: 30–39
+	band := 1
 	switch {
 	case p.Age > 0 && p.Age < 30:
 		band = 0
@@ -118,31 +138,19 @@ func (p Profile) norm() norm {
 	return menNorms[band]
 }
 
-func points(v int, typical float64) (float64, bool) {
-	if v < 0 {
-		return 0, false
-	}
-	return math.Min(100, 50*float64(v)/typical), true
+func points(v int, typical float64) float64 {
+	return math.Min(100, 50*float64(v)/typical)
 }
 
-// Index scores the results from 0 to 100; ok is false when no test was done.
+// Index scores four measured exercises from 0 to 100 using the person's age band.
 func Index(p Profile, r Results) (index int, ok bool) {
-	n := p.norm()
-	r = r.Clamp()
-	sum, count := 0.0, 0
-	for _, t := range []struct {
-		v int
-		n float64
-	}{{r.PushUps, n.push}, {r.Squats, n.squat}, {r.PlankSec, n.plank}, {r.PullUps, n.pull}} {
-		if pts, done := points(t.v, t.n); done {
-			sum += pts
-			count++
-		}
-	}
-	if count == 0 {
+	if !p.HasAge() || r.Count() != 4 {
 		return 0, false
 	}
-	return int(math.Round(sum / float64(count))), true
+	n := p.norm()
+	sum := points(r.PushUps, n.push) + points(r.Squats, n.squat) +
+		points(r.PlankSec, n.plank) + points(r.PullUps, n.pull)
+	return int(math.Round(sum / 4)), true
 }
 
 // Level names for an index: "low", "fair", "good", "great".

@@ -71,7 +71,7 @@
   }
   // ---- Finished workouts → Apple Health (iOS) / Health Connect (Android) ----
   // player.js fires "m30:workout" when a workout ends. Each workout is sent once.
-  var SENT = "m30.health.sent", PENDING = "m30.health.pending";
+  var SENT = "m30.health.sent";
   function readList(key) {
     try { var v = JSON.parse(window.localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; }
   }
@@ -96,23 +96,23 @@
   function listenForWorkouts(app) {
     if (window.__m30Health) return; // the bridge can load more than once
     window.__m30Health = true;
-    // Android opens the app through an intent:// link, which Chrome allows only
-    // right after a tap: send now if the workout ended with a tap, else on the next one.
-    function flush(ev) {
-      var pending = readList(PENDING);
-      if (!pending.length) return;
-      writeList(PENDING, []);
-      var link = ev && ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
-      if (link && ev.type === "click") {
-        ev.preventDefault();
-        setTimeout(function () { window.location.href = link.href; }, 700);
-      }
-      window.location.href = healthURL(pending[pending.length - 1]);
+    if (app.platform === "android") {
+      // Older versions saved unsent exports on this device without an account ID.
+      try { window.localStorage.removeItem("m30.health.pending"); } catch (_) {}
     }
-    if (app.platform === "android") document.addEventListener("click", flush, true);
     document.addEventListener("m30:workout", function (e) {
       var w = workoutOf(e.detail);
       if (w.end - w.start < 60000) return; // skipped through: not a workout worth recording
+      if (app.platform === "android") {
+        // Only the explicit export tap opens Health Connect. The native app
+        // uses the workout start as its record ID, so a retry is safe.
+        var link = document.querySelector(".done-overlay [data-health-export]");
+        if (link) {
+          link.href = healthURL(w);
+          link.classList.remove("hidden");
+        }
+        return;
+      }
       var sent = readList(SENT);
       if (sent.indexOf(w.id) >= 0) return;
       sent.push(w.id);
@@ -120,12 +120,6 @@
       if (app.platform === "ios" && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.morning30) {
         window.webkit.messageHandlers.morning30.postMessage({ type: "workout", start: w.start, end: w.end, title: w.title, kind: w.kind });
         return;
-      }
-      if (app.platform === "android") {
-        var pending = readList(PENDING);
-        pending.push(w);
-        writeList(PENDING, pending);
-        if (navigator.userActivation && navigator.userActivation.isActive) flush(null);
       }
     });
   }
@@ -150,6 +144,20 @@
 
   var app = load();
   if (!app) return;
+  if (app.platform === "android" && !window.__m30AndroidLinks) {
+    window.__m30AndroidLinks = true;
+    // On route links Doors pushes the URL before its server hook has updated the
+    // screen. If the connection was suspended, the URL can already match while
+    // the old screen is still visible, so tapping again does nothing. In the
+    // Android app let Chrome load the link and own the corresponding Back entry.
+    window.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest && event.target.closest("a[data-d0c][href^='/']");
+      if (link && link.origin === location.origin && !link.target && !link.hasAttribute("download")) {
+        event.stopImmediatePropagation();
+      }
+    }, true);
+  }
   listenForWorkouts(app);
   var row = document.querySelector("[data-app-reminder]");
   if (!row) return;

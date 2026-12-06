@@ -128,7 +128,7 @@ elem (h homePage) Main() {
 			})
 		</section>
 		<script src=(assets.WorkoutHome()) inline data:resume=(resumeData)></script>
-		~(if coach.FromEnv().Enabled() {
+		~(if coach.FromEnv().Enabled() || coach.ParentContext(app.WorkoutAccess(h.sess.UserID)) {
 			~>doors.ALink{Model: path.Path{Page: path.Coach}} <a class="coach-fab" aria-label=(i18n.T(l, "coach.title"))>~(icon("sparkles", false))</a>
 		})
 	</main>
@@ -162,10 +162,10 @@ elem (h homePage) programs(selected []app.SelectedView) {
 						p, _ := content.ReadyByKey(key)
 						first, peak := content.MinutesSpan(p.Build())
 					}
-					~>doors.AClick{On: h.pickReady(key)} <button class=(courseClass(key == current)) type="button">
+					~>doors.ALink{Model: path.Path{Page: path.Programs, From: "home", Course: key}} <a class=(courseClass(key == current))>
 						<span class="course-title">~(p.TitleIn(h.sess.Lang))</span>
 						<span class="course-meta">~(i18n.Tf(l, "fmt.min_range", first, peak))</span>
-					</button>
+					</a>
 				})
 			</div>
 		</section>
@@ -198,16 +198,6 @@ func courseClass(on bool) string {
 		return "course-card on"
 	}
 	return "course-card"
-}
-
-// pickReady switches to a ready program and reloads the home screen.
-func (h homePage) pickReady(key string) func(context.Context, doors.RequestPointer) bool {
-	return func(ctx context.Context, r doors.RequestPointer) bool {
-		if app.SelectReady(h.sess.UserID, key, h.sess.Lang) == nil {
-			_ = r.After(doors.ActionLocationReload{})
-		}
-		return false
-	}
 }
 
 // pickSelected switches to one of the user's selected programs.

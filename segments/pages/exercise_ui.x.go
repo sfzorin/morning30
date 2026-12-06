@@ -223,8 +223,49 @@ func wherePicker(l i18n.Lang, w whereState, update func(context.Context, whereSt
 }
 
 // toTop shows a newly opened view from its start.
-func toTop(r doors.RequestPointer) {
+func toTop(r doors.RequestAfter) {
 	_ = r.After(doors.ActionScroll{Selector: "main", Options: map[string]any{"block": "start"}})
+}
+
+// A nested screen has no separate URL. Preserve its parent view while the
+// server still has it, or load the page's list if that view has expired.
+//line exercise_ui.gox:116
+func nestedBack(label string, back func(context.Context, doors.RequestAfter)) gox.Elem {
+	return gox.Elem(func(__c gox.Cursor) (__e error) {
+		ctx := __c.Context(); _ = ctx
+		__e = __c.Init("a"); if __e != nil { return }
+		{
+//line exercise_ui.gox:117
+			__e = __c.Set("id", "nested-back"); if __e != nil { return }
+//line exercise_ui.gox:117
+			__e = __c.Set("class", "lib-back"); if __e != nil { return }
+//line exercise_ui.gox:117
+			__e = __c.Set("href", ""); if __e != nil { return }
+//line exercise_ui.gox:117
+			__e = __c.Set("aria-label", label); if __e != nil { return }
+			__e = __c.Submit(); if __e != nil { return }
+//line exercise_ui.gox:117
+			__e = __c.Any(icon("back", false)); if __e != nil { return }
+		}
+		__e = __c.Close(); if __e != nil { return }
+//line exercise_ui.gox:118
+		__e = (doors.AHook[struct{}]{
+		Name: "back",
+		On: func(ctx context.Context, r doors.RequestHook[struct{}]) (any, bool) {
+			back(ctx, r)
+			return nil, false
+		},
+	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+			ctx := __c.Context(); _ = ctx
+			__e = __c.Init("script"); if __e != nil { return }
+			{
+				__e = __c.Submit(); if __e != nil { return }
+				__e = __c.Raw("const link = document.getElementById(\"nested-back\")\n\t\tconst lifetime = new AbortController()\n\t\t$sys.clean(() => lifetime.abort())\n\t\tlet pending = false\n\t\tfunction whenOnline(action) {\n\t\t\tconst run = () => { if (link.isConnected && !lifetime.signal.aborted) action() }\n\t\t\tif (navigator.onLine) run()\n\t\t\telse window.addEventListener(\"online\", run, {once: true, signal: lifetime.signal})\n\t\t}\n\t\tasync function go(retry) {\n\t\t\ttry {\n\t\t\t\tawait $hook(\"back\", {})\n\t\t\t} catch (error) {\n\t\t\t\tif (retry && (error.kind === \"network\" || error.kind === \"server\")) {\n\t\t\t\t\twhenOnline(() => go(false))\n\t\t\t\t} else {\n\t\t\t\t\twhenOnline(() => location.reload())\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tlink.addEventListener(\"click\", event => {\n\t\t\tif (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return\n\t\t\tevent.preventDefault()\n\t\t\tif (pending) return\n\t\t\tpending = true\n\t\t\tlink.setAttribute(\"aria-busy\", \"true\")\n\t\t\twhenOnline(() => go(true))\n\t\t}, {signal: lifetime.signal})"); if __e != nil { return }
+			}
+			__e = __c.Close(); if __e != nil { return }
+		return })); if __e != nil { return }
+	return })
+//line exercise_ui.gox:154
 }
 
 func segClass(on bool) string {
@@ -245,106 +286,90 @@ type exerciseCard struct {
 	onAdd  func(context.Context)
 }
 
-//line exercise_ui.gox:132
+//line exercise_ui.gox:174
 func (c exerciseCard) Main() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line exercise_ui.gox:134
+//line exercise_ui.gox:176
 		l := i18n.Lang(c.lang)
 		cat := app.UserCatalog(c.userID)
 		d, _ := cat.Detail(l, c.id)
 
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line exercise_ui.gox:138
+//line exercise_ui.gox:180
 			__e = __c.Set("class", "lib-head"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:139
-			__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
+//line exercise_ui.gox:181
+			__e = __c.Any(nestedBack(i18n.T(l, "nav.close"), func(ctx context.Context, _ doors.RequestAfter) {
 			c.onBack(ctx)
-			return false
-		}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
-				ctx := __c.Context(); _ = ctx
-				__e = __c.Init("button"); if __e != nil { return }
-				{
-//line exercise_ui.gox:142
-					__e = __c.Set("class", "lib-back"); if __e != nil { return }
-//line exercise_ui.gox:142
-					__e = __c.Set("type", "button"); if __e != nil { return }
-//line exercise_ui.gox:142
-					__e = __c.Set("aria-label", i18n.T(l, "nav.close")); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:142
-					__e = __c.Any(icon("back", false)); if __e != nil { return }
-				}
-				__e = __c.Close(); if __e != nil { return }
-			return })); if __e != nil { return }
+		})); if __e != nil { return }
 			__e = __c.Init("h1"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:143
+//line exercise_ui.gox:184
 				__e = __c.Any(cat.Name(l, c.id)); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line exercise_ui.gox:145
+//line exercise_ui.gox:186
 		__e = __c.Any(c.figure.Bind(func(fig string) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
-//line exercise_ui.gox:146
+//line exercise_ui.gox:187
 			if src := firstFrame(app.ExerciseFrames(cat, c.id, fig)); src != "" {
 				__e = __c.InitVoid("img"); if __e != nil { return }
 				{
-//line exercise_ui.gox:147
+//line exercise_ui.gox:188
 					__e = __c.Set("class", "card-img"); if __e != nil { return }
-//line exercise_ui.gox:147
+//line exercise_ui.gox:188
 					__e = __c.Set("src", src); if __e != nil { return }
-//line exercise_ui.gox:147
+//line exercise_ui.gox:188
 					__e = __c.Set("alt", cat.Name(l, c.id)); if __e != nil { return }
 				}
 				__e = __c.Submit(); if __e != nil { return }
 			}
-//line exercise_ui.gox:149
+//line exercise_ui.gox:190
 			__e = __c.Any(figureCards(l, fig, func(ctx context.Context, figure string) { c.figure.Update(ctx, figure) })); if __e != nil { return }
 		return })
-//line exercise_ui.gox:150
+//line exercise_ui.gox:191
 	})); if __e != nil { return }
-//line exercise_ui.gox:151
+//line exercise_ui.gox:192
 		if d.Desc != "" {
 			__e = __c.Init("p"); if __e != nil { return }
 			{
-//line exercise_ui.gox:152
+//line exercise_ui.gox:193
 				__e = __c.Set("class", "lib-desc"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:152
+//line exercise_ui.gox:193
 				__e = __c.Any(d.Desc); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
-//line exercise_ui.gox:154
+//line exercise_ui.gox:195
 		if len(d.HowTo) > 0 {
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line exercise_ui.gox:155
+//line exercise_ui.gox:196
 				__e = __c.Set("class", "lib-sec"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("h2"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:156
+//line exercise_ui.gox:197
 					__e = __c.Any(i18n.T(l, "library.howto")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("ol"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:157
+//line exercise_ui.gox:198
 					for _, line := range d.HowTo {
 						__e = __c.Init("li"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:157
+//line exercise_ui.gox:198
 							__e = __c.Any(line); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -354,29 +379,29 @@ func (c exerciseCard) Main() gox.Elem {
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
-//line exercise_ui.gox:160
+//line exercise_ui.gox:201
 		if len(d.Correct) > 0 {
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line exercise_ui.gox:161
+//line exercise_ui.gox:202
 				__e = __c.Set("class", "lib-sec lib-correct"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("h2"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:162
+//line exercise_ui.gox:203
 					__e = __c.Any(i18n.T(l, "library.correct")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("ul"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:163
+//line exercise_ui.gox:204
 					for _, line := range d.Correct {
 						__e = __c.Init("li"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:163
+//line exercise_ui.gox:204
 							__e = __c.Any(line); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -386,29 +411,29 @@ func (c exerciseCard) Main() gox.Elem {
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
-//line exercise_ui.gox:166
+//line exercise_ui.gox:207
 		if len(d.Wrong) > 0 {
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line exercise_ui.gox:167
+//line exercise_ui.gox:208
 				__e = __c.Set("class", "lib-sec lib-mistakes"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("h2"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:168
+//line exercise_ui.gox:209
 					__e = __c.Any(i18n.T(l, "library.mistakes")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("ul"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:169
+//line exercise_ui.gox:210
 					for _, line := range d.Wrong {
 						__e = __c.Init("li"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:169
+//line exercise_ui.gox:210
 							__e = __c.Any(line); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -418,9 +443,9 @@ func (c exerciseCard) Main() gox.Elem {
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
-//line exercise_ui.gox:172
+//line exercise_ui.gox:213
 		if c.onAdd != nil {
-//line exercise_ui.gox:173
+//line exercise_ui.gox:214
 			__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 			c.onAdd(ctx)
 			toTop(r)
@@ -429,21 +454,21 @@ func (c exerciseCard) Main() gox.Elem {
 				ctx := __c.Context(); _ = ctx
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line exercise_ui.gox:177
+//line exercise_ui.gox:218
 					__e = __c.Set("class", "btn primary wide"); if __e != nil { return }
-//line exercise_ui.gox:177
+//line exercise_ui.gox:218
 					__e = __c.Set("type", "button"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line exercise_ui.gox:177
+//line exercise_ui.gox:218
 					__e = __c.Any(icon("plus", false)); if __e != nil { return }
-//line exercise_ui.gox:177
+//line exercise_ui.gox:218
 					__e = __c.Any(i18n.T(l, "library.add_to_program")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 			return })); if __e != nil { return }
 		}
 	return })
-//line exercise_ui.gox:179
+//line exercise_ui.gox:220
 }
 
 var _ = gox.Elem(nil)

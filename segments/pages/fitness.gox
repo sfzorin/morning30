@@ -23,11 +23,14 @@ import (
 // with the recommended program. A newcomer lands here right after signing up
 // or choosing to continue without an account; later it opens from Settings.
 
-// fitnessSummary is the value of the Settings row: "57 · Good", or nothing.
+// Settings shows the score for a complete assessment or the number of measurements.
 func fitnessSummary(l i18n.Lang, userID int64) string {
 	latest, _, ok, _ := app.LatestFitness(userID)
 	if !ok {
 		return ""
+	}
+	if !latest.HasIndex {
+		return i18n.Tf(l, "fitness.completed", latest.Results.Count())
 	}
 	return strconv.Itoa(latest.Index) + " · " + i18n.T(l, "fitness.level_"+latest.Level)
 }
@@ -157,6 +160,7 @@ func (a aboutPage) submit(status doors.Source[string]) func(context.Context, doo
 type testStep struct {
 	ID     string   `json:"id"`   // push | squat | plank | pull
 	Kind   string   `json:"kind"` // count | minute | hold
+	Max    int      `json:"max"`
 	Name   string   `json:"name"`
 	Hint   string   `json:"hint"`
 	Frames []string `json:"frames"`
@@ -179,26 +183,24 @@ func (t testPage) payload() testPayload {
 	l := i18n.Lang(t.sess.Lang)
 	cat := app.UserCatalog(t.sess.UserID)
 	sex := app.DB.GetSex(t.sess.UserID)
-	step := func(id, kind, exercise, hint string) testStep {
-		return testStep{ID: id, Kind: kind, Name: cat.Name(l, exercise), Hint: i18n.T(l, hint), Frames: app.ExerciseFrames(cat, exercise, sex)}
+	step := func(id, kind, exercise, hint string, max int) testStep {
+		return testStep{ID: id, Kind: kind, Max: max, Name: cat.Name(l, exercise), Hint: i18n.T(l, hint), Frames: app.ExerciseFrames(cat, exercise, sex)}
 	}
 	return testPayload{
 		BCP47: i18n.BCP47(l),
 		Voice: t.sess.VoiceMode != "off",
 		FromSettings: t.fromSettings,
 		Steps: []testStep{
-			step("push", "count", "P01", "fitness.push_hint"),
-			step("squat", "minute", "L10", "fitness.squat_hint"),
-			step("plank", "hold", "C01", "fitness.plank_hint"),
-			step("pull", "count", "PU06", "fitness.pull_hint"),
+			step("push", "count", "P01", "fitness.push_hint", fitness.MaxPushUps),
+			step("squat", "minute", "L10", "fitness.squat_hint", fitness.MaxSquats),
+			step("plank", "hold", "C01", "fitness.plank_hint", fitness.MaxPlankSec),
+			step("pull", "count", "PU06", "fitness.pull_hint", fitness.MaxPullUps),
 		},
 		Labels: map[string]string{
-			"test":  i18n.T(l, "fitness.test"),
-			"done":  i18n.T(l, "workout.done"),
-			"start": i18n.T(l, "fitness.start"),
+			"start": i18n.T(l, "fitness.start_timer"),
 			"stop":  i18n.T(l, "fitness.stop"),
-			"back":  i18n.T(l, "workout.prev"),
-			"skip":  i18n.T(l, "workout.skip"),
+			"reps":  i18n.Cue(l, "reps"),
+			"seconds": i18n.Cue(l, "seconds"),
 			"go":    i18n.Cue(l, "go"),
 			"error": i18n.T(l, "fitness.save_failed"),
 		},
@@ -217,8 +219,8 @@ elem (t testPage) Main() {
 	<div class="player fit-test">
 		<div class="player-top">
 			~>doors.ALink{Model: path.Path{Page: back}} <a class="quit" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
-			<div class="pbar fit-bar"></div>
 			<div class="phase">~(i18n.T(l, "fitness.test"))</div>
+			<div class="pbar fit-bar"></div>
 		</div>
 		<div class="stage">
 			<div class="ex-visual"><img class="ex-svg" alt=""></div>
@@ -226,18 +228,22 @@ elem (t testPage) Main() {
 			<p class="fit-hint"></p>
 			<div class="fit-count">
 				<button class="lvl-btn fit-minus" type="button" aria-label="−">~(icon("minus", false))</button>
-				<output class="fit-value">0</output>
+				<label class="fit-entry">
+					<input class="fit-value" type="number" inputmode="numeric" enterkeyhint="done" min="0" step="1" required placeholder="—">
+					<span class="fit-unit"></span>
+				</label>
 				<button class="lvl-btn fit-plus" type="button" aria-label="+">~(icon("plus", false))</button>
 			</div>
-			<div class="fit-clock hidden"></div>
+			<div class="fit-clock hidden" role="timer"></div>
 			<p class="err fit-err hidden" role="alert"></p>
 		</div>
 		<div class="done-row">
-			<button class="btn primary fit-main" type="button"></button>
+			<button class="btn fit-timer hidden" type="button"></button>
+			<button class="btn primary fit-main" type="button">~(i18n.T(l, "workout.done"))</button>
 		</div>
 		<div class="controls">
-			<button class="btn fit-back" type="button"></button>
-			<button class="btn fit-skip-step" type="button"></button>
+			<button class="btn fit-back" type="button">~(i18n.T(l, "workout.prev"))</button>
+			<button class="btn fit-skip-step" type="button">~(i18n.T(l, "workout.skip"))</button>
 		</div>
 		<script src=(assets.FitnessTest) inline data:payload=(t.payload())></script>
 	</div>
@@ -294,6 +300,7 @@ elem (f fitnessPage) Main() {
 				<h1>~(i18n.T(l, "fitness.title"))</h1>
 			</div>
 			~(if has {
+				~(if latest.HasIndex {
 				<div class="fit-score">
 					<span class="fit-index">~(latest.Index)</span>
 					<span class="fit-of">~(i18n.T(l, "fitness.of100"))</span>
@@ -302,6 +309,16 @@ elem (f fitnessPage) Main() {
 					})
 				</div>
 				<p class="fit-level">~(i18n.T(l, "fitness.level_"+latest.Level))</p>
+				} else {
+					<p class="fit-level">~(i18n.Tf(l, "fitness.completed", latest.Results.Count()))</p>
+					<p>~(i18n.T(l, "fitness.index_requirements"))</p>
+					~(if hasPrev {
+						<p>~(i18n.Tf(l, "fitness.last_index", previous.Index))</p>
+					})
+					~(if latest.Results.Count() == 4 {
+						~>doors.ALink{Model: path.Path{Page: path.About, From: "settings"}} <a class="btn">~(i18n.T(l, "fitness.age"))</a>
+					})
+				})
 				<div class="settings-card">
 					~(for _, r := range rows {
 						<div class="srow"><span>~(i18n.T(l, r.Key))</span><span class="fit-res">~(resultValue(r.Value, r.Seconds))</span></div>

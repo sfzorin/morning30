@@ -137,6 +137,27 @@ func TestSystemPromptHasContext(t *testing.T) {
 	}
 }
 
+func TestSystemPromptUsesLastCompleteFitnessIndex(t *testing.T) {
+	uid := setup(t)
+	partial := db.FitnessTest{PushUps: -1, Squats: 100, PlankSec: -1, PullUps: -1, Score: 100}
+	if _, err := app.DB.AddFitnessTest(uid, partial); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(SystemPrompt(uid, "en"), "- fitness index") {
+		t.Fatal("coach received an index based on one exercise")
+	}
+	for _, attempt := range []db.FitnessTest{
+		{PushUps: 12, Squats: 26, PlankSec: 50, PullUps: 0, Score: 34}, partial,
+	} {
+		if _, err := app.DB.AddFitnessTest(uid, attempt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if prompt := SystemPrompt(uid, "en"); !strings.Contains(prompt, "- fitness index 34 of 100 (low)") || strings.Contains(prompt, "- fitness index 100") {
+		t.Fatal("coach lost the last complete fitness assessment")
+	}
+}
+
 // A whole exchange against a fake OpenAI-compatible server: a tool call, then
 // the reply; the main model failing falls back to the second one.
 func TestAskWithFakeModel(t *testing.T) {

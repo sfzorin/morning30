@@ -38,7 +38,7 @@ func TestCoachShowsHowToOpenChat(t *testing.T) {
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, httptest.NewRequest("GET", "/coach", nil))
 		body := w.Body.String()
-		for _, key := range []string{"coach.age_prompt", "coach.allow", "coach.adults_only", "coach.kids_program", "coach.off"} {
+		for _, key := range []string{"coach.age_prompt", "coach.allow", "coach.parent_open", "coach.off"} {
 			if strings.Contains(body, i18n.T("ru", key)) != (key == want) {
 				t.Fatalf("expected %s on the coach screen, unexpected visibility for %s", want, key)
 			}
@@ -58,11 +58,18 @@ func TestCoachShowsHowToOpenChat(t *testing.T) {
 	if err := app.SelectReady(guest.ID, "kids30", "ru"); err != nil {
 		t.Fatal(err)
 	}
-	check("coach.kids_program")
+	check("coach.parent_open")
 	if err := database.SaveFitnessProfile(guest.ID, db.FitnessProfile{Age: 17}); err != nil {
 		t.Fatal(err)
 	}
-	check("coach.adults_only")
+	check("coach.parent_open")
 	t.Setenv("AI_API_KEY", "")
+	check("coach.parent_open")
+	if err := app.SelectReady(guest.ID, "demo", "ru"); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.SaveFitnessProfile(guest.ID, db.FitnessProfile{Age: 18}); err != nil {
+		t.Fatal(err)
+	}
 	check("coach.off")
 }

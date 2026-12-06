@@ -306,7 +306,7 @@ elem (w workoutPage) Main() {
 		payload := w.playerData()
 		// The last day of the 30-day course offers the fitness test again.
 		courseEnd := w.clampDay() == content.TotalDays
-		startFitness, _, hadTest, _ := app.LatestFitness(w.sess.UserID)
+		startIndex, hadTest := app.LatestFitnessIndex(w.sess.UserID)
 		homeClass := "btn primary back-home"
 		if courseEnd {
 			homeClass = "btn back-home"
@@ -396,12 +396,13 @@ elem (w workoutPage) Main() {
 				<div class="done-enc"></div>
 				<div class="done-streak"></div>
 				~(if courseEnd && hadTest {
-					<div class="done-start">~(i18n.Tf(l, "fitness.start_index", startFitness.Index))</div>
+					<div class="done-start">~(i18n.Tf(l, "fitness.start_index", startIndex))</div>
 				})
 				~(if courseEnd {
 					<a class="btn primary retest" href="/test">~(i18n.T(l, "fitness.retest"))</a>
 				})
 				<a class=(homeClass) href="/">~(i18n.T(l, "done.back_home"))</a>
+				<a class="btn hidden" data-health-export>~(i18n.T(l, "done.health_connect"))</a>
 			</div>
 		</div>
 

@@ -21,13 +21,16 @@ func TestFitnessProfileAndTests(t *testing.T) {
 	if err != nil || !ok || !p.Child || p.Age != 9 || p.Height != 0 || p.Concerns != "feet" {
 		t.Fatalf("profile = %+v %v %v", p, ok, err)
 	}
-	for _, score := range []int{40, 57} {
-		if _, err := d.AddFitnessTest(u.ID, FitnessTest{PushUps: 12, Squats: 34, PlankSec: 72, PullUps: -1, Score: score}); err != nil {
+	for _, test := range []FitnessTest{
+		{PushUps: 12, Squats: 34, PlankSec: 72, PullUps: 0, Score: 40},
+		{PushUps: 12, Squats: 34, PlankSec: 72, PullUps: -1, Score: 57},
+	} {
+		if _, err := d.AddFitnessTest(u.ID, test); err != nil {
 			t.Fatal(err)
 		}
 	}
 	tests, err := d.FitnessTests(u.ID, 2)
-	if err != nil || len(tests) != 2 || tests[0].Score != 57 || tests[1].Score != 40 || tests[0].PullUps != -1 {
+	if err != nil || len(tests) != 2 || tests[0].Score != -1 || tests[1].Score != 40 || tests[0].PullUps != -1 {
 		t.Fatalf("tests = %+v %v", tests, err)
 	}
 	if tests[0].TakenAt.IsZero() {

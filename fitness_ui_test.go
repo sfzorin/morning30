@@ -10,6 +10,7 @@ import (
 	"github.com/doors-dev/doors"
 	"morning30/internal/app"
 	"morning30/internal/db"
+	"morning30/internal/fitness"
 	"morning30/internal/i18n"
 )
 
@@ -51,10 +52,28 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 		}
 	}
 	check(false)
-	if _, err := database.AddFitnessTest(guest.ID, db.FitnessTest{PushUps: 12, Score: 54}); err != nil {
+	if err := app.SaveFitnessProfile(guest.ID, fitness.Profile{Age: 37, Sex: "m"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.AddFitnessTest(guest.ID, db.FitnessTest{PushUps: 12, Squats: 20, PlankSec: 30, PullUps: 2, Score: 34}); err != nil {
 		t.Fatal(err)
 	}
 	check(true)
+	if !strings.Contains(render("/fitness"), `class="fit-index">34<`) {
+		t.Fatal("complete score missing from results")
+	}
+	if _, err := database.AddFitnessTest(guest.ID, db.FitnessTest{PushUps: -1, Squats: -1, PlankSec: 180, PullUps: -1, Score: 100}); err != nil {
+		t.Fatal(err)
+	}
+	result := render("/fitness")
+	for _, want := range []string{i18n.Tf("ru", "fitness.completed", 1), i18n.Tf("ru", "fitness.last_index", 34), "3:00"} {
+		if !strings.Contains(result, want) {
+			t.Fatalf("partial assessment missing %q", want)
+		}
+	}
+	if strings.Contains(result, `class="fit-index"`) || !strings.Contains(render("/settings"), i18n.Tf("ru", "fitness.completed", 1)) {
+		t.Fatal("partial measurements shown as a complete score")
+	}
 	for _, url := range []string{"/about?from=settings", "/test?from=settings", "/fitness?from=settings"} {
 		if !strings.Contains(render(url), `href="/settings"`) {
 			t.Fatalf("%s is missing the return link to settings", url)

@@ -13,13 +13,11 @@
   function $(sel) { return root.querySelector(sel); }
   var el = {
     bar: $(".fit-bar"), img: $(".ex-svg"), name: $(".ex-name"), hint: $(".fit-hint"),
-    count: $(".fit-count"), value: $(".fit-value"), minus: $(".fit-minus"), plus: $(".fit-plus"),
-    clock: $(".fit-clock"), main: $(".fit-main"), back: $(".fit-back"), skip: $(".fit-skip-step"), err: $(".fit-err")
+    count: $(".fit-count"), value: $(".fit-value"), unit: $(".fit-unit"), minus: $(".fit-minus"), plus: $(".fit-plus"),
+    clock: $(".fit-clock"), timer: $(".fit-timer"), main: $(".fit-main"), back: $(".fit-back"), skip: $(".fit-skip-step"), err: $(".fit-err")
   };
   var results = {};       // step id -> number (-1 = skipped)
   var idx = 0;
-  var phase = "";         // count | ready | running | enter
-  var value = 0;
   var startedAt = 0, ticker = null, frameTimer = null, sending = false;
 
   // ---- voice ----
@@ -44,7 +42,7 @@
 
   // ---- drawing ----
   function show(node, on) { if (node) node.classList.toggle("hidden", !on); }
-  function clock(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); }
+  function clock(sec) { return Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); }
   function drawBar() {
     el.bar.textContent = "";
     for (var i = 0; i < steps.length; i++) {
@@ -67,24 +65,31 @@
       frameTimer = setInterval(function () { f = (f + 1) % frames.length; el.img.src = frames[f]; }, 900);
     }
   }
+  function enteredValue() {
+    return el.value.validity.valid ? el.value.valueAsNumber : -1;
+  }
   function draw() {
     var step = steps[idx];
-    el.value.textContent = String(value);
-    var counting = phase === "count" || phase === "enter";
-    show(el.count, counting);
-    show(el.clock, !counting);
-    if (step.kind === "minute" && !counting) el.clock.textContent = clock(phase === "running" ? 60 - (Date.now() - startedAt) / 1000 : 60);
-    if (step.kind === "hold") el.clock.textContent = clock(phase === "running" ? (Date.now() - startedAt) / 1000 : 0);
-    el.main.textContent = counting ? L.done : phase === "running" ? L.stop : L.start;
-    show(el.main.parentElement, !(step.kind === "minute" && phase === "running"));
-    el.back.disabled = idx === 0;
+    var running = ticker !== null;
+    var value = enteredValue();
+    show(el.count, !running);
+    show(el.clock, running);
+    show(el.timer, step.kind !== "count");
+    show(el.main, !running);
+    el.timer.textContent = running ? L.stop : L.start;
+    el.minus.disabled = value === 0 || sending;
+    el.plus.disabled = value === step.max || sending;
+    el.main.disabled = el.value.value === "" || sending;
+    el.back.disabled = idx === 0 || sending;
+    el.skip.disabled = sending;
   }
   function open(i) {
     stopClock();
     idx = i;
     var step = steps[idx];
-    phase = step.kind === "count" ? "count" : "ready";
-    value = results[step.id] > 0 ? results[step.id] : 0;
+    el.value.max = step.max;
+    el.value.value = results[step.id] >= 0 ? String(results[step.id]) : "";
+    el.unit.textContent = step.kind === "hold" ? L.seconds : L.reps;
     el.name.textContent = step.name;
     el.hint.textContent = step.hint;
     show(el.err, false);
@@ -96,20 +101,32 @@
 
   // ---- clocks ----
   function stopClock() { clearInterval(ticker); ticker = null; }
-  function startClock() {
+  function elapsed() { return Math.max(0, Math.floor((Date.now() - startedAt) / 1000)); }
+  function stopMeasurement(seconds) {
+    stopClock();
+    if (steps[idx].kind === "hold") {
+      el.value.value = String(Math.min(seconds, steps[idx].max));
+      results[steps[idx].id] = enteredValue();
+    }
+    draw();
+  }
+  function tick() {
     var step = steps[idx];
-    phase = "running";
+    var limit = step.kind === "minute" ? 60 : step.max;
+    var seconds = elapsed();
+    if (seconds >= limit) {
+      stopMeasurement(limit);
+      beep();
+      speak(L.stop);
+      return;
+    }
+    el.clock.textContent = clock(step.kind === "minute" ? limit - seconds : seconds);
+  }
+  function startClock() {
     startedAt = Date.now();
     speak(L.go);
-    ticker = setInterval(function () {
-      if (step.kind === "minute" && Date.now() - startedAt >= 60000) {
-        stopClock();
-        beep();
-        speak(L.stop);
-        phase = "enter";
-      }
-      draw();
-    }, 250);
+    ticker = setInterval(tick, 200);
+    tick();
     draw();
   }
 
@@ -128,6 +145,7 @@
       return;
     }
     sending = true;
+    draw();
     window.fetch("/api/fitness/test", {
       method: "POST", credentials: "same-origin",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
@@ -136,29 +154,41 @@
       if (root.isConnected) window.location.href = data.fromSettings ? "/fitness?from=settings" : "/fitness";
     }).catch(function () {
       sending = false;
+      draw();
       el.err.textContent = L.error || "";
       show(el.err, true);
     });
   }
   function pick(id) { return typeof results[id] === "number" ? results[id] : -1; }
 
-  el.minus.addEventListener("click", function () { value = Math.max(0, value - 1); draw(); });
-  el.plus.addEventListener("click", function () { value = Math.min(200, value + 1); draw(); });
-  el.main.addEventListener("click", function () {
-    if (sending) return;
-    var step = steps[idx];
-    if (phase === "count" || phase === "enter") { record(value); return; }
-    if (phase === "ready") { startClock(); return; }
-    if (phase === "running" && step.kind === "hold") {
-      var held = Math.round((Date.now() - startedAt) / 1000);
-      stopClock();
-      record(held);
-    }
+  function edit() {
+    results[steps[idx].id] = enteredValue();
+    draw();
+  }
+  function adjust(delta) {
+    var value = Math.max(0, enteredValue());
+    el.value.value = String(Math.min(steps[idx].max, Math.max(0, value + delta)));
+    edit();
+  }
+  function confirm() {
+    if (sending || ticker !== null || !el.value.reportValidity()) return;
+    el.value.blur();
+    record(enteredValue());
+  }
+  el.value.addEventListener("input", edit);
+  el.value.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") { event.preventDefault(); confirm(); }
   });
-  el.back.addEventListener("click", function () { if (idx > 0) open(idx - 1); });
-  el.skip.addEventListener("click", function () { stopClock(); record(-1); });
-  el.back.textContent = L.back || "";
-  el.skip.textContent = L.skip || "";
+  el.minus.addEventListener("click", function () { adjust(-1); });
+  el.plus.addEventListener("click", function () { adjust(1); });
+  el.main.addEventListener("click", confirm);
+  el.timer.addEventListener("click", function () {
+    if (sending) return;
+    if (ticker === null) startClock();
+    else stopMeasurement(elapsed());
+  });
+  el.back.addEventListener("click", function () { if (!sending && idx > 0) open(idx - 1); });
+  el.skip.addEventListener("click", function () { if (!sending) record(-1); });
   $sys.clean(function () {
     stopClock();
     clearInterval(frameTimer);

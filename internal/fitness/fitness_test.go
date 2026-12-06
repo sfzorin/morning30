@@ -15,16 +15,22 @@ func TestIndexMatchesNorms(t *testing.T) {
 	if got, _ := Index(man40, Results{40, 80, 200, 20}); got != 100 {
 		t.Fatalf("strong man = %d, want 100", got)
 	}
-	// A skipped test does not count against the person.
-	if got, _ := Index(man40, Results{16, 32, 70, -1}); got != 50 {
-		t.Fatalf("skipped pull-ups = %d, want 50", got)
+	for _, partial := range []Results{{16, 32, 70, -1}, {-1, 150, -1, -1}, {-1, -1, -1, -1}} {
+		if _, ok := Index(man40, partial); ok {
+			t.Errorf("partial results %+v produced an index", partial)
+		}
 	}
-	if _, ok := Index(man40, Results{-1, -1, -1, -1}); ok {
-		t.Fatal("no tests must give no index")
+	for _, age := range []int{0, 2, 111} {
+		if _, ok := Index(Profile{Age: age}, Results{40, 80, 200, 20}); ok {
+			t.Errorf("complete results without a valid age (%d) produced an index", age)
+		}
+	}
+	if got, ok := Index(man40, Results{0, 0, 0, 0}); !ok || got != 0 {
+		t.Errorf("four measured zeros = %d %v, want 0 true", got, ok)
 	}
 	// The same result means more for an older woman.
-	young, _ := Index(Profile{Sex: "m", Age: 25}, Results{12, 30, 60, -1})
-	older, _ := Index(Profile{Sex: "f", Age: 62}, Results{12, 30, 60, -1})
+	young, _ := Index(Profile{Sex: "m", Age: 25}, Results{12, 30, 60, 0})
+	older, _ := Index(Profile{Sex: "f", Age: 62}, Results{12, 30, 60, 0})
 	if older <= young {
 		t.Fatalf("older woman %d should score above young man %d", older, young)
 	}

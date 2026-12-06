@@ -107,8 +107,50 @@ elem wherePicker(l i18n.Lang, w whereState, update func(context.Context, whereSt
 }
 
 // toTop shows a newly opened view from its start.
-func toTop(r doors.RequestPointer) {
+func toTop(r doors.RequestAfter) {
 	_ = r.After(doors.ActionScroll{Selector: "main", Options: map[string]any{"block": "start"}})
+}
+
+// A nested screen has no separate URL. Preserve its parent view while the
+// server still has it, or load the page's list if that view has expired.
+elem nestedBack(label string, back func(context.Context, doors.RequestAfter)) {
+	<a id="nested-back" class="lib-back" href="" aria-label=(label)>~(icon("back", false))</a>
+	~>doors.AHook[struct{}]{
+		Name: "back",
+		On: func(ctx context.Context, r doors.RequestHook[struct{}]) (any, bool) {
+			back(ctx, r)
+			return nil, false
+		},
+	} <script>
+		const link = document.getElementById("nested-back")
+		const lifetime = new AbortController()
+		$sys.clean(() => lifetime.abort())
+		let pending = false
+		function whenOnline(action) {
+			const run = () => { if (link.isConnected && !lifetime.signal.aborted) action() }
+			if (navigator.onLine) run()
+			else window.addEventListener("online", run, {once: true, signal: lifetime.signal})
+		}
+		async function go(retry) {
+			try {
+				await $hook("back", {})
+			} catch (error) {
+				if (retry && (error.kind === "network" || error.kind === "server")) {
+					whenOnline(() => go(false))
+				} else {
+					whenOnline(() => location.reload())
+				}
+			}
+		}
+		link.addEventListener("click", event => {
+			if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+			event.preventDefault()
+			if (pending) return
+			pending = true
+			link.setAttribute("aria-busy", "true")
+			whenOnline(() => go(true))
+		}, {signal: lifetime.signal})
+	</script>
 }
 
 func segClass(on bool) string {
@@ -136,10 +178,9 @@ elem (c exerciseCard) Main() {
 		d, _ := cat.Detail(l, c.id)
 	}
 	<div class="lib-head">
-		~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
+		~(nestedBack(i18n.T(l, "nav.close"), func(ctx context.Context, _ doors.RequestAfter) {
 			c.onBack(ctx)
-			return false
-		}} <button class="lib-back" type="button" aria-label=(i18n.T(l, "nav.close"))>~(icon("back", false))</button>
+		}))
 		<h1>~(cat.Name(l, c.id))</h1>
 	</div>
 	~(c.figure.Bind(elem(fig string) {

@@ -176,17 +176,16 @@ elem (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 			return next
 		}
 		today := app.CurrentDay(p.sess.UserID)
-		back := func(ctx context.Context, r doors.RequestPointer) bool {
+		back := func(ctx context.Context, r doors.RequestAfter) {
 			next := s.list()
 			next.Card = s.Card
 			st.Update(ctx, next)
 			toTop(r)
-			return false
 		}
 	}
 	<div class="sheet">
 		<div class="lib-head">
-			~>doors.AClick{On: back} <button class="lib-back" type="button" aria-label=(i18n.T(l, "workout.prev"))>~(icon("back", false))</button>
+			~(nestedBack(i18n.T(l, "workout.prev"), back))
 			<h1>~(cat.Name(l, s.Add))</h1>
 		</div>
 		<p class="lib-intro">~(i18n.Tf(l, "library.into", app.ProgramTitle(p.sess.UserID, p.sess.Lang)))</p>
@@ -238,7 +237,10 @@ elem (p libraryPage) addSheet(l i18n.Lang, st doors.Source[libState], s libState
 				st.Update(ctx, done)
 				return false
 			}} <button class="btn primary" type="button">~(i18n.T(l, "library.add"))</button>
-			~>doors.AClick{On: back} <button class="btn" type="button">~(i18n.T(l, "settings.cancel"))</button>
+			~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
+				back(ctx, r)
+				return false
+			}} <button class="btn" type="button">~(i18n.T(l, "settings.cancel"))</button>
 		</div>
 	</div>
 }

@@ -220,7 +220,7 @@ CREATE TABLE IF NOT EXISTS fitness_tests (
     squats    INTEGER NOT NULL,
     plank_sec INTEGER NOT NULL,
     pull_ups  INTEGER NOT NULL,
-    score     INTEGER NOT NULL,             -- fitness index 0..100
+    score     INTEGER NOT NULL,             -- fitness index 0..100, -1 when unavailable
     taken_at  TEXT NOT NULL                 -- UTC, RFC 3339
 );
 CREATE INDEX IF NOT EXISTS idx_fitness_tests_user ON fitness_tests(user_id);
