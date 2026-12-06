@@ -1289,3 +1289,9 @@ main:has(> .coach-fab) { padding-bottom: 96px; }
   .rest-overlay { gap: 6px; }
   .rest-count { font-size: 48px; }
 }
+
+.program-editor .editor-view-status:empty { display: none; }
+.program-editor .editor-view-status { display: block; margin-block: 6px; color: var(--muted); }
+.program-editor[data-view-pending] .editor-draft { opacity: .65; }
+.program-editor[data-view-pending] :is(.editor-tools, .editor-add, .editor-files) { visibility: hidden; }
+.program-editor[data-view-pending] .editor-save button { opacity: .45; cursor: progress; }

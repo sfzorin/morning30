@@ -39,6 +39,7 @@ type editState struct {
 	Day int
 	JSON, Original string
 	Scope, Open, Status string
+	ViewSequence int
 	Revision db.ActiveProgramRevision
 }
 

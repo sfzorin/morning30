@@ -36,35 +36,31 @@ elem (s settingsPage) editor(l i18n.Lang, cat catalog.Catalog, entries []catalog
 	</div>
 	<div class="program-editor">
 		<p class="editing">~(app.ProgramTitle(s.sess.UserID, s.sess.Lang))</p>
-		<select class="lang-select preview-day-select" data-early-change aria-label=(i18n.T(l, "home.day"))
-			(doors.AChange{On: func(ctx context.Context, r doors.RequestEvent[doors.ChangeEvent]) bool {
-				value := r.Event().Value
-				edit.Mutate(ctx, func(st editState) editState {
-					switch value {
-					case "warmup", "cooldown": st.Scope = value
-					default:
-						day, err := strconv.Atoi(value)
-						if err != nil || day < 1 || day > len(prog.Days) { return st }
-						st.Day, st.Scope = day, ""
-					}
-					st.Open = ""
-					return st
-				})
-				return false
-			}})>
+		<select class="lang-select preview-day-select" data-editor-choice aria-label=(i18n.T(l, "home.day"))>
 			~(for d := 1; d <= len(prog.Days); d++ {
 				<option value=(d) selected=(d == start.Day)>~(i18n.Tf(l, "fmt.day", d))</option>
 			})
 			<option value="warmup">~(i18n.T(l, "settings.warmup_series"))</option>
 			<option value="cooldown">~(i18n.T(l, "settings.cooldown_series"))</option>
 		</select>
+		<output class="editor-view-status" role="status"></output>
+		~>doors.AHook[editorViewChoice]{Name: "choose", On: func(ctx context.Context, r doors.RequestHook[editorViewChoice]) (any, bool) {
+			choice := r.Data()
+			edit.Mutate(ctx, func(st editState) editState { return choice.apply(st, len(prog.Days)) })
+			return nil, false
+		}} <script>
+			const editor = document.querySelector(".program-editor")
+			editor.dispatchEvent(new CustomEvent("m30:editor-ready", { bubbles: true, detail: choice => $hook("choose", choice) }))
+		</script>
 		~(edit.Bind(elem(st editState) {
 			~{
 				p, _ := content.ParseResolved(st.JSON)
 				dirty := st.JSON != st.Original
 				index := st.Day - 1
+				view := st.Scope
+				if view == "" { view = strconv.Itoa(st.Day) }
 			}
-			<div class="editor-draft" data-dirty=(strconv.FormatBool(dirty))>
+			<div class="editor-draft" data-view=(view) data-view-sequence=(st.ViewSequence) data-dirty=(strconv.FormatBool(dirty))>
 				~(if st.Scope != "" {
 					<p class="m">~(i18n.T(l, "editor.shared"))</p>
 					~(if st.Scope == "warmup" {
@@ -148,6 +144,43 @@ elem (s settingsPage) editor(l i18n.Lang, cat catalog.Catalog, entries []catalog
 	</div>
 }
 
+// A row touched while another day is loading identifies only a phase and
+// position in the requested view. It may expand a row; it cannot change a dose.
+type editorViewChoice struct {
+	View string `json:"view"`
+	Sequence int `json:"sequence"`
+	Phase string `json:"phase"`
+	Index int `json:"index"`
+}
+
+func (choice editorViewChoice) apply(st editState, days int) editState {
+	if choice.Sequence <= st.ViewSequence { return st }
+	switch choice.View {
+	case "warmup", "cooldown": st.Scope = choice.View
+	default:
+		day, err := strconv.Atoi(choice.View)
+		if err != nil || day < 1 || day > days { return st }
+		st.Day, st.Scope = day, ""
+	}
+	st.ViewSequence, st.Open = choice.Sequence, ""
+	if choice.Index < 0 || choice.Phase == "" || (st.Scope != "" && choice.Phase != st.Scope) { return st }
+	p, err := content.ParseResolved(st.JSON)
+	if err != nil { return st }
+	day := st.Day-1
+	if st.Scope != "" { day = -1 }
+	target, count := "", 0
+	switch choice.Phase {
+	case "warmup": target, count = "day-warmup", len(p.WarmupFor(day))
+	case "cooldown": target, count = "day-cooldown", len(p.CooldownFor(day))
+	case "main":
+		if day < 0 || day >= len(p.Days) { return st }
+		target, count = "day", len(p.Days[day].Items)
+	}
+	if st.Scope != "" { target = st.Scope }
+	if choice.Index < count { st.Open = target + ":" + strconv.Itoa(choice.Index) }
+	return st
+}
+
 // The value still being typed is submitted with Save, including when the
 // mobile keyboard is open and the independent change event has not arrived.
 type draftDoseForm struct {
@@ -216,7 +249,7 @@ elem (s settingsPage) editorPhase(edit doors.Source[editState], cat catalog.Cata
 					if shown.Value != it.Value { amountLabel = "editor.base_dose" }
 				}
 				<li class="editor-item">
-					~>doors.AClick{On: s.editPeek(edit, target, i)} <button type="button" data-early-action class="preview-exercise editor-row" aria-expanded=(strconv.FormatBool(expanded))>
+					~>doors.AClick{On: s.editPeek(edit, target, i)} <button type="button" data-early-action data-editor-index=(i) class="preview-exercise editor-row" aria-expanded=(strconv.FormatBool(expanded))>
 						<span class="preview-exercise-name">~(cat.Name(l, it.ID))</span>
 						<span class="preview-exercise-dose">~(doseLabel(l, string(shown.Unit), shown.Value, shown.PerSide))</span>
 						~(icon("edit", false))

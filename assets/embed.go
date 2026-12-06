@@ -4,6 +4,7 @@
 package assets
 
 import (
+	"bytes"
 	"embed"
 	"io/fs"
 )
@@ -13,10 +14,18 @@ import (
 //go:embed style.css
 var Style []byte
 
+// EditorView remembers the chosen day even before the editor is hydrated.
+//
+//go:embed editor-view.js
+var editorView []byte
+
 // EarlyControls runs while the document is parsed, before Doors attaches event handlers.
 //
 //go:embed early-controls.js
-var EarlyControls []byte
+var earlyControls []byte
+
+// Install the editor listener before the general early-click listener, in a single request.
+var EarlyControls = bytes.Join([][]byte{editorView, earlyControls}, []byte("\n"))
 
 // Player is the client-side workout engine, served as a managed inline script.
 //
