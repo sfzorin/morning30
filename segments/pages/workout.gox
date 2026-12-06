@@ -319,6 +319,7 @@ elem (w workoutPage) Main() {
 			<div class="player-heading">
 				<b>~(i18n.Tf(l, "fmt.day", w.clampDay()))</b>
 				<div class="phase"></div>
+				<output class="ex-index" dir="ltr" aria-live="off" aria-label=(i18n.T(l, "program.exercises"))></output>
 			</div>
 			<div class="pbar"></div>
 		</div>
@@ -331,10 +332,12 @@ elem (w workoutPage) Main() {
 		</div>
 
 		<div class="stage">
-			<div class="ex-index"></div>
 			<button class="ex-visual" type="button" aria-label=(i18n.T(l, "info.how"))><img class="ex-svg" alt=""></button>
 			<button class="ex-name" type="button"></button>
-			<div class="ex-value"></div>
+			<div class="ex-readout">
+				<div class="side-change-cue hidden" role="status"></div>
+				<div class="ex-value"></div>
+			</div>
 		</div>
 
 		<div class="done-row">
@@ -346,7 +349,6 @@ elem (w workoutPage) Main() {
 		</div>
 
 		<div class="rest-overlay hidden">
-			<div class="rest-index"></div>
 			<div class="rest-title"></div>
 			<div class="rest-count"></div>
 			<div class="rest-next"></div>

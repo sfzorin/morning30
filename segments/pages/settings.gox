@@ -36,9 +36,10 @@ type newExForm struct {
 // JSON. It is a single comparable value so one Source/Bind drives the whole
 // editor (day switch + every edit) — nested Binds don't patch reliably.
 type editState struct {
-	Day  int
-	JSON string
-	Open string // which row's content preview is expanded ("target:index"), "" = none
+	Day int
+	JSON, Original string
+	Scope, Open, Status string
+	Revision db.ActiveProgramRevision
 }
 
 // settingsPage lets the user change rest time, language, voice and reset progress.
@@ -71,8 +72,6 @@ elem (s settingsPage) Main() {
 		cat := app.UserCatalog(s.sess.UserID)
 		entries := cat.List(l)
 		prog := app.UserProgram(s.sess.UserID) // the active program (built-in or custom)
-		editSrc := doors.NewSource(editState{Day: 1, JSON: prog.Marshal()})
-		nameSrc := doors.NewSource(prog.Name)
 		firstID := "W01"
 		if len(entries) > 0 {
 			firstID = entries[0].ID
@@ -173,14 +172,14 @@ elem (s settingsPage) Main() {
 						~>doors.ALink{Model: path.Path{Page: path.Today}} <a class="row-link"><span>~(i18n.T(l, "program.day_list"))</span><span class="row-value">~(dayCount) ~(icon("next", false))</span></a>
 					</div>
 					<div class="srow">
-						~>doors.ALink{Model: path.Path{Page: path.Editor}} <a class="row-link"><span>~(i18n.T(l, "program.editor"))</span><span class="row-value">~(icon("next", false))</span></a>
+						<a class="row-link" href="/editor"><span>~(i18n.T(l, "program.editor"))</span><span class="row-value">~(icon("next", false))</span></a>
 					</div>
 					<div class="srow">
 						~>doors.ALink{Model: path.Path{Page: path.Library}} <a class="row-link"><span>~(i18n.T(l, "library.title"))</span><span class="row-value">~(icon("next", false))</span></a>
 					</div>
 					<div class="srow">
 						~{ b := []byte(prog.Marshal()) }
-						<a class="row-link" (doors.ResourceBytes(b)) name="workout.json"><span>~(i18n.T(l, "program.download"))</span></a>
+						<a class="row-link" (doors.ResourceBytes(b)) name="workout.json" download="workout.json"><span>~(i18n.T(l, "program.download"))</span></a>
 					</div>
 				</div>
 				~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="btn change-program">~(i18n.T(l, "program.change"))</a>
@@ -190,77 +189,7 @@ elem (s settingsPage) Main() {
 					})
 				}))
 			} else if s.mode == "editor" {
-				<div class="settings-head">
-					~>doors.ALink{Model: path.Path{Page: path.Program}} <a class="back" aria-label=(i18n.T(l, "nav.close"))>~(icon("back", false))</a>
-					<h1>~(i18n.T(l, "program.editor"))</h1>
-				</div>
-				<p class="editing">~(i18n.T(l, "settings.editing"), " ")<b>~(app.ProgramTitle(s.sess.UserID, s.sess.Lang))</b></p>
-				<div class="settings-card">
-				~// The current program's 30-day cycle, day by day.
-				<div class="srow">
-					<span>~(i18n.T(l, "settings.download"))</span>
-					~{ b := []byte(prog.Marshal()) }
-					<a class="btn small" (doors.ResourceBytes(b)) name="workout.json">workout.json</a>
-				</div>
-				~>doors.ARawSubmit{On: s.importProgram(importStatus)} <form class="ex-import-form">
-					<textarea class="ex-import" name="progjson" rows="3" placeholder=(i18n.T(l, "settings.paste_program"))></textarea>
-					<div class="srow ex-import-row">
-						<input class="ex-file" type="file" accept=".json,application/json">
-						<button class="btn primary small" type="submit">~(i18n.T(l, "settings.import"))</button>
-					</div>
-					~(importStatus.Bind(elem(key string) {
-						~(if key != "" { <p class="err" role="alert">~(i18n.T(l, key))</p> })
-					}))
-				</form>
-
-				<div class="srow">
-					<span>~(i18n.T(l, "home.day"))</span>
-					<select class="lang-select compact" (doors.AChange{On: s.setDay(editSrc)})>
-						~(for d := 1; d <= len(prog.Days); d++ {
-							<option value=(d) selected=func { return d == 1 }>~(d)</option>
-						})
-					</select>
-				</div>
-
-				~(editSrc.Bind(elem(st editState) {
-					~{
-						p, _ := content.ParseResolved(st.JSON)
-						idx := clampDay(st.Day, len(p.Days)) - 1
-						if idx < 0 {
-							idx = 0
-						}
-						warmTarget, coolTarget := "warmup", "cooldown"
-						if len(p.Days) > 0 {
-							if p.Days[idx].Warmup != nil { warmTarget = "day-warmup" }
-							if p.Days[idx].Cooldown != nil { coolTarget = "day-cooldown" }
-						}
-					}
-					<div class="srow">
-						<span>~(i18n.T(l, "settings.warmup_rounds"))</span>
-						<span>~(content.WarmupRounds)</span>
-					</div>
-					<div class="cyc-head">~(if warmTarget == "day-warmup" { ~(i18n.T(l, "workout.warmup"), " · ", i18n.Tf(l, "fmt.day", st.Day)) } else { ~(i18n.T(l, "settings.warmup_series")) })</div>
-					~(s.editList(editSrc, cat, entries, l, p.WarmupFor(idx), warmTarget, st.Open))
-
-					~(if len(p.Days) > 0 {
-						~{ rd := p.Days[idx] }
-						<div class="srow">
-							<span>~(i18n.T(l, "settings.main_rounds"))</span>
-							<span>~(content.MainRounds)</span>
-						</div>
-						<div class="cyc-head">~(i18n.T(l, "settings.main_block"), " · ", i18n.Tf(l, "fmt.day", st.Day))</div>
-						~(s.editList(editSrc, cat, entries, l, rd.Items, "day", st.Open))
-					})
-
-					<div class="cyc-head">~(if coolTarget == "day-cooldown" { ~(i18n.T(l, "workout.cooldown"), " · ", i18n.Tf(l, "fmt.day", st.Day)) } else { ~(i18n.T(l, "settings.cooldown_series")) })</div>
-					~(s.editList(editSrc, cat, entries, l, p.CooldownFor(idx), coolTarget, st.Open))
-				}))
-
-				<div class="srow cyc-save">
-					~>doors.AClick{On: s.saveEditor(editSrc, nameSrc)} <button class="btn primary small" type="button">~(i18n.T(l, "settings.save_version"))</button>
-				</div>
-
-				</div>
+				~(s.editor(l, cat, entries, importStatus))
 			} else if s.mode == "exercises" {
 				<div class="settings-head">
 					~>doors.ALink{Model: path.Path{Page: path.Settings}} <a class="back" aria-label=(i18n.T(l, "nav.close"))>~(icon("back", false))</a>
@@ -302,7 +231,7 @@ elem (s settingsPage) Main() {
 						})
 					</div>
 					~(if !builtin {
-						~>doors.ASubmit[posePickForm]{On: s.assignPoses} <form class="ex-import-form">
+						~>doors.ASubmit[posePickForm]{On: s.assignPoses} <form method="post" class="ex-import-form">
 							<input type="hidden" name="pose_ex" value=(id)>
 							<div class="srow col">
 								<span>~(i18n.T(l, "settings.pose_a"))</span>
@@ -320,7 +249,7 @@ elem (s settingsPage) Main() {
 						</form>
 					})
 				}))
-				~>doors.ASubmit[newExForm]{On: s.createExercise} <form class="ex-import-form">
+				~>doors.ASubmit[newExForm]{On: s.createExercise} <form method="post" class="ex-import-form">
 					<div class="srow col">
 						<span>~(i18n.T(l, "settings.new_exercise"))</span>
 						<input class="text-input compact" name="ex_id" type="text" maxlength="12" placeholder="X01">
@@ -371,7 +300,7 @@ elem (s settingsPage) Main() {
 						<a class="btn small" (doors.ResourceBytes(b)) name=(id + ".json")>~(id, ".json")</a>
 					}))
 				</div>
-				~>doors.ARawSubmit{On: s.importExercise} <form class="ex-import-form">
+				~>doors.ARawSubmit{On: s.importExercise} <form method="post" class="ex-import-form">
 					<textarea class="ex-import" name="exjson" rows="3" placeholder=(i18n.T(l, "settings.paste_json"))></textarea>
 					<div class="srow ex-import-row">
 						<input class="ex-file" type="file" accept=".json,application/json">
@@ -632,20 +561,6 @@ func clampDay(d, n int) int {
 	return d
 }
 
-// setDay switches the edited day, keeping the working JSON.
-func (s settingsPage) setDay(editSrc doors.Source[editState]) func(context.Context, doors.RequestEvent[doors.ChangeEvent]) bool {
-	return func(ctx context.Context, r doors.RequestEvent[doors.ChangeEvent]) bool {
-		d, err := strconv.Atoi(r.Event().Value)
-		if err != nil {
-			return false
-		}
-		st := editSrc.Get()
-		st.Day = d
-		editSrc.Update(ctx, st)
-		return false
-	}
-}
-
 // slotForTarget maps an editor section to the slot its items belong to.
 func slotForTarget(target string) content.Slot {
 	switch target {
@@ -658,18 +573,22 @@ func slotForTarget(target string) content.Slot {
 	}
 }
 
-// mutateList parses the working-copy JSON, applies fn to the target list — the
-// shared warm-up / cool-down (whole series) or the selected day's main block —
-// and stores it back (triggering a re-render).
-func mutateList(ctx context.Context, editSrc doors.Source[editState], target string, fn func(items []content.RItem) []content.RItem) {
-	st := editSrc.Get()
-	p, err := content.ParseResolved(st.JSON)
-	if err != nil {
-		return
+// Bind each change to the day and scope on which its control was displayed.
+// A delayed change from a previous screen must not edit the newly selected day.
+type editListChange func(*editState, []content.RItem) []content.RItem
+
+func editorListMutation(edit doors.Source[editState], target string) func(context.Context, editListChange) {
+	view := edit.Get()
+	return func(ctx context.Context, change editListChange) {
+		edit.Mutate(ctx, func(st editState) editState {
+			if st.Day != view.Day || st.Scope != view.Scope { return st }
+			p, err := content.ParseResolved(st.JSON)
+			if err != nil { return st }
+			editProgramList(&p, st.Day, target, func(items []content.RItem) []content.RItem { return change(&st, items) })
+			if next := p.Marshal(); next != st.JSON { st.JSON, st.Status = next, "" }
+			return st
+		})
 	}
-	editProgramList(&p, st.Day, target, fn)
-	st.JSON = p.Marshal()
-	editSrc.Update(ctx, st)
 }
 
 // editProgramList keeps every phase nonempty while editing its exercise sequence.
@@ -684,45 +603,17 @@ func editProgramList(p *content.Resolved, day int, target string, fn func([]cont
 		if d < 1 { return }
 		switch target {
 		case "day-warmup":
-			items := fn(p.WarmupFor(d-1))
-			if len(items) > 0 { p.Days[d-1].Warmup = &items }
+			base := p.WarmupFor(d-1)
+			items := fn(slices.Clone(base))
+			if len(items) > 0 && !slices.Equal(items, base) { p.Days[d-1].Warmup = &items }
 		case "day-cooldown":
-			items := fn(p.CooldownFor(d-1))
-			if len(items) > 0 { p.Days[d-1].Cooldown = &items }
+			base := p.CooldownFor(d-1)
+			items := fn(slices.Clone(base))
+			if len(items) > 0 && !slices.Equal(items, base) { p.Days[d-1].Cooldown = &items }
 		default:
 			if items := fn(p.Days[d-1].Items); len(items) > 0 { p.Days[d-1].Items = items }
 		}
 	}
-}
-
-// editList renders one CRUD section (warm-up / day main / cool-down).
-elem (s settingsPage) editList(editSrc doors.Source[editState], cat catalog.Catalog, entries []catalog.Entry, l i18n.Lang, items []content.RItem, target, open string) {
-	<ol class="cyc-list edit">
-		~(for ii := range items {
-			~{
-				it := items[ii]
-				key := target + ":" + strconv.Itoa(ii)
-			}
-			<li class="cyc-row">
-				<span class="cyc-num"></span>
-				<select class="cyc-select" (doors.AChange{On: s.editReplace(editSrc, cat, target, ii)})>
-					~(s.exOptions(entries, l, it.ID))
-				</select>
-				<input class="cyc-val" type="number" inputmode="numeric" min="1" max="600" value=(it.Value) (doors.AChange{On: s.editSetValue(editSrc, target, ii)})>
-				<span class="cyc-unit">~(unitWord(l, it.Unit, it.PerSide))</span>
-				~>doors.AClick{On: s.editPeek(editSrc, target, ii)} <button class="cyc-op cyc-info" type="button" aria-label=(i18n.T(l, "settings.view"))>~(icon("info", false))</button>
-				~>doors.AClick{On: s.editMove(editSrc, target, ii, -1)} <button class="cyc-op" type="button" aria-label=(i18n.T(l, "settings.move_up"))>~(icon("up", false))</button>
-				~>doors.AClick{On: s.editMove(editSrc, target, ii, 1)} <button class="cyc-op" type="button" aria-label=(i18n.T(l, "settings.move_down"))>~(icon("down", false))</button>
-				~>doors.AClick{On: s.editDelete(editSrc, target, ii)} <button class="cyc-op danger" type="button" disabled=(len(items) <= 1) aria-label=(i18n.T(l, "settings.remove"))>~(icon("close", false))</button>
-			</li>
-			~(if open == key {
-				<li class="cyc-peek">
-					~(s.exDetail(l, cat, it.ID))
-				</li>
-			})
-		})
-	</ol>
-	~>doors.AClick{On: s.editAdd(editSrc, cat, target)} <button class="btn small cyc-add" type="button">＋ ~(i18n.T(l, "settings.add_exercise"))</button>
 }
 
 // levelLabel formats the difficulty level as a percent (or the "base" word).
@@ -760,20 +651,21 @@ func (s settingsPage) setLevel(levelSrc doors.Source[int]) func(context.Context,
 // editReplace swaps the exercise at index ii for the one picked in the dropdown,
 // resetting unit/side/slot from the chosen exercise and converting the value.
 func (s settingsPage) editReplace(editSrc doors.Source[editState], cat catalog.Catalog, target string, ii int) func(context.Context, doors.RequestEvent[doors.ChangeEvent]) bool {
+	update := editorListMutation(editSrc, target)
 	return func(ctx context.Context, r doors.RequestEvent[doors.ChangeEvent]) bool {
 		newID := r.Event().Value
 		def, ok := cat.Def(newID)
 		if !ok {
 			return false
 		}
-		mutateList(ctx, editSrc, target, func(its []content.RItem) []content.RItem {
+		update(ctx, func(_ *editState, its []content.RItem) []content.RItem {
 			if ii < 0 || ii >= len(its) {
 				return its
 			}
 			old := its[ii]
 			its[ii] = content.RItem{
 				ID: newID, Unit: def.Unit, PerSide: def.PerSide, Slot: slotForTarget(target),
-				Value: content.ConvertValue(old.Unit, def.Unit, old.Value), Round: old.Round,
+				Value: content.ConvertValue(old.WorkoutItem(slotForTarget(target), 1, 0, true).Unit, def.Unit, old.Value), Round: old.Round,
 			}
 			return its
 		})
@@ -783,6 +675,7 @@ func (s settingsPage) editReplace(editSrc doors.Source[editState], cat catalog.C
 
 // editSetValue updates the value (reps/seconds) at index ii.
 func (s settingsPage) editSetValue(editSrc doors.Source[editState], target string, ii int) func(context.Context, doors.RequestEvent[doors.ChangeEvent]) bool {
+	update := editorListMutation(editSrc, target)
 	return func(ctx context.Context, r doors.RequestEvent[doors.ChangeEvent]) bool {
 		n := r.Event().Number
 		if n == nil {
@@ -795,7 +688,7 @@ func (s settingsPage) editSetValue(editSrc doors.Source[editState], target strin
 		if v > 600 {
 			v = 600
 		}
-		mutateList(ctx, editSrc, target, func(its []content.RItem) []content.RItem {
+		update(ctx, func(_ *editState, its []content.RItem) []content.RItem {
 			if ii >= 0 && ii < len(its) {
 				its[ii].Value = v
 			}
@@ -805,99 +698,16 @@ func (s settingsPage) editSetValue(editSrc doors.Source[editState], target strin
 	}
 }
 
-// editMove shifts the item at index ii by delta (-1 up / +1 down).
-func (s settingsPage) editMove(editSrc doors.Source[editState], target string, ii, delta int) func(context.Context, doors.RequestPointer) bool {
-	return func(ctx context.Context, r doors.RequestPointer) bool {
-		mutateList(ctx, editSrc, target, func(its []content.RItem) []content.RItem {
-			j := ii + delta
-			if ii < 0 || ii >= len(its) || j < 0 || j >= len(its) {
-				return its
-			}
-			its[ii], its[j] = its[j], its[ii]
-			return its
-		})
-		return false
-	}
-}
-
-// editDelete removes the item at index ii.
-func (s settingsPage) editDelete(editSrc doors.Source[editState], target string, ii int) func(context.Context, doors.RequestPointer) bool {
-	return func(ctx context.Context, r doors.RequestPointer) bool {
-		mutateList(ctx, editSrc, target, func(its []content.RItem) []content.RItem {
-			if ii < 0 || ii >= len(its) {
-				return its
-			}
-			nw := make([]content.RItem, 0, len(its)-1)
-			nw = append(nw, its[:ii]...)
-			nw = append(nw, its[ii+1:]...)
-			return nw
-		})
-		return false
-	}
-}
-
 // editPeek toggles the inline content preview for a row.
-func (s settingsPage) editPeek(editSrc doors.Source[editState], target string, ii int) func(context.Context, doors.RequestPointer) bool {
-	key := target + ":" + strconv.Itoa(ii)
-	return func(ctx context.Context, r doors.RequestPointer) bool {
-		st := editSrc.Get()
-		if st.Open == key {
-			st.Open = ""
-		} else {
-			st.Open = key
-		}
-		editSrc.Update(ctx, st)
-		return false
-	}
-}
-
-// editAdd appends a default exercise (by section) to the target list.
-func (s settingsPage) editAdd(editSrc doors.Source[editState], cat catalog.Catalog, target string) func(context.Context, doors.RequestPointer) bool {
-	return func(ctx context.Context, r doors.RequestPointer) bool {
-		it := defaultItem(cat, target)
-		mutateList(ctx, editSrc, target, func(its []content.RItem) []content.RItem {
-			return append(append([]content.RItem{}, its...), it)
+func (s settingsPage) editPeek(edit doors.Source[editState], target string, i int) func(context.Context, doors.RequestPointer) bool {
+	key := target + ":" + strconv.Itoa(i)
+	view := edit.Get()
+	return func(ctx context.Context, _ doors.RequestPointer) bool {
+		edit.Mutate(ctx, func(st editState) editState {
+			if st.Day != view.Day || st.Scope != view.Scope { return st }
+			if st.Open == key { st.Open = "" } else { st.Open = key }
+			return st
 		})
-		return false
-	}
-}
-
-// defaultItem is the exercise added by a section's "add" button.
-func defaultItem(cat catalog.Catalog, target string) content.RItem {
-	id := "M01"
-	switch target {
-	case "warmup", "day-warmup":
-		id = "W03"
-	case "cooldown", "day-cooldown":
-		id = "CD02"
-	}
-	unit, perSide := content.Reps, false
-	if def, ok := cat.Def(id); ok {
-		unit, perSide = def.Unit, def.PerSide
-	}
-	val := 10
-	if unit == content.Seconds {
-		val = 30
-	} else if unit == content.Breaths {
-		val = 5
-	}
-	return content.RItem{ID: id, Unit: unit, Value: val, PerSide: perSide, Slot: slotForTarget(target), Round: 1}
-}
-
-// saveEditor stores the edited program as the user's custom version and reloads.
-func (s settingsPage) saveEditor(editSrc doors.Source[editState], nameSrc doors.Source[string]) func(context.Context, doors.RequestPointer) bool {
-	return func(ctx context.Context, r doors.RequestPointer) bool {
-		p, err := content.ParseResolved(editSrc.Get().JSON)
-		if err != nil {
-			return false
-		}
-		name := app.CleanProgramName(nameSrc.Get())
-		if name == "" {
-			name = "My program"
-		}
-		p.Name = name
-		_ = app.SetUserProgram(s.sess.UserID, p.Marshal())
-		_ = r.After(doors.ActionLocationReload{})
 		return false
 	}
 }

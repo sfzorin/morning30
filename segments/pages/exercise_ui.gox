@@ -88,7 +88,7 @@ elem wherePicker(l i18n.Lang, w whereState, update func(context.Context, whereSt
 			~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				update(ctx, whereState{Mode: opt.Mode, Mask: w.Mask})
 				return false
-			}} <button type="button" class=(segClass(w.Mode == opt.Mode))>~(i18n.T(l, opt.Key))</button>
+			}} <button type="button" aria-pressed=(strconv.FormatBool(w.Mode == opt.Mode)) class=(segClass(w.Mode == opt.Mode))>~(i18n.T(l, opt.Key))</button>
 		})
 	</div>
 	~(if w.Mode == "pick" {
@@ -100,7 +100,7 @@ elem wherePicker(l i18n.Lang, w whereState, update func(context.Context, whereSt
 				~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 					update(ctx, whereState{Mode: "pick", Mask: w.Mask ^ bit})
 					return false
-				}} <button type="button" class=(segClass(w.Mask&bit != 0))>~(d)</button>
+				}} <button type="button" aria-pressed=(strconv.FormatBool(w.Mask&bit != 0)) class=(segClass(w.Mask&bit != 0))>~(d)</button>
 			})
 		</div>
 	})

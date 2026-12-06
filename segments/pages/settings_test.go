@@ -69,6 +69,30 @@ func TestEditorCannotDeleteTheLastExerciseOfAnyPhase(t *testing.T) {
 	}
 }
 
+func TestEditorCopiesInheritedPhaseBeforeChangingSelectedDay(t *testing.T) {
+	for _, target := range []string{"day-warmup", "day-cooldown"} {
+		p := content.ResolveDemo()
+		phase := p.WarmupFor
+		if target == "day-cooldown" {
+			phase = p.CooldownFor
+		}
+		old := phase(0)[0].Value
+		editProgramList(&p, 2, target, func(items []content.RItem) []content.RItem { items[0].Value++; return items })
+		editProgramList(&p, 1, strings.TrimPrefix(target, "day-"), func(items []content.RItem) []content.RItem { items[0].Value += 4; return items })
+		q, err := content.ParseResolved(p.Marshal())
+		if err != nil {
+			t.Fatal(err)
+		}
+		phase = q.WarmupFor
+		if target == "day-cooldown" {
+			phase = q.CooldownFor
+		}
+		if phase(1)[0].Value != old+1 || phase(0)[0].Value != old+4 || phase(2)[0].Value != old+4 {
+			t.Fatalf("%s edits leaked across scopes", target)
+		}
+	}
+}
+
 // changeRequest is a minimal change event from one settings control.
 type changeRequest struct {
 	doors.RequestEvent[doors.ChangeEvent]

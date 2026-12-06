@@ -14,8 +14,10 @@
   } catch (e) { payload = {}; }
   var items = (payload.items || []).slice();
   var originalItems = items.slice();
-  var slotRounds = Object.create(null);
-  items.forEach(function (it) { slotRounds[it.slot] = Math.max(slotRounds[it.slot] || 1, it.round || 1); });
+  var mainRounds = 1;
+  items.forEach(function (it) {
+    if (it.slot === "main") mainRounds = Math.max(mainRounds, it.round || 1);
+  });
   var store = window.MorningWorkoutState;
   if (store) store.start(payload.userId);
   var labels = payload.labels || {};
@@ -80,6 +82,7 @@
     visual: $(".ex-visual"),
     name: $(".ex-name"),
     value: $(".ex-value"),
+    sideCue: $(".side-change-cue"),
     stage: $(".stage"),
     infoOverlay: $(".info-overlay"),
     infoMedia: $(".info-media"),
@@ -108,7 +111,6 @@
     restSkip: $(".rest-skip"),
     restBack: $(".rest-back"),
     restTitle: $(".rest-title"),
-    restIndex: $(".rest-index"),
     doneOverlay: $(".done-overlay"),
     applause: $(".applause"),
     doneTitle: $(".done-title"),
@@ -323,12 +325,6 @@
 
   // ---- helpers ----------------------------------------------------------
   function t(key) { return labels[key] || key; }
-
-  function slotLabel(slot) {
-    if (slot === "warmup") return t("warmup");
-    if (slot === "cooldown") return t("cooldown");
-    return t("main");
-  }
 
   // ---- speech coordinator ----------------------------------------------
   // Two priorities, so the spoken countdown always lands on its second and
@@ -584,6 +580,7 @@
   // at the UPCOMING exercise, so the next phase lights up the moment its rest
   // begins (e.g. the main set "starts" during the pause that leads into it).
   function renderProgress(donePos, activeSlot) {
+    el.index.textContent = Math.min(donePos + 1, items.length) + "/" + items.length;
     for (var k = 0; k < barSegs.length; k++) {
       var s = barSegs[k];
       var n = s.end - s.start;
@@ -601,11 +598,11 @@
     if (slot) root.classList.add("slot-" + slot);
   }
 
-  // setPhaseLabel writes the phase + round into the top label, slot-coloured.
+  // The main set is identified by its round, including single-round workouts.
   function setPhaseLabel(it) {
-    var totalRounds = slotRounds[it.slot] || 1;
-    // "Round 1" of a single round says nothing; show the round only when there are several.
-    el.phase.textContent = slotLabel(it.slot) + (totalRounds > 1 ? " · " + t("round") + " " + it.round + "/" + totalRounds : "");
+    el.phase.textContent = it.slot === "main"
+      ? t("round") + " " + (it.round || 1) + "/" + mainRounds
+      : t(it.slot);
     el.phase.classList.remove("slot-warmup", "slot-main", "slot-cooldown");
     el.phase.classList.add("slot-" + it.slot);
     setSlotTheme(it.slot);
@@ -628,7 +625,6 @@
     if (el.controls) el.controls.classList.remove("hidden");
 
     if (el.name) el.name.textContent = it.name;
-    if (el.index) el.index.textContent = (i + 1) + " / " + items.length;
     setPhaseLabel(it);
     renderProgress(i, it.slot);
     return it;
@@ -640,7 +636,7 @@
     runSide(it, side || 1, remainingMs);
   }
 
-  // runSide runs one side. Each explicit side gets its own visible position.
+  // Each timed side keeps its work duration and the same exercise number.
   function runSide(it, side, remainingMs) {
     showFrames(it);
     curSide = side;
@@ -653,8 +649,7 @@
     if (el.stage) el.stage.classList.remove("hidden");
     if (el.controls) el.controls.classList.remove("hidden");
     setPhaseLabel(it);
-    if (!selfManagedSides && sides(it) === 2) el.phase.textContent += " · " + t("side") + " " + side + "/2";
-    if (selfManagedSides && it.perSide && it.unit === "seconds") el.phase.textContent += " · " + (state.sideDurationMs / 1000) + "″ " + t("per_side");
+    el.sideCue.classList.add("hidden");
     clearNarr();
     if (side === 1 && !restoring) {
       sayNow(it.vStart);   // "Go" / "Старт"
@@ -711,7 +706,8 @@
     state.nextSide = 2;
     el.done.classList.add("hidden");
     el.value.classList.add("timer", "prep");
-    el.phase.textContent += " · " + (cues.switch_side || t("side"));
+    el.sideCue.textContent = cues.switch_side || t("side");
+    el.sideCue.classList.remove("hidden");
     if (remainingMs == null && !paused) sayNow(sideChangeSpeech(sideChangeSeconds * 1000, true));
     // One queued phrase contains the instruction and all three numbers. The
     // visual clock must not cancel it by speaking its first tick separately.
@@ -778,7 +774,6 @@
     // leads into — the upcoming phase lights up during its lead-in pause.
     if (upItem) {
       var upIdx = state.nextIndex;
-      el.restIndex.textContent = (upIdx + 1) + " / " + items.length;
       setPhaseLabel(upItem);
       renderProgress(upIdx, upItem.slot);
     }

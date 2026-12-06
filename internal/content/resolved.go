@@ -261,18 +261,7 @@ func (r Resolved) WorkoutRounds(day, level, rounds int, rests Rests) Workout {
 	day = clampDay(day)
 	var items []Item
 	emit := func(ri RItem, slot Slot, round int) {
-		unit, perSide := ri.Unit, ri.PerSide
-		if e, ok := Pool[ri.ID]; ok {
-			unit, perSide = e.Unit, e.PerSide
-		}
-		val := ri.Value
-		if slot == Main && !r.FixedDifficulty {
-			val = ScaleValue(unit, val, level)
-		}
-		items = append(items, Item{
-			ExerciseID: ri.ID, Unit: unit, Value: val,
-			Slot: slot, PerSide: perSide, Round: round, RepSeconds: ri.RepSeconds,
-		})
+		items = append(items, ri.WorkoutItem(slot, round, level, r.FixedDifficulty))
 	}
 	for _, ri := range r.WarmupFor(day - 1) {
 		emit(ri, Warmup, 1)
@@ -287,6 +276,19 @@ func (r Resolved) WorkoutRounds(day, level, rounds int, rests Rests) Workout {
 	}
 	est := assignRestsAndEst(items, rests)
 	return Workout{Day: day, Items: items, EstSec: est, FixedDifficulty: r.FixedDifficulty, SelfManagedSides: r.SelfManagedSides}
+}
+
+// WorkoutItem resolves the prescribed dose and the unit actually used in the player.
+func (ri RItem) WorkoutItem(slot Slot, round, level int, fixed bool) Item {
+	unit, perSide := ri.Unit, ri.PerSide
+	if e, ok := Pool[ri.ID]; ok {
+		unit, perSide = e.Unit, e.PerSide
+	}
+	value := ri.Value
+	if slot == Main && !fixed {
+		value = ScaleValue(unit, value, level)
+	}
+	return Item{ExerciseID: ri.ID, Unit: unit, Value: value, Slot: slot, PerSide: perSide, Round: round, RepSeconds: ri.RepSeconds}
 }
 
 // FigureKey extracts a built-in illustration id from a stored SVG path or raw id.

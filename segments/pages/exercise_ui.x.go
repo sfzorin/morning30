@@ -174,6 +174,8 @@ func wherePicker(l i18n.Lang, w whereState, update func(context.Context, whereSt
 //line exercise_ui.gox:91
 						__e = __c.Set("type", "button"); if __e != nil { return }
 //line exercise_ui.gox:91
+						__e = __c.Set("aria-pressed", strconv.FormatBool(w.Mode == opt.Mode)); if __e != nil { return }
+//line exercise_ui.gox:91
 						__e = __c.Set("class", segClass(w.Mode == opt.Mode)); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 //line exercise_ui.gox:91
@@ -206,6 +208,8 @@ func wherePicker(l i18n.Lang, w whereState, update func(context.Context, whereSt
 						{
 //line exercise_ui.gox:103
 							__e = __c.Set("type", "button"); if __e != nil { return }
+//line exercise_ui.gox:103
+							__e = __c.Set("aria-pressed", strconv.FormatBool(w.Mask&bit != 0)); if __e != nil { return }
 //line exercise_ui.gox:103
 							__e = __c.Set("class", segClass(w.Mask&bit != 0)); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }

@@ -90,7 +90,7 @@ function player(items, extra = {}, options = {}) {
     if (!nodes.has(selector)) {
       const node = element();
       node.parentElement = element();
-      if (['.info-overlay', '.done-overlay', '.rest-overlay'].includes(selector)) node.classList.add('hidden');
+      if (['.info-overlay', '.done-overlay', '.rest-overlay', '.side-change-cue'].includes(selector)) node.classList.add('hidden');
       nodes.set(selector, node);
     }
     return nodes.get(selector);
@@ -548,6 +548,12 @@ test('unillustrated exercises clear the previous image until pictures are publis
   assert.equal(p.get('.ex-svg').src, '/poses/new');
 });
 
+function assertWorkingSide(p, side) {
+  assert.equal(p.persistence.data.checkpoint.state.side, side);
+  assert.equal(p.get('.phase').textContent, 'round 1/1');
+  assert.ok(hidden(p.get('.side-change-cue')));
+}
+
 test('stale authored side pauses cannot split counted work or change the universal preparation', () => {
   const p = player([
     item({ perSide: true, sideRest: 90, rest: 15 }),
@@ -556,17 +562,17 @@ test('stale authored side pauses cannot split counted work or change the univers
   ]);
   p.advance(3);
   assert.equal(p.get('.ex-value').textContent, '× 6 per side');
-  assert.doesNotMatch(p.get('.phase').textContent, /Side [12]\/2/);
+  assert.equal(p.get('.phase').textContent, 'round 1/1');
   p.get('.ctl-done').click();
   assert.equal(p.get('.rest-count').textContent, 15);
   p.advance(15);
-  assert.match(p.get('.phase').textContent, /Side 1\/2/);
+  assertWorkingSide(p, 1);
   p.advance(5);
   assert.equal(p.persistence.data.checkpoint.state.phase, 'side-change');
   assert.equal(p.get('.ex-value').textContent, '3″');
   assert.ok(hidden(p.get('.rest-overlay')));
   p.advance(3);
-  assert.match(p.get('.phase').textContent, /Side 2\/2/);
+  assertWorkingSide(p, 2);
   p.advance(5);
   assert.equal(p.get('.rest-count').textContent, 20);
   p.advance(20);
@@ -579,7 +585,7 @@ test('counted sides use one Done tap and timed sides get one preparation', () =>
   assert.equal(p.get('.ex-value').textContent, '× 6 per side');
   p.get('.ctl-done').click();
   p.advance(8);
-  assert.match(p.get('.phase').textContent, /Side 2\/2/);
+  assertWorkingSide(p, 2);
   assert.ok(hidden(p.get('.rest-overlay')));
   p.advance(5);
   assert.equal(p.completed.length, 1);
@@ -595,18 +601,22 @@ test('self-managed timed sides keep one screen and 40 seconds of work around thr
   assert.equal(p.get('.ex-value').textContent, '× 6 per side');
   p.get('.ctl-done').click();
   assert.equal(p.get('.ex-value').textContent, '40″');
-  assert.doesNotMatch(p.get('.phase').textContent, /Side [12]\/2/);
+  assert.equal(p.get('.phase').textContent, 'round 1/1');
   p.advance(19);
   assert.equal(p.get('.ex-value').textContent, '21″');
   p.advance(1);
   assert.equal(p.persistence.data.checkpoint.state.phase, 'side-change');
+  assert.equal(p.get('.side-change-cue').textContent, 'Change sides.');
+  assert.ok(!hidden(p.get('.side-change-cue')));
+  assert.equal(p.get('.phase').textContent, 'round 1/1');
   assert.equal(p.get('.ex-name').textContent, 'Hold');
   assert.equal(p.get('.ex-value').textContent, '3″');
   assert.ok(hidden(p.get('.rest-overlay')));
   assert.equal(p.spoken.at(-1), 'Change sides. 3, 2, 1.');
   p.advance(3);
   assert.equal(p.get('.ex-value').textContent, '20″');
-  assert.doesNotMatch(p.get('.phase').textContent, /Side [12]\/2/);
+  assertWorkingSide(p, 2);
+  assert.equal(p.get('.phase').textContent, 'round 1/1');
   assert.equal(p.spoken.at(-1), 'Change sides. 3, 2, 1.'); // no Go cuts off the instruction
   p.advance(19);
   assert.equal(p.get('.ex-name').textContent, 'Hold');
@@ -632,16 +642,16 @@ test('self-managed second side resumes its saved remainder without repeating the
   assert.equal(second.get('.ex-name').textContent, 'Next');
 });
 
-test('a difficulty change preserves both running side durations and their label across reload', () => {
+test('a difficulty change preserves both running side durations across reload', () => {
   const items = [item({ unit: 'seconds', value: 20, perSide: true, scale: true }), item({ name: 'Next', unit: 'seconds', value: 10, scale: true })];
   const first = player(items, { selfManagedSides: true });
   first.advance(8); first.get('.lvl-up').click(); first.hide(); first.cleanup();
   const second = player(items, { selfManagedSides: true }, { persistence: first.persistence });
   assert.equal(second.get('.ex-value').textContent, '35″');
-  assert.match(second.get('.phase').textContent, /20″ per side/);
+  assertWorkingSide(second, 1);
   second.get('.resume-continue').click(); second.advance(18);
   assert.equal(second.get('.ex-value').textContent, '20″');
-  assert.match(second.get('.phase').textContent, /20″ per side/);
+  assertWorkingSide(second, 2);
   second.advance(20);
   assert.equal(second.get('.ex-name').textContent, 'Next');
   assert.equal(second.get('.ex-value').textContent, '11″');
@@ -658,6 +668,9 @@ for (const selfManagedSides of [false, true]) {
     assert.equal(first.persistence.data.checkpoint.state.remainingMs, 1600);
     assert.equal(first.persistence.data.checkpoint.state.sideDurationMs, 20000);
     const second = player(items, extra, { persistence: first.persistence });
+    assert.equal(second.get('.phase').textContent, 'round 1/1');
+    assert.equal(second.get('.side-change-cue').textContent, 'Change sides');
+    assert.ok(!hidden(second.get('.side-change-cue')));
     assert.equal(second.get('.ex-value').textContent, '2″');
     second.advance(30);
     second.get('.resume-continue').click();
@@ -686,21 +699,23 @@ test('side-change details, Skip and Back preserve the exercise and intended side
   assert.equal(p.get('.ex-name').textContent, 'Next');
 });
 
-test('phase shows current and total main rounds; a single round shows no round at all', () => {
+test('phase shows warm-up, numbered main rounds including 1/1, and cool-down', () => {
   const p = player([
     item({ id: 'warm', slot: 'warmup' }),
     item({ id: 'a', round: 1 }), item({ id: 'b', round: 1 }),
     item({ id: 'a', round: 2 }), item({ id: 'b', round: 2 }),
     item({ id: 'cool', slot: 'cooldown' }),
-  ], { labels: { round: 'Круг' } });
+  ], { labels: { warmup: 'Разминка', round: 'Круг', cooldown: 'Заминка', main: 'Основная часть' } });
   p.advance(3);
-  assert.doesNotMatch(p.get('.phase').textContent, /Круг/);
-  for (const expected of ['Круг 1/2', 'Круг 1/2', 'Круг 2/2', 'Круг 2/2', null]) {
+  assert.equal(p.get('.phase').textContent, 'Разминка');
+  for (const expected of ['Круг 1/2', 'Круг 1/2', 'Круг 2/2', 'Круг 2/2', 'Заминка']) {
     p.get('.ctl-done').click();
-    const text = p.get('.phase').textContent;
-    if (expected) assert.ok(text.endsWith(expected), text);
-    else assert.doesNotMatch(text, /Круг/);
+    assert.equal(p.get('.phase').textContent, expected);
   }
+  const single = player([item()], { labels: { round: 'Круг' } });
+  assert.equal(single.get('.phase').textContent, 'Круг 1/1');
+  single.advance(3);
+  assert.equal(single.get('.phase').textContent, 'Круг 1/1');
 });
 
 test('fixed difficulty ignores saved level and all in-session level controls', () => {
@@ -776,7 +791,7 @@ test('reload during the second timed side preserves its side and remaining time'
   first.advance(13); // ready, first side, preparation, two seconds of the second side
   first.hide(); first.cleanup();
   const second = player(items, {}, { persistence: first.persistence });
-  assert.match(second.get('.phase').textContent, /Side 2\/2/);
+  assertWorkingSide(second, 2);
   assert.equal(second.get('.ex-value').textContent, '3″');
   assert.ok(!hidden(second.get('.resume-overlay')));
   second.advance(60);
@@ -795,8 +810,31 @@ test('a removed side-rest checkpoint cannot run a program-owned pause', () => {
   assert.ok(hidden(second.get('.resume-overlay')));
   assert.equal(second.get('.rest-count').textContent, 3);
   second.advance(3);
-  assert.match(second.get('.phase').textContent, /Side 1\/2/);
+  assertWorkingSide(second, 1);
   assert.equal(second.completed.length, 0);
+});
+
+test('the header counter follows the upcoming exercise and never counts sides as exercises', () => {
+  const p = player([item({ unit: 'seconds', value: 5, perSide: true, rest: 6 }), item({ name: 'Second' })]);
+  const counter = p.get('.ex-index');
+  assert.equal(counter.textContent, '1/2');
+  p.get('.rest-skip').click();
+  p.advance(5);  // change sides in the same exercise
+  assert.equal(p.persistence.data.checkpoint.state.phase, 'side-change');
+  assert.equal(counter.textContent, '1/2');
+  p.get('.ctl-skip').click();
+  assert.equal(counter.textContent, '1/2');
+  p.advance(5);
+  assert.equal(p.persistence.data.checkpoint.state.phase, 'rest');
+  assert.equal(counter.textContent, '2/2');
+  p.hide();
+  p.show();
+  assert.equal(counter.textContent, '2/2');
+  p.get('.resume-continue').click();
+  p.get('.rest-skip').click();
+  p.get('.ctl-done').click();
+  assert.equal(p.persistence.data.checkpoint.state.phase, 'complete');
+  assert.equal(counter.textContent, '2/2');
 });
 
 test('Back during rest immediately reopens the preceding exercise and cancels the rest', () => {
@@ -804,10 +842,10 @@ test('Back during rest immediately reopens the preceding exercise and cancels th
     { voiceMode: 'normal', cues: { rest: 'Rest now' } });
   p.advance(3);
   p.get('.ctl-done').click();
-  assert.equal(p.get('.rest-index').textContent, '2 / 2');
+  assert.equal(p.get('.ex-index').textContent, '2/2');
   p.get('.rest-back').click();
   assert.ok(hidden(p.get('.rest-overlay')));
-  assert.equal(p.get('.ex-index').textContent, '1 / 2');
+  assert.equal(p.get('.ex-index').textContent, '1/2');
   assert.equal(p.get('.ex-name').textContent, 'First');
   p.advance(7);
   assert.equal(p.persistence.data.checkpoint.state.phase, 'exercise');
@@ -822,7 +860,7 @@ test('Back during a restored preparation uses the exercise shown in the preview'
   first.get('.ctl-done').click();
   first.get('.ctl-done').click();
   first.get('.ctl-prev').click();
-  assert.equal(first.get('.rest-index').textContent, '2 / 3');
+  assert.equal(first.get('.ex-index').textContent, '2/3');
   first.cleanup();
   const p = player(items, {}, { persistence: first.persistence });
   p.get('.resume-continue').click();
@@ -830,7 +868,7 @@ test('Back during a restored preparation uses the exercise shown in the preview'
   assert.ok(hidden(p.get('.rest-overlay')));
   assert.equal(p.get('.ex-name').textContent, 'First');
   p.advance(3);
-  assert.equal(p.get('.ex-index').textContent, '1 / 3');
+  assert.equal(p.get('.ex-index').textContent, '1/3');
 });
 
 test('initial preparation has no previous exercise and keeps its countdown', () => {
@@ -848,7 +886,7 @@ test('reload during normal rest keeps its destination and Skip starts that exerc
   first.advance(3); first.get('.ctl-done').click(); first.advance(17); first.cleanup();
   const second = player(items, {}, { persistence: first.persistence });
   assert.equal(second.get('.rest-count').textContent, 73);
-  assert.equal(second.get('.rest-index').textContent, '2 / 2');
+  assert.equal(second.get('.ex-index').textContent, '2/2');
   second.get('.resume-continue').click();
   second.get('.rest-skip').click();
   assert.equal(second.get('.ex-name').textContent, 'Next');
@@ -1256,7 +1294,7 @@ test('alternating demonstration shows both legs through neutral without adding w
   assert.ok(hidden(p.get('.ex-svg')));
   assert.match(p.get('.ex-value').textContent, /6.*per side/);
   p.get('.ctl-done').click();
-  assert.equal(p.get('.ex-index').textContent, '2 / 2');
+  assert.equal(p.get('.ex-index').textContent, '2/2');
   assert.equal(p.get('.ex-visual').style.backgroundImage, 'none');
   assert.ok(hidden(p.get('.ex-visual')));
 });
@@ -1361,7 +1399,7 @@ test('compass demonstration visits all four directions with a return to neutral'
 test('separate timed sides restart the demonstration when the side changes', () => {
   const p = player([item({ unit: 'seconds', value: 5, perSide: true, animation: demo('movement') })]);
   p.advance(11);
-  assert.match(p.get('.phase').textContent, /Side 2\/2/);
+  assertWorkingSide(p, 2);
   assert.equal(demoPosition(p), '0% 50%');
   p.advance(1);
   assert.equal(demoPosition(p), '50% 50%');

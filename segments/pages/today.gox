@@ -35,7 +35,7 @@ type todayState struct {
 elem (t todayPage) Main() {
 	~{
 		l := i18n.Lang(t.sess.Lang)
-		st := doors.NewSource(todayState{Where: whereState{Mode: "all"}})
+		st := doors.NewSource(todayState{Where: whereState{Mode: "today"}})
 		figure := doors.NewSource(app.DB.GetSex(t.sess.UserID))
 	}
 	<title>~(i18n.Tf(l, "fmt.day", app.CurrentDay(t.sess.UserID)))</title>
@@ -59,11 +59,9 @@ elem (t todayPage) Main() {
 elem (t todayPage) list(l i18n.Lang, st doors.Source[todayState], s todayState) {
 	~{
 		plan := app.Day(t.sess.UserID, t.sess.Lang, 0)
-		cat := app.UserCatalog(t.sess.UserID)
 		parts := []struct{ Slot, Key string }{
 			{"warmup", "workout.warmup"}, {"main", "workout.main"}, {"cooldown", "workout.cooldown"},
 		}
-		fig := app.DB.GetSex(t.sess.UserID)
 	}
 	<div class="lib-head">
 		~>doors.ALink{Model: path.Path{Page: path.Home}} <a class="lib-back" data-back-paths="/ /program" aria-label=(i18n.T(l, "workout.prev"))>~(icon("back", false))</a>
@@ -74,10 +72,11 @@ elem (t todayPage) list(l i18n.Lang, st doors.Source[todayState], s todayState) 
 		<p class="err" role="alert">~(i18n.T(l, s.Err))</p>
 	})
 	~(for _, part := range parts {
-		<h2 class="lib-grp">
+		<section class="preview-phase" data-phase=(part.Slot)>
+		<h3>
 			~(i18n.T(l, part.Key))
 			~(if part.Slot == "main" { ~(" · ", i18n.Tn(l, "fmt.rounds", plan.MainRounds)) })
-		</h2>
+		</h3>
 		<div class="lib-list">
 			~(for i, it := range plan.Items {
 				~(if it.Part == part.Slot {
@@ -92,14 +91,10 @@ elem (t todayPage) list(l i18n.Lang, st doors.Source[todayState], s todayState) 
 						}
 						st.Update(ctx, next)
 						return false
-					}} <button class=(itemClass(open)) type="button">
-						~(if src := firstFrame(app.ExerciseFrames(cat, it.ID, fig)); src != "" {
-							<img class="lib-thumb" loading="lazy" src=(src) alt="">
-						} else {
-							<span class="lib-thumb"></span>
-						})
-						<span class="lib-item-name">~(it.Name)</span>
-						<span class="lib-item-dose">~(doseLabel(l, it.Unit, it.Value, it.PerSide))</span>
+					}} <button data-early-action class=(itemClass(open)) type="button" aria-expanded=(strconv.FormatBool(open))>
+						<span class="lib-item-name preview-exercise-name">~(it.Name)</span>
+						<span class="lib-item-dose preview-exercise-dose">~(doseLabel(l, it.Unit, it.Value, it.PerSide))</span>
+						~(icon("edit", false))
 					</button>
 					~(if open {
 						<div class="item-menu">
@@ -109,7 +104,7 @@ elem (t todayPage) list(l i18n.Lang, st doors.Source[todayState], s todayState) 
 								return false
 							}} <button type="button">~(icon("info", false)) ~(i18n.T(l, "today.card"))</button>
 							~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
-								st.Update(ctx, todayState{Replace: it.ID, Where: whereState{Mode: "all"}})
+								st.Update(ctx, todayState{Replace: it.ID, Where: whereState{Mode: "today"}})
 								toTop(r)
 								return false
 							}} <button type="button">~(icon("replace", false)) ~(i18n.T(l, "today.replace"))</button>
@@ -130,18 +125,17 @@ elem (t todayPage) list(l i18n.Lang, st doors.Source[todayState], s todayState) 
 				})
 			})
 		</div>
-		~(if part.Slot == "main" {
-			~>doors.ALink{Model: path.Path{Page: path.Library}} <a class="add-link">~(icon("plus", false)) ~(i18n.T(l, "today.add"))</a>
-		})
+		</section>
 	})
+	~>doors.ALink{Model: path.Path{Page: path.Library}} <a class="add-link">~(icon("plus", false)) ~(i18n.T(l, "today.add"))</a>
 	~>doors.ALink{Model: path.Path{Page: path.Start}} <a class="btn primary big">~(i18n.T(l, "home.start"))</a>
 }
 
 func itemClass(open bool) string {
 	if open {
-		return "lib-item open"
+		return "lib-item preview-exercise open"
 	}
-	return "lib-item"
+	return "lib-item preview-exercise"
 }
 
 // remove takes an exercise out of today or of every day.

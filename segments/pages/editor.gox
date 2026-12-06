@@ -1,0 +1,286 @@
+// The editor holds one draft for the entire program. Moving between days only
+// changes the view; saving is an explicit, revision-checked operation.
+package pages
+
+import (
+	"context"
+	"strconv"
+
+	"morning30/assets"
+	"morning30/internal/app"
+	"morning30/internal/catalog"
+	"morning30/internal/content"
+	"morning30/internal/i18n"
+
+	"github.com/doors-dev/doors"
+	"github.com/doors-dev/gox"
+)
+
+elem (s settingsPage) editor(l i18n.Lang, cat catalog.Catalog, entries []catalog.Entry, importStatus doors.Source[string]) {
+	~{
+		app.EnsureSelected(s.sess.UserID)
+		rev, err := app.DB.ActiveRevision(s.sess.UserID)
+		prog := app.UserProgram(s.sess.UserID)
+		if rev.Program != "" {
+			if stored, parseErr := content.ParseResolved(rev.Program); parseErr == nil { prog = stored }
+		}
+		raw := prog.Marshal()
+		start := editState{Day: clampDay(rev.Position % content.TotalDays + 1, len(prog.Days)), JSON: raw, Original: raw, Revision: rev}
+		if err != nil { start.Status = "settings.save_failed" }
+		edit := doors.NewSource(start)
+		rounds := content.ClampRounds(app.DB.GetRounds(s.sess.UserID))
+	}
+	<div class="settings-head">
+		<a class="back" href="/program" data-editor-exit aria-label=(i18n.T(l, "nav.close"))>~(icon("back", false))</a>
+		<h1>~(i18n.T(l, "program.editor"))</h1>
+	</div>
+	<div class="program-editor">
+		<p class="editing">~(app.ProgramTitle(s.sess.UserID, s.sess.Lang))</p>
+		<select class="lang-select preview-day-select" data-early-change aria-label=(i18n.T(l, "home.day"))
+			(doors.AChange{On: func(ctx context.Context, r doors.RequestEvent[doors.ChangeEvent]) bool {
+				value := r.Event().Value
+				edit.Mutate(ctx, func(st editState) editState {
+					switch value {
+					case "warmup", "cooldown": st.Scope = value
+					default:
+						day, err := strconv.Atoi(value)
+						if err != nil || day < 1 || day > len(prog.Days) { return st }
+						st.Day, st.Scope = day, ""
+					}
+					st.Open = ""
+					return st
+				})
+				return false
+			}})>
+			~(for d := 1; d <= len(prog.Days); d++ {
+				<option value=(d) selected=(d == start.Day)>~(i18n.Tf(l, "fmt.day", d))</option>
+			})
+			<option value="warmup">~(i18n.T(l, "settings.warmup_series"))</option>
+			<option value="cooldown">~(i18n.T(l, "settings.cooldown_series"))</option>
+		</select>
+		~(edit.Bind(elem(st editState) {
+			~{
+				p, _ := content.ParseResolved(st.JSON)
+				dirty := st.JSON != st.Original
+				index := st.Day - 1
+			}
+			<div class="editor-draft" data-dirty=(strconv.FormatBool(dirty))>
+				~(if st.Scope != "" {
+					<p class="m">~(i18n.T(l, "editor.shared"))</p>
+					~(if st.Scope == "warmup" {
+						~(s.editorPhase(edit, cat, entries, l, p.WarmupFor(-1), "warmup", st.Open, rev.Level, rounds, p.FixedDifficulty))
+					} else {
+						~(s.editorPhase(edit, cat, entries, l, p.CooldownFor(-1), "cooldown", st.Open, rev.Level, rounds, p.FixedDifficulty))
+					})
+				} else if index >= 0 && index < len(p.Days) {
+					~(s.editorPhase(edit, cat, entries, l, p.WarmupFor(index), "day-warmup", st.Open, rev.Level, rounds, p.FixedDifficulty))
+					~(s.editorPhase(edit, cat, entries, l, p.Days[index].Items, "day", st.Open, rev.Level, rounds, p.FixedDifficulty))
+					~(s.editorPhase(edit, cat, entries, l, p.CooldownFor(index), "day-cooldown", st.Open, rev.Level, rounds, p.FixedDifficulty))
+				})
+				<div class="editor-files">
+					<a class="btn small" (doors.ResourceBytes([]byte(st.JSON))) name="workout.json" download="workout.json">~(i18n.T(l, "settings.download"))</a>
+					~(if !dirty {
+						<details>
+							<summary>~(i18n.T(l, "settings.import"))</summary>
+							~>doors.ARawSubmit{On: s.importProgram(importStatus)} <form class="ex-import-form" method="post">
+								<textarea class="ex-import" name="progjson" rows="3" aria-label=(i18n.T(l, "settings.paste_program")) placeholder=(i18n.T(l, "settings.paste_program"))></textarea>
+								<div class="srow ex-import-row">
+									<input class="ex-file" type="file" accept=".json,application/json" aria-label=(i18n.T(l, "settings.import"))>
+									<button class="btn primary small" type="submit">~(i18n.T(l, "settings.import"))</button>
+								</div>
+								~(importStatus.Bind(elem(key string) {
+									~(if key != "" { <p class="err" role="alert">~(i18n.T(l, key))</p> })
+								}))
+							</form>
+							<script src=(assets.ExUpload) inline></script>
+						</details>
+					})
+				</div>
+			</div>
+		}))
+		~>doors.ASubmit[draftDoseForm]{On: s.saveDraft(edit)} <form id="program-editor-save" method="post" class="editor-save">
+			<button type="submit" class="btn primary" disabled=(err != nil)>~(i18n.T(l, "settings.save_version"))</button>
+			~(edit.Bind(elem(st editState) {
+				~(if st.JSON != st.Original { <a class="btn" data-editor-exit href="/program">~(i18n.T(l, "settings.cancel"))</a> })
+				~(if st.Status != "" { <span role="status" class="editor-status">~(i18n.T(l, st.Status))</span> })
+			}))
+		</form>
+		<dialog class="editor-discard" aria-labelledby="editor-discard-title">
+			<p id="editor-discard-title">~(i18n.T(l, "editor.discard"))</p>
+			<form method="dialog">
+				<button type="submit" value="stay" class="btn primary" autofocus>~(i18n.T(l, "settings.cancel"))</button>
+				<button type="submit" value="leave" class="btn">~(i18n.T(l, "workout.quit"))</button>
+			</form>
+		</dialog>
+		<script>
+			const life = new AbortController()
+			const opts = {capture: true, signal: life.signal}
+			const dialog = document.querySelector(".editor-discard")
+			const dirty = () => {
+				const amount = document.querySelector(".editor-tools input[name=amount]")
+				return document.querySelector(".program-editor [data-dirty=true]") || (amount && amount.value !== amount.defaultValue)
+			}
+			let destination = ""
+			let leaving = false
+			window.addEventListener("beforeunload", event => {
+				if (!leaving && dirty()) { event.preventDefault(); event.returnValue = "" }
+			}, opts)
+			window.addEventListener("click", event => {
+				const link = event.target.closest && event.target.closest("a[data-editor-exit]")
+				if (!link || !dirty() || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+				event.preventDefault()
+				destination = link.href
+				if (!dialog.open) {
+					dialog.returnValue = "stay"
+					dialog.showModal()
+				}
+			}, opts)
+			dialog.addEventListener("close", () => {
+				if (dialog.returnValue === "leave" && destination) {
+					leaving = true
+					location.assign(destination)
+				}
+				destination = ""
+			}, opts)
+			window.addEventListener("pageshow", () => { leaving = false }, opts)
+			$sys.clean(() => life.abort())
+		</script>
+	</div>
+}
+
+// The value still being typed is submitted with Save, including when the
+// mobile keyboard is open and the independent change event has not arrived.
+type draftDoseForm struct {
+	Target string `form:"target"`
+	Day int `form:"day"`
+	Index int `form:"index"`
+	ID string `form:"exercise"`
+	Amount string `form:"amount"`
+}
+
+func (f draftDoseForm) apply(st editState, p *content.Resolved) {
+	value, err := strconv.Atoi(f.Amount)
+	if err != nil || value < 1 || value > 600 || f.Day != st.Day { return }
+	if st.Scope != "" && f.Target != st.Scope { return }
+	if st.Scope == "" && f.Target != "day" && f.Target != "day-warmup" && f.Target != "day-cooldown" { return }
+	if st.Open != f.Target + ":" + strconv.Itoa(f.Index) { return }
+	editProgramList(p, st.Day, f.Target, func(items []content.RItem) []content.RItem {
+		if f.Index >= 0 && f.Index < len(items) && items[f.Index].ID == f.ID { items[f.Index].Value = value }
+		return items
+	})
+}
+
+func (s settingsPage) saveDraft(edit doors.Source[editState]) func(context.Context, doors.RequestForm[draftDoseForm]) bool {
+	return func(ctx context.Context, req doors.RequestForm[draftDoseForm]) bool {
+		st := edit.Get()
+		p, err := content.ParseResolved(st.JSON)
+		if err != nil || len(p.Days) == 0 { return false }
+		req.Data().apply(st, &p)
+		next := p.Marshal()
+		base, status := st.Revision, "settings.saved"
+		if next != st.Original {
+			source := base.Source
+			if base.ID == 0 {
+				source = base.ActiveKey
+				if _, ok := content.StandardByKey(source); !ok { source = content.DefaultStandardKey() }
+			}
+			revision, ok, err := app.DB.SaveEditorDraft(s.sess.UserID, base, source, p.Name, next)
+			switch {
+			case err != nil: status = "settings.save_failed"
+			case !ok: status = "editor.changed"
+			default: base = revision
+			}
+		}
+		edit.Mutate(ctx, func(current editState) editState {
+			if current.Revision != st.Revision { return current }
+			if current.JSON == st.JSON { current.JSON = next }
+			if status == "settings.saved" { current.Revision, current.Original = base, next }
+			current.Status = status
+			return current
+		})
+		return false
+	}
+}
+
+elem (s settingsPage) editorPhase(edit doors.Source[editState], cat catalog.Catalog, entries []catalog.Entry, l i18n.Lang, items []content.RItem, target, open string, level, rounds int, fixed bool) {
+	~{ phase := slotForTarget(target) }
+	<section class="preview-phase" data-phase=(string(phase))>
+		<h3>~(i18n.T(l, "workout." + string(phase)))~(if phase == content.Main { ~(" · ", i18n.Tn(l, "fmt.rounds", rounds)) })</h3>
+		<ol class="preview-exercises">
+			~(for i, it := range items {
+				~{
+					key := target + ":" + strconv.Itoa(i)
+					expanded := open == key
+					shown := it.WorkoutItem(phase, 1, level, fixed)
+					amountLabel := "library.amount"
+					if shown.Value != it.Value { amountLabel = "editor.base_dose" }
+				}
+				<li class="editor-item">
+					~>doors.AClick{On: s.editPeek(edit, target, i)} <button type="button" data-early-action class="preview-exercise editor-row" aria-expanded=(strconv.FormatBool(expanded))>
+						<span class="preview-exercise-name">~(cat.Name(l, it.ID))</span>
+						<span class="preview-exercise-dose">~(doseLabel(l, string(shown.Unit), shown.Value, shown.PerSide))</span>
+						~(icon("edit", false))
+					</button>
+					~(if expanded {
+						<div class="editor-tools">
+							<label>~(i18n.T(l, "today.replace"))
+								<select class="lang-select" (doors.AChange{On: s.editReplace(edit, cat, target, i)})>~(s.exOptions(entries, l, it.ID))</select>
+							</label>
+							<label>~(i18n.T(l, amountLabel), " · ", unitWord(l, shown.Unit, shown.PerSide))
+								<input type="hidden" form="program-editor-save" name="target" value=(target)>
+								<input type="hidden" form="program-editor-save" name="day" value=(edit.Get().Day)>
+								<input type="hidden" form="program-editor-save" name="index" value=(i)>
+								<input type="hidden" form="program-editor-save" name="exercise" value=(it.ID)>
+								<input class="text-input" type="number" inputmode="numeric" form="program-editor-save" name="amount" required min="1" max="600" value=(it.Value) (doors.AChange{On: s.editSetValue(edit, target, i)})>
+							</label>
+							<div class="editor-ops">
+								~>doors.AClick{On: editorOrder(edit, target, i, -1)} <button type="button" class="btn small" disabled=(i == 0)>~(icon("up", false)) ~(i18n.T(l, "settings.move_up"))</button>
+								~>doors.AClick{On: editorOrder(edit, target, i, 1)} <button type="button" class="btn small" disabled=(i + 1 == len(items))>~(icon("down", false)) ~(i18n.T(l, "settings.move_down"))</button>
+								~>doors.AClick{On: editorOrder(edit, target, i, 0)} <button type="button" class="btn small editor-remove" disabled=(len(items) < 2)>~(i18n.T(l, "settings.remove"))</button>
+							</div>
+							<details><summary>~(i18n.T(l, "settings.view"))</summary>~(s.exDetail(l, cat, it.ID))</details>
+						</div>
+					})
+				</li>
+			})
+		</ol>
+		<select class="lang-select editor-add" aria-label=(i18n.T(l, "settings.add_exercise")) (doors.AChange{On: editorAdd(edit, cat, target)})>
+			<option value="" selected disabled>＋ ~(i18n.T(l, "settings.add_exercise"))</option>
+			~(s.exOptions(entries, l, ""))
+		</select>
+	</section>
+}
+
+func editorOrder(edit doors.Source[editState], target string, i, delta int) func(context.Context, doors.RequestPointer) bool {
+	update := editorListMutation(edit, target)
+	return func(ctx context.Context, _ doors.RequestPointer) bool {
+		update(ctx, func(st *editState, items []content.RItem) []content.RItem {
+			j := i + delta
+			if i < 0 || i >= len(items) || j < 0 || j >= len(items) { return items }
+			if delta == 0 {
+				if len(items) < 2 { return items }
+				st.Open = ""
+				return append(items[:i], items[i+1:]...)
+			}
+			items[i], items[j] = items[j], items[i]
+			st.Open = target + ":" + strconv.Itoa(j)
+			return items
+		})
+		return false
+	}
+}
+
+func editorAdd(edit doors.Source[editState], cat catalog.Catalog, target string) func(context.Context, doors.RequestEvent[doors.ChangeEvent]) bool {
+	update := editorListMutation(edit, target)
+	return func(ctx context.Context, req doors.RequestEvent[doors.ChangeEvent]) bool {
+		id := req.Event().Value
+		def, ok := cat.Def(id)
+		if !ok { return false }
+		update(ctx, func(st *editState, items []content.RItem) []content.RItem {
+			st.Open = target + ":" + strconv.Itoa(len(items))
+			return append(items, content.RItem{ID: id, Unit: def.Unit, Value: content.DefaultValue(def.Unit),
+				PerSide: def.PerSide, Slot: slotForTarget(target), Round: 1})
+		})
+		return false
+	}
+}

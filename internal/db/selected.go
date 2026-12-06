@@ -30,16 +30,16 @@ type SelectedProgram struct {
 // ActiveProgramRevision binds a preview to the exact program, day, difficulty
 // and exercise definitions the parent saw. These fields stay on the server.
 type ActiveProgramRevision struct {
-	ID                               int64
-	Source, Program, CustomExercises string
-	Position, Level, Epoch           int
+	ID                                          int64
+	Source, Program, CustomExercises, ActiveKey string
+	Position, Level, Epoch                      int
 }
 
 func (d *DB) ActiveRevision(userID int64) (rev ActiveProgramRevision, err error) {
-	err = d.sql.QueryRow(`SELECT u.current_selected, COALESCE(p.source, ''), u.program_json,
+	err = d.sql.QueryRow(`SELECT u.current_selected, COALESCE(p.source, ''), u.program_json, u.active_program,
 		u.custom_exercises, u.position, u.level, u.program_epoch FROM users u
 		LEFT JOIN selected_programs p ON p.id = u.current_selected AND p.user_id = u.id
-		WHERE u.id = ?`, userID).Scan(&rev.ID, &rev.Source, &rev.Program, &rev.CustomExercises,
+		WHERE u.id = ?`, userID).Scan(&rev.ID, &rev.Source, &rev.Program, &rev.ActiveKey, &rev.CustomExercises,
 		&rev.Position, &rev.Level, &rev.Epoch)
 	return
 }
