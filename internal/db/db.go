@@ -278,6 +278,7 @@ DROP TABLE IF EXISTS progress;
 		`ALTER TABLE users ADD COLUMN current_selected INTEGER NOT NULL DEFAULT 0`,
 		`ALTER TABLE users ADD COLUMN program_epoch INTEGER NOT NULL DEFAULT 0`,
 		`ALTER TABLE users ADD COLUMN main_rounds INTEGER NOT NULL DEFAULT 2`,
+		`ALTER TABLE users ADD COLUMN coach_consent TEXT NOT NULL DEFAULT ''`, // AI services the user allowed the coach chat to share with
 		`ALTER TABLE selected_programs ADD COLUMN level INTEGER NOT NULL DEFAULT 0`,
 		`ALTER TABLE selected_programs ADD COLUMN rounds INTEGER NOT NULL DEFAULT 2`,
 		`ALTER TABLE selected_programs ADD COLUMN rest_warmup INTEGER`,

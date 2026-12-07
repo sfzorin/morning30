@@ -185,7 +185,9 @@ func (c coachPage) saveAge(problem doors.Source[string]) func(context.Context, d
 elem (c coachPage) chat(l i18n.Lang) {
 	~{
 		c.busy = new(atomic.Bool)
-		c.allowed = doors.NewSource(false)
+		// Asked once; asked again only when the services receiving the data change.
+		recipients := c.cfg.Recipients()
+		c.allowed = doors.NewSource(recipients != "" && app.DB.CoachConsent(c.sess.UserID) == recipients)
 		view := doors.NewSourceEqual(loadCoach(c.sess.UserID), func(coachView, coachView) bool { return false })
 		examples := []string{i18n.T(l, "coach.ex1"), i18n.T(l, "coach.ex2"), i18n.T(l, "coach.ex3")}
 	}
@@ -247,9 +249,12 @@ elem (c coachPage) chat(l i18n.Lang) {
 			</form>
 		} else {
 			<div class="coach-permission">
-				<p>~(i18n.Tf(l, "coach.permission", c.cfg.Recipients()))</p>
+				<p>~(i18n.Tf(l, "coach.permission", recipients))</p>
 				<a href=("/privacy?lang=" + string(l))>~(i18n.T(l, "app.privacy"))</a>
 				~>doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
+					if err := app.DB.SetCoachConsent(c.sess.UserID, recipients); err != nil {
+						log.Printf("coach consent %d: %v", c.sess.UserID, err)
+					}
 					c.allowed.Update(ctx, true)
 					return false
 				}} <button class="btn primary" type="button">~(i18n.T(l, "coach.allow"))</button>

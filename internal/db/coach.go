@@ -17,6 +17,20 @@ type CoachMessage struct {
 	Created   time.Time
 }
 
+// CoachConsent returns the AI services the user allowed the coach chat to
+// share data with, as they were named when asked ("" = never allowed).
+func (d *DB) CoachConsent(userID int64) string {
+	var s string
+	_ = d.sql.QueryRow(`SELECT coach_consent FROM users WHERE id = ?`, userID).Scan(&s)
+	return s
+}
+
+// SetCoachConsent records the services named when the user allowed sharing.
+func (d *DB) SetCoachConsent(userID int64, recipients string) error {
+	_, err := d.sql.Exec(`UPDATE users SET coach_consent = ? WHERE id = ?`, recipients, userID)
+	return err
+}
+
 // AddCoachMessage stores one message and returns its id.
 func (d *DB) AddCoachMessage(userID int64, m CoachMessage) (int64, error) {
 	res, err := d.sql.Exec(`INSERT INTO coach_messages (user_id, program_id, role, text, changes, undo, created_at)
