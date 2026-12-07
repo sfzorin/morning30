@@ -302,8 +302,10 @@ func UpdateSettings(userID int64, p SettingsPatch) (Settings, error) {
 	if err := DB.UpdateSettings(userID, s.Name, s.Lang, rests.Warmup, rests.Main, rests.Cooldown, s.VoiceMode); err != nil {
 		return s, err
 	}
-	if err := DB.SetSex(userID, s.Figure); err != nil {
-		return s, err
+	if p.Figure != nil {
+		if err := DB.SaveProfileFigure(userID, s.Figure, nil); err != nil {
+			return s, err
+		}
 	}
 	if p.Level != nil {
 		if err := DB.SetLevel(userID, *p.Level); err != nil {

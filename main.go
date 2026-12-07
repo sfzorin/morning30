@@ -19,6 +19,7 @@ import (
 	"morning30/internal/googlelogin"
 	"morning30/internal/i18n"
 	"morning30/internal/landing"
+	"morning30/path"
 
 	"github.com/doors-dev/doors"
 	"github.com/doors-dev/gox"
@@ -101,6 +102,7 @@ func main() {
 
 	// /body — standalone interactive 3D mannequin editor (separate from the workout app).
 	mux := http.NewServeMux()
+	mux.Handle("GET /about", http.RedirectHandler(path.ProfileSettingsURL, http.StatusSeeOther))
 	mux.HandleFunc("/body", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(bodyR3D)

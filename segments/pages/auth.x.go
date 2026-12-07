@@ -532,12 +532,16 @@ func (a authPage) guest(ctx context.Context, r doors.RequestPointer) bool {
 		sess = app.SessionFromUser(u)
 		a.auth.Update(ctx, sess)
 	}
-	next := path.Home
-	if app.NeedsFitnessProfile(sess.UserID) {
-		next = path.About
-	}
-	a.path.Update(ctx, path.Path{Page: next})
+	a.openAfterSignIn(ctx)
 	return false
+}
+
+// A profile link opens settings after sign-in. Ordinary sign-ins open the
+// workout dashboard, including when the user has never filled in a profile.
+func (a authPage) openAfterSignIn(ctx context.Context) {
+	if a.path.Get().Page != path.Settings {
+		a.path.Update(ctx, path.Path{Page: path.Home})
+	}
 }
 
 // A Google account with its own history leaves a return cookie for the old
@@ -649,13 +653,7 @@ func (a authPage) submit(msg doors.Source[string]) func(context.Context, doors.R
 		})
 		doors.SessionExpire(ctx, auth.SessionTTL)
 		a.auth.Update(ctx, app.SessionFromUser(u))
-		next := path.Path{Page: path.Home}
-		if !a.register && a.path.Get().Page == path.Settings {
-			next = path.Path{Page: path.Settings}
-		} else if app.NeedsFitnessProfile(u.ID) {
-			next = path.Path{Page: path.About} // a newcomer first tells about themselves
-		}
-		a.path.Update(ctx, next)
+		a.openAfterSignIn(ctx)
 		return false
 	}
 }

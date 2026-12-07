@@ -42,16 +42,25 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 	check := func(hasScore bool) {
 		t.Helper()
 		page := render("/settings")
-		for _, want := range []string{`href="/about?from=settings"`, `href="/test?from=settings"`, i18n.T("ru", "fitness.test_tasks"), i18n.T("ru", "fitness.retest")} {
+		for _, want := range []string{`id="profile"`, `name="age"`, `name="height"`, `name="weight"`, `id="assessment"`, `href="/test?from=settings"`, i18n.T("ru", "fitness.retest")} {
 			if !strings.Contains(page, want) {
 				t.Fatalf("settings missing %q", want)
 			}
+		}
+		if strings.Count(page, `name="figure"`) != 4 || strings.Contains(page, `href="/about`) || strings.Contains(page, i18n.T("ru", "fitness.test_tasks")) {
+			t.Fatal("profile should offer one figure selection, and the assessment should open directly")
 		}
 		if strings.Contains(page, `href="/fitness?from=settings"`) != hasScore {
 			t.Fatalf("result link visibility disagrees with recorded score: %t", hasScore)
 		}
 	}
 	check(false)
+	if _, err := database.AddFitnessTest(guest.ID, db.FitnessTest{PushUps: 12, Squats: 20, PlankSec: 30, PullUps: 2, Score: -1}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(render("/fitness?from=settings"), `href="/settings#profile"`) {
+		t.Fatal("an assessment awaiting age should link to the profile in settings")
+	}
 	if err := app.SaveFitnessProfile(guest.ID, fitness.Profile{Age: 37, Sex: "m"}); err != nil {
 		t.Fatal(err)
 	}
@@ -74,9 +83,9 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 	if strings.Contains(result, `class="fit-index"`) || !strings.Contains(render("/settings"), i18n.Tf("ru", "fitness.completed", 1)) {
 		t.Fatal("partial measurements shown as a complete score")
 	}
-	for _, url := range []string{"/about?from=settings", "/test?from=settings", "/fitness?from=settings"} {
-		if !strings.Contains(render(url), `href="/settings"`) {
-			t.Fatalf("%s is missing the return link to settings", url)
+	for _, url := range []string{"/test?from=settings", "/fitness?from=settings"} {
+		if !strings.Contains(render(url), `href="/settings#assessment"`) {
+			t.Fatalf("%s is missing the return link to the assessment in settings", url)
 		}
 	}
 }

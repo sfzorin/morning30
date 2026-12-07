@@ -112,11 +112,6 @@ func (r Root) privateRoutes(s auth.Session) gox.Elem {
 		doors.RouteMatch(func(p path.Path) bool { return p.Page == path.SettingsExercises }).
 			Comp(settingsPage{sess: s, auth: r.Auth, path: r.Path, mode: "exercises"}),
 		doors.RouteDerive(func(p path.Path) (bool, bool) {
-			return p.From == "settings", p.Page == path.About
-		}).Bind(func(fromSettings bool) gox.Elem {
-			return aboutPage{sess: s, path: r.Path, fromSettings: fromSettings}.Main()
-		}),
-		doors.RouteDerive(func(p path.Path) (bool, bool) {
 			return p.From == "settings", p.Page == path.Test
 		}).Bind(func(fromSettings bool) gox.Elem {
 			return testPage{sess: s, fromSettings: fromSettings}.Main()
@@ -138,5 +133,5 @@ func (r Root) privateRoutes(s auth.Session) gox.Elem {
 		doors.RouteDefaultComp[path.Path](homePage{sess: s, auth: r.Auth, path: r.Path}),
 	)); if __e != nil { return }
 	return })
-//line router.gox:99
+//line router.gox:94
 }

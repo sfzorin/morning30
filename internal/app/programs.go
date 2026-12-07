@@ -133,6 +133,10 @@ func adoptPlainDemo(userID int64, lang string) error {
 // SelectReady switches to a ready program and adds it to the selected ones.
 // When the user already has it, their own version (and its day) comes back.
 func SelectReady(userID int64, key, lang string) error {
+	return selectReady(userID, key, lang, true)
+}
+
+func selectReady(userID int64, key, lang string, useCourseFigure bool) error {
 	p, ok := content.ReadyByKey(strings.TrimSpace(key))
 	if !ok {
 		return ErrUnknownCourse
@@ -150,7 +154,9 @@ func SelectReady(userID int64, key, lang string) error {
 	if err := DB.SwitchSelected(userID, id); err != nil {
 		return err
 	}
-	adjustFigure(userID, p.Kids)
+	if useCourseFigure {
+		return adjustFigure(userID, p.Kids)
+	}
 	return nil
 }
 
@@ -194,7 +200,7 @@ func SelectByID(userID, id int64) error {
 		return err
 	}
 	if p, ok := content.ReadyByKey(row.Source); ok {
-		adjustFigure(userID, p.Kids)
+		return adjustFigure(userID, p.Kids)
 	}
 	return nil
 }

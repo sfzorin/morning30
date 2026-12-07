@@ -86,7 +86,6 @@ elem (s settingsPage) Main() {
 		curDay := app.CurrentDay(s.sess.UserID)
 		cycleNo := app.CurrentPosition(s.sess.UserID)/content.TotalDays + 1
 		dayCount := len(app.UserWorkout(s.sess.UserID, curDay).Items)
-		figureSrc := doors.NewSource(app.DB.GetSex(s.sess.UserID))
 		confirm := doors.NewSource("")
 		poseList, _ := app.ActiveExercisePoses()
 		if poseList == nil {
@@ -321,31 +320,28 @@ elem (s settingsPage) Main() {
 					if vm == "" {
 						vm = "normal"
 					}
-					profile, _, _ := app.DB.FitnessProfile(s.sess.UserID)
-					age := numberValue(profile.Age)
-					if age == "" {
-						age = i18n.T(l, "fitness.set_age")
-					}
-					score := fitnessSummary(l, s.sess.UserID)
+					score := doors.NewSource(fitnessSummary(l, s.sess.UserID))
 				}
 				~// Only what belongs to the person; workout settings live with each program.
-				<h2 class="sgroup">~(i18n.T(l, "fitness.about"))</h2>
-				<div class="settings-card">
-					<div class="srow">
-						~>doors.ALink{Model: path.Path{Page: path.About, From: "settings"}} <a class="row-link fit-row"><span>~(i18n.T(l, "fitness.age"))</span><span class="row-value">~(age)~(icon("next", false))</span></a>
+				<section id="profile" aria-labelledby="profile-heading">
+					<h2 class="sgroup" id="profile-heading">~(i18n.T(l, "fitness.about"))</h2>
+					<div class="settings-card profile-card">
+						~(profileForm(s.sess, func(ctx context.Context) {
+							score.Update(ctx, fitnessSummary(l, s.sess.UserID))
+						}))
 					</div>
-					<div class="srow col fit-assessment">
-						<div class="row-between">
-							<span>~(i18n.T(l, "fitness.assessment"))</span>
-							~(if score != "" {
-								~>doors.ALink{Model: path.Path{Page: path.Fitness, From: "settings"}} <a class="row-value fit-score-link" aria-label=(i18n.T(l, "fitness.assessment") + " " + score)>~(score)~(icon("next", false))</a>
+				</section>
+				<section id="assessment" class="settings-card fit-assessment" aria-labelledby="assessment-heading">
+					<div>
+						<h2 id="assessment-heading">~(i18n.T(l, "fitness.assessment"))</h2>
+						~(score.Bind(elem(summary string) {
+							~(if summary != "" {
+								~>doors.ALink{Model: path.Path{Page: path.Fitness, From: "settings"}} <a class="fit-score-link" aria-label=(i18n.T(l, "fitness.assessment") + " · " + summary)>~(summary)~(icon("next", false))</a>
 							})
-						</div>
-						<p class="fit-tasks">~(i18n.T(l, "fitness.test_tasks"))</p>
-						~>doors.ALink{Model: path.Path{Page: path.Test, From: "settings"}} <a class="btn primary small fit-test-start">~(i18n.T(l, "fitness.retest"))</a>
+						}))
 					</div>
-				</div>
-				<h2 class="sgroup">~(i18n.T(l, "settings.group_voice"))</h2>
+					~>doors.ALink{Model: path.Path{Page: path.Test, From: "settings"}} <a class="btn primary small fit-test-start">~(i18n.T(l, "fitness.retest"))</a>
+				</section>
 				<div class="settings-card">
 					<div class="srow">
 						<span>~(i18n.T(l, "settings.voice"))</span>
@@ -368,15 +364,7 @@ elem (s settingsPage) Main() {
 					</div>
 				</div>
 				<script src=(assets.AppBridge) inline data:reminder=(reminderTexts(l))></script>
-				<h2 class="sgroup">~(i18n.T(l, "settings.sex"))</h2>
-				<div class="settings-card figure-settings">
-					~(figureSrc.Bind(elem(selected string) {
-						~(figureCards(l, selected, func(ctx context.Context, figure string) {
-							s.saveFigure(ctx, figureSrc, saveStatus, figure)
-						}))
-					}))
-				</div>
-				<h2 class="sgroup">~(i18n.T(l, "settings.group_profile"))</h2>
+				<h2 class="sgroup">~(i18n.T(l, "settings.account"))</h2>
 				<div class="settings-card">
 					<div class="srow">
 						<span>~(i18n.T(l, "settings.language"))</span>
@@ -881,15 +869,6 @@ func (s settingsPage) saveRest(which string, val doors.Source[int], status doors
 		})
 		return false
 	}
-}
-
-func (s settingsPage) saveFigure(ctx context.Context, selected, status doors.Source[string], figure string) {
-	if !slices.Contains(app.Figures, figure) || app.DB.SetSex(s.sess.UserID, figure) != nil {
-		status.Update(ctx, "settings.save_failed")
-		return
-	}
-	selected.Update(ctx, figure)
-	status.Update(ctx, "")
 }
 
 // saveSetting stores the voice mode or the name as soon as it changes.

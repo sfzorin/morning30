@@ -971,14 +971,8 @@ body:has(.player) {
 .figure-radio:checked ~ .figure-choice .figure-check { display: grid; }
 .figure-choice:focus-visible,
 .figure-radio:focus-visible ~ .figure-choice { outline: 2px solid var(--fg); outline-offset: 2px; }
-.figure-settings .figure-grid { margin: 0; }
-.figure-profile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.figure-profile .figure-art { aspect-ratio: 3 / 2; }
 .figure-option { position: relative; }
 .figure-radio { position: absolute; opacity: 0; }
-.figure-profile .figure-child,
-.fit-form:has(input[name="who"][value="child"]:checked) .figure-profile .figure-adult { display: none; }
-.fit-form:has(input[name="who"][value="child"]:checked) .figure-profile .figure-child { display: grid; }
 
 /* ---- Programs screen ---- */
 .sel-list { display: flex; flex-direction: column; gap: 6px; }
@@ -1128,25 +1122,29 @@ body:has(.player) {
 [dir="rtl"] .cyc-list.edit .cyc-row .cyc-select { background-position: left 9px center; padding: 7px 9px 7px 26px; }
 [dir="rtl"] .ic-back, [dir="rtl"] .ic-prev, [dir="rtl"] .ic-next, [dir="rtl"] .ic-replace { transform: scaleX(-1); }
 
-/* ---- Fitness profile: About you, the self-test and its result ---- */
+/* ---- Personal settings and fitness assessment ---- */
 .fit h1 { margin-bottom: 4px; }
-.fit-lead { color: var(--muted); margin: 0 0 8px; }
 .fit-label { display: block; color: var(--muted); font-size: 13px; margin: 16px 0 6px; }
-.fit-form .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--card); }
-.fit-form .seg label { flex: 1; }
-.fit-form .seg input,
 .fit-form .fit-chip input { position: absolute; opacity: 0; pointer-events: none; }
-.fit-form .seg span { display: block; text-align: center; padding: 10px 6px; border-radius: 9px; color: var(--muted); cursor: pointer; }
-.fit-form .seg input:checked ~ span { background: var(--card2); color: var(--fg); }
-.fit-form .seg input:focus-visible ~ span,
 .fit-form .fit-chip input:focus-visible + span { outline: 2px solid var(--accent); }
-.fit-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.fit-nums .text-input { width: 100%; }
-.fit-form .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.fit-chip span { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); cursor: pointer; }
+.settings #profile, .settings #assessment { scroll-margin-block-start: calc(72px + env(safe-area-inset-top)); }
+.settings #profile > h2 { margin-block-start: 4px; }
+.profile-card { padding: 16px; }
+.profile-card fieldset { padding: 0; min-width: 0; margin: 0; border: 0; }
+.profile-card .fit-label { margin-block: 0 6px; }
+.profile-card .figure-grid { margin: 0; }
+.profile-card .figure-option, .profile-card .figure-choice { height: 100%; }
+.profile-card .fit-form { display: grid; gap: 16px; }
+.fit-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; }
+.fit-nums .text-input { width: 100%; min-width: 0; margin: 0; min-height: 44px; }
+.fit-form .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.fit-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); cursor: pointer; }
 .fit-chip input:checked + span { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 340px) {
+  .profile-card .figure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-card .figure-art { aspect-ratio: 3 / 2; }
+}
 .fit-go { width: 100%; margin-top: 28px; padding: 15px; }
-.fit-skip { display: block; text-align: center; color: var(--muted); margin-top: 16px; padding: 8px; }
 .fit-test .stage { overflow-y: auto; justify-content: flex-start; padding-block: 8px; }
 .fit-test .stage > * { flex: none; }
 .fit-test .stage > :first-child { margin-block-start: auto; }
@@ -1201,12 +1199,12 @@ body:has(.player) {
 .fit-plan p { margin: 0; }
 .fit-plan-name { font-weight: 700; font-size: 16px; }
 .fit-plan-meta { color: var(--muted); font-size: 14px; margin-top: 4px !important; }
-.fit-row > span:first-child { color: var(--muted); font-size: 14px; }
-.fit-row .row-value { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); }
-.fit-assessment .row-between { align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
-.fit-assessment .row-between > * { min-width: 0; overflow-wrap: anywhere; }
-.fit-tasks { margin: 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
-.fit-test-start { min-height: 44px; }
+.fit-assessment { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; }
+.fit-assessment > div { flex: 1 1 10em; min-width: 0; }
+.fit-assessment h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.fit-score-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 14px; }
+.fit-score-link .ic { flex: none; width: 16px; height: 16px; }
+.fit-assessment .fit-test-start { min-height: 44px; align-self: center; }
 
 /* ---- AI coach ---- */
 .coach { display: flex; flex-direction: column; min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding-bottom: 0; }

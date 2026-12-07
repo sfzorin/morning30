@@ -2,8 +2,9 @@ package pages
 
 import (
 	"context"
-	"log"
 	"fmt"
+	"log"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -19,9 +20,8 @@ import (
 	"github.com/doors-dev/gox"
 )
 
-// The fitness profile: "About you", the voice-guided self-test and its result
-// with the recommended program. A newcomer lands here right after signing up
-// or choosing to continue without an account; later it opens from Settings.
+// The fitness profile: "About you" inside settings, the voice-guided self-test
+// and its result with the recommended program.
 
 // Settings shows the score for a complete assessment or the number of measurements.
 func fitnessSummary(l i18n.Lang, userID int64) string {
@@ -35,25 +35,6 @@ func fitnessSummary(l i18n.Lang, userID int64) string {
 	return strconv.Itoa(latest.Index) + " · " + i18n.T(l, "fitness.level_"+latest.Level)
 }
 
-// aboutForm is the decoded "About you" form.
-type aboutForm struct {
-	Who      string `form:"who"`
-	Sex      string `form:"sex"`
-	Age      string `form:"age"`
-	Height   string `form:"height"`
-	Weight   string `form:"weight"`
-	Back     string `form:"c_back"`
-	Knees    string `form:"c_knees"`
-	Pressure string `form:"c_pressure"`
-	Feet     string `form:"c_feet"`
-}
-
-type aboutPage struct {
-	sess auth.Session
-	path doors.Source[path.Path]
-	fromSettings bool
-}
-
 func numberValue(v int) string {
 	if v <= 0 {
 		return ""
@@ -61,97 +42,101 @@ func numberValue(v int) string {
 	return strconv.Itoa(v)
 }
 
-elem (a aboutPage) Main() {
-	~{
-		l := i18n.Lang(a.sess.Lang)
-		p, _ := app.FitnessProfile(a.sess.UserID)
-		female := p.Female()
-		status := doors.NewSource("")
-		back, backLabel, action := path.Home, "nav.home", "fitness.next"
-		if a.fromSettings {
-			back, backLabel, action = path.Settings, "nav.settings", "settings.save"
-		}
-		concerns := []struct{ Key, Label string }{
-			{fitness.Back, "fitness.c_back"}, {fitness.Knees, "fitness.c_knees"},
-			{fitness.Pressure, "fitness.c_pressure"}, {fitness.Feet, "fitness.c_feet"},
-		}
-	}
-	<title>~(i18n.T(l, "fitness.about"))</title>
-	<main class="screen">
-		<section class="fit about">
-			<div class="lib-head">
-				~>doors.ALink{Model: path.Path{Page: back}} <a class="lib-back" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
-				<h1>~(i18n.T(l, "fitness.about"))</h1>
-			</div>
-			<p class="fit-lead">~(i18n.T(l, "fitness.lead"))</p>
-			~>doors.ASubmit[aboutForm]{On: a.submit(status)} <form method="post" class="fit-form">
-				<div class="fit-nums">
-					<label><span class="fit-label">~(i18n.T(l, "fitness.age"))</span><input class="text-input" name="age" type="number" inputmode="numeric" min="3" max="110" value=(numberValue(p.Age))></label>
-					<label><span class="fit-label">~(i18n.T(l, "fitness.height"))</span><input class="text-input" name="height" type="number" inputmode="numeric" min="80" max="250" value=(numberValue(p.Height))></label>
-					<label><span class="fit-label">~(i18n.T(l, "fitness.weight"))</span><input class="text-input" name="weight" type="number" inputmode="numeric" min="15" max="300" value=(numberValue(p.Weight))></label>
-				</div>
-				<p class="fit-label">~(i18n.T(l, "fitness.who"))</p>
-				<div class="seg">
-					<label><input type="radio" name="who" value="self" checked=(!p.Child)><span>~(i18n.T(l, "fitness.self"))</span></label>
-					<label><input type="radio" name="who" value="child" checked=(p.Child)><span>~(i18n.T(l, "fitness.child"))</span></label>
-				</div>
-				<p class="fit-label">~(i18n.T(l, "settings.sex"))</p>
-				<div class="figure-grid figure-profile" role="group" aria-label=(i18n.T(l, "settings.sex"))>
-					~(for i, adult := range []string{"m", "f"} {
-						<label class="figure-option">
-							<input class="figure-radio" type="radio" name="sex" value=(strconv.Itoa(i+1)) checked=((i == 1) == female)>
-							<span class="figure-choice figure-adult">~(figureTile(l, adult))</span>
-							<span class="figure-choice figure-child">~(figureTile(l, app.FigureFor(adult, true)))</span>
-						</label>
-					})
-				</div>
-				<p class="fit-label">~(i18n.T(l, "fitness.concerns"))</p>
-				<div class="chips">
-					~(for _, c := range concerns {
-						<label class="fit-chip"><input type="checkbox" name=("c_" + c.Key) value="1" checked=(p.Has(c.Key))><span>~(i18n.T(l, c.Label))</span></label>
-					})
-				</div>
-				~(status.Bind(elem(key string) { ~(if key != "" { <p class="err" role="alert">~(i18n.T(l, key))</p> }) }))
-				<button class="btn primary fit-go" type="submit">~(i18n.T(l, action))</button>
-			</form>
-			~(if !a.fromSettings {
-				~>doors.ALink{Model: path.Path{Page: path.Home}} <a class="fit-skip">~(i18n.T(l, "workout.skip"))</a>
-			})
-		</section>
-	</main>
-}
-
 func atoi(s string) int {
 	n, _ := strconv.Atoi(strings.TrimSpace(s))
 	return n
 }
 
-func (a aboutPage) submit(status doors.Source[string]) func(context.Context, doors.RequestForm[aboutForm]) bool {
-	return func(ctx context.Context, r doors.RequestForm[aboutForm]) bool {
-		f := r.Data()
-		p := fitness.Profile{Child: f.Who == "child", Sex: "m", Age: atoi(f.Age), Height: atoi(f.Height), Weight: atoi(f.Weight)}
-		if strings.TrimSpace(f.Age) != "" && (p.Age < 3 || p.Age > 110) {
-			status.Update(ctx, "coach.age_invalid")
-			return false
+var profileConcerns = []struct{ Key, Label string }{
+	{fitness.Back, "fitness.c_back"}, {fitness.Knees, "fitness.c_knees"},
+	{fitness.Pressure, "fitness.c_pressure"}, {fitness.Feet, "fitness.c_feet"},
+}
+
+// profileForm is "About you" inside settings: age, height and weight, the
+// figure (choosing a boy or a girl makes it a child's profile) and health
+// concerns. Each control is stored as soon as it changes.
+elem profileForm(sess auth.Session, saved func(context.Context)) {
+	~{
+		l := i18n.Lang(sess.Lang)
+		p, _ := app.FitnessProfile(sess.UserID)
+		status := doors.NewSource("")
+	}
+	<div class="fit-form" (doors.AChange{On: saveProfile(sess.UserID, status, saved)})>
+		<div class="fit-nums">
+			<label><span class="fit-label">~(i18n.T(l, "fitness.age"))</span><input class="text-input" name="age" type="number" inputmode="numeric" min="3" max="110" value=(numberValue(p.Age))></label>
+			<label><span class="fit-label">~(i18n.T(l, "fitness.height"))</span><input class="text-input" name="height" type="number" inputmode="numeric" min="80" max="250" value=(numberValue(p.Height))></label>
+			<label><span class="fit-label">~(i18n.T(l, "fitness.weight"))</span><input class="text-input" name="weight" type="number" inputmode="numeric" min="15" max="300" value=(numberValue(p.Weight))></label>
+		</div>
+		<div class="figure-grid" role="radiogroup" aria-label=(i18n.T(l, "settings.sex"))>
+			~(for _, figure := range app.Figures {
+				<label class="figure-option">
+					<input class="figure-radio" type="radio" name="figure" value=(figure) checked=(p.Sex == figure)>
+					<span class="figure-choice">~(figureTile(l, figure))</span>
+				</label>
+			})
+		</div>
+		<fieldset>
+			<legend class="fit-label">~(i18n.T(l, "fitness.concerns"))</legend>
+			<div class="chips">
+				~(for _, c := range profileConcerns {
+					<label class="fit-chip"><input type="checkbox" name=("c_" + c.Key) value="1" checked=(p.Has(c.Key))><span>~(i18n.T(l, c.Label))</span></label>
+				})
+			</div>
+		</fieldset>
+		~(status.Bind(elem(key string) { ~(if key != "" { <p class="err" role="alert">~(i18n.T(l, key))</p> }) }))
+	</div>
+}
+
+// saveProfile applies one changed control of the profile form to the stored
+// profile. A value outside its range is reported and leaves the profile as it was.
+func saveProfile(userID int64, status doors.Source[string], saved func(context.Context)) func(context.Context, doors.RequestEvent[doors.ChangeEvent]) bool {
+	number := func(raw string, lo, hi int) (int, bool) {
+		if strings.TrimSpace(raw) == "" {
+			return 0, true
 		}
-		if f.Sex == "2" {
-			p.Sex = "f"
-		}
-		for key, on := range map[string]string{fitness.Back: f.Back, fitness.Knees: f.Knees, fitness.Pressure: f.Pressure, fitness.Feet: f.Feet} {
-			if on != "" {
-				p.Concerns = append(p.Concerns, key)
+		v, err := strconv.Atoi(strings.TrimSpace(raw))
+		return v, err == nil && v >= lo && v <= hi
+	}
+	return func(ctx context.Context, r doors.RequestEvent[doors.ChangeEvent]) bool {
+		ev := r.Event()
+		p, _ := app.FitnessProfile(userID)
+		ok, problem := true, "settings.save_failed"
+		switch ev.Name {
+		case "age":
+			p.Age, ok = number(ev.Value, 3, 110)
+			problem = "coach.age_invalid"
+		case "height":
+			p.Height, ok = number(ev.Value, 80, 250)
+		case "weight":
+			p.Weight, ok = number(ev.Value, 15, 300)
+		case "figure":
+			if ok = slices.Contains(app.Figures, ev.Value); ok {
+				p.Sex = ev.Value
+			}
+		default:
+			key := strings.TrimPrefix(ev.Name, "c_")
+			if ok = key != ev.Name && slices.Contains(fitness.Concerns, key); ok {
+				p.Concerns = slices.DeleteFunc(p.Concerns, func(c string) bool { return c == key })
+				if ev.Checked {
+					p.Concerns = append(p.Concerns, key)
+				}
 			}
 		}
-		if err := app.SaveFitnessProfile(a.sess.UserID, p); err != nil {
-			log.Printf("about save: %v", err)
-			status.Update(ctx, "settings.save_failed")
+		// The figure on screen is the only audience setting: a boy or a girl
+		// makes the profile a child's.
+		p.Child = p.Sex == "b" || p.Sex == "g"
+		if ok {
+			if err := app.SaveFitnessProfile(userID, p); err != nil {
+				log.Printf("profile save %d: %v", userID, err)
+				ok = false
+			}
+		}
+		if !ok {
+			status.Update(ctx, problem)
 			return false
 		}
-		next := path.Test
-		if a.fromSettings {
-			next = path.Settings
-		}
-		a.path.Update(ctx, path.Path{Page: next})
+		status.Update(ctx, "")
+		saved(ctx)
 		return false
 	}
 }
@@ -210,15 +195,15 @@ func (t testPage) payload() testPayload {
 elem (t testPage) Main() {
 	~{
 		l := i18n.Lang(t.sess.Lang)
-		back, backLabel := path.About, "fitness.about"
+		back, backLabel := "/", "nav.home"
 		if t.fromSettings {
-			back, backLabel = path.Settings, "nav.settings"
+			back, backLabel = path.AssessmentSettingsURL, "nav.settings"
 		}
 	}
 	<title>~(i18n.T(l, "fitness.test"))</title>
 	<div class="player fit-test">
 		<div class="player-top">
-			~>doors.ALink{Model: path.Path{Page: back}} <a class="quit" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
+			<a href=(back) class="quit" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
 			<div class="phase">~(i18n.T(l, "fitness.test"))</div>
 			<div class="pbar fit-bar"></div>
 		</div>
@@ -273,10 +258,10 @@ func resultValue(v int, seconds bool) string {
 elem (f fitnessPage) Main() {
 	~{
 		l := i18n.Lang(f.sess.Lang)
-		back, backLabel := path.Home, "nav.home"
+		back, backLabel := "/", "nav.home"
 		test := path.Path{Page: path.Test}
 		if f.fromSettings {
-			back, backLabel, test.From = path.Settings, "nav.settings", "settings"
+			back, backLabel, test.From = path.AssessmentSettingsURL, "nav.settings", "settings"
 		}
 		latest, previous, has, hasPrev := app.LatestFitness(f.sess.UserID)
 		plan := app.FitnessPlan(f.sess.UserID)
@@ -296,7 +281,7 @@ elem (f fitnessPage) Main() {
 	<main class="screen">
 		<section class="fit result">
 			<div class="lib-head">
-				~>doors.ALink{Model: path.Path{Page: back}} <a class="lib-back" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
+				<a href=(back) class="lib-back" aria-label=(i18n.T(l, backLabel))>~(icon("back", false))</a>
 				<h1>~(i18n.T(l, "fitness.title"))</h1>
 			</div>
 			~(if has {
@@ -316,7 +301,7 @@ elem (f fitnessPage) Main() {
 						<p>~(i18n.Tf(l, "fitness.last_index", previous.Index))</p>
 					})
 					~(if latest.Results.Count() == 4 {
-						~>doors.ALink{Model: path.Path{Page: path.About, From: "settings"}} <a class="btn">~(i18n.T(l, "fitness.age"))</a>
+						<a class="btn" href=(path.ProfileSettingsURL)>~(i18n.T(l, "fitness.set_age"))</a>
 					})
 				})
 				<div class="settings-card">

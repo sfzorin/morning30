@@ -20,11 +20,7 @@ func FigureFor(current string, kids bool) string {
 	return adultFigure[current]
 }
 
-// adjustFigure switches the user's figure when they pick a ready program for
-// children or leave one. They can change it back in settings.
-func adjustFigure(userID int64, kids bool) {
-	current := DB.GetSex(userID)
-	if next := FigureFor(current, kids); next != current {
-		_ = DB.SetSex(userID, next)
-	}
+// A course supplies its adult or child illustration until a profile is saved.
+func adjustFigure(userID int64, kids bool) error {
+	return DB.SetDefaultFigure(userID, FigureFor("m", kids), FigureFor("f", kids))
 }

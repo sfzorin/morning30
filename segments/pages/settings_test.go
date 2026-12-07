@@ -126,9 +126,8 @@ func settingsTestPage(t *testing.T) (*db.DB, settingsPage, doors.Source[auth.Ses
 	return database, settingsPage{sess: sess, auth: source}, source
 }
 
-// Every setting is stored as soon as its control changes; the rests drive
-// the workout's pauses and the visible session follows.
-func TestSettingsAutosaveEachControl(t *testing.T) {
+// Rest, voice and account name are saved when their controls change.
+func TestSettingsAutosaveRestVoiceAndName(t *testing.T) {
 	database, page, session := settingsTestPage(t)
 	status := doors.NewSource("")
 	ctx := context.Background()
@@ -164,14 +163,8 @@ func TestSettingsAutosaveEachControl(t *testing.T) {
 	}
 	page.saveSetting("voice", status)(ctx, text("min"))
 	page.saveSetting("name", status)(ctx, text("  Updated  "))
-	selected := doors.NewSource(database.GetSex(page.sess.UserID))
-	page.saveFigure(ctx, selected, status, "g")
-	if s := session.Get(); s.Name != "Updated" || s.VoiceMode != "min" || !s.Voice || database.GetSex(page.sess.UserID) != "g" || selected.Get() != "g" || status.Get() != "" {
-		t.Fatalf("session %+v figure %q status %q", s, database.GetSex(page.sess.UserID), status.Get())
-	}
-	page.saveFigure(ctx, selected, status, "x")
-	if status.Get() != "settings.save_failed" || database.GetSex(page.sess.UserID) != "g" || selected.Get() != "g" {
-		t.Fatal("an unknown figure was accepted")
+	if s := session.Get(); s.Name != "Updated" || s.VoiceMode != "min" || !s.Voice || status.Get() != "" {
+		t.Fatalf("session %+v status %q", s, status.Get())
 	}
 }
 
