@@ -295,6 +295,7 @@
   "fmt.breaths": "%d αναπνοές",
   "fmt.cycle": "Κύκλος %d",
   "fmt.day": "Ημέρα %d",
+  "fmt.day_cycle": "ημέρα %d · κύκλος %d",
   "fmt.days": "%d ημέρες",
   "fmt.exercises": "%d ασκήσεις",
   "fmt.kg": "%d κιλά",

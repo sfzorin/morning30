@@ -295,6 +295,7 @@
   "fmt.breaths": "%d نفس",
   "fmt.cycle": "چرخه %d",
   "fmt.day": "روز %d",
+  "fmt.day_cycle": "روز %d · دوره %d",
   "fmt.days": "%d روز",
   "fmt.exercises": "%d تمرین",
   "fmt.kg": "%d کیلوگرم",

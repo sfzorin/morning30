@@ -295,6 +295,7 @@
   "fmt.breaths": "หายใจ %d ครั้ง",
   "fmt.cycle": "รอบที่ %d",
   "fmt.day": "วันที่ %d",
+  "fmt.day_cycle": "วันที่ %d · รอบที่ %d",
   "fmt.days": "%d วัน",
   "fmt.exercises": "%d ท่า",
   "fmt.kg": "%d กก.",

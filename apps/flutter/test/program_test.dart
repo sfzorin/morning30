@@ -96,8 +96,11 @@ void main() {
       await tester.tap(find.textContaining('Утренняя зарядка', findRichText: true).first);
       await tester.pumpAndSettle();
 
-      expect(find.text('День 1 из 30 · цикл 1'), findsOneWidget);
-      expect(find.text('ТРЕНИРОВКА'), findsOneWidget);
+      // «Мои программы» come first; the current one says its day and cycle,
+      // and its settings follow under its name.
+      expect(find.text('Мои программы'), findsOneWidget);
+      expect(find.text('день 1 · цикл 1'), findsOneWidget);
+      expect(find.text('УТРЕННЯЯ ЗАРЯДКА'), findsOneWidget);
       expect(find.text('Обычная'), findsOneWidget);
       final exercises = m.workout(1).items.length;
       // The count stands in one text with the arrow after it.
@@ -123,7 +126,8 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(find.byType(EditableText), findsNothing);
-      expect(find.text('Моя зарядка'), findsNWidgets(2)); // the head and its row under «Мои программы»
+      expect(find.text('Моя зарядка'), findsOneWidget); // its row among «Мои программы»
+      expect(find.text('МОЯ ЗАРЯДКА'), findsOneWidget); // and the heading of its settings
       expect(m.programTitle, 'Моя зарядка');
 
       // Leaving the field as it was closes it too.
@@ -135,25 +139,24 @@ void main() {
 
       // The plus beside «Мои программы» opens the catalog; starting a
       // program there leads home.
-      expect(find.text('МОИ ПРОГРАММЫ'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Добавить программу'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Зарядка 50+'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Начать'));
       await tester.pumpAndSettle();
-      expect(find.text('ТРЕНИРОВКА'), findsNothing);
-      expect(find.text('МОИ ПРОГРАММЫ'), findsNothing);
+      expect(find.text('Мои программы'), findsNothing);
       expect((m.level, m.rounds), (0, 2));
 
       // Back on the program screen both programs are listed, the current one
       // first in weight; a tap on the other switches to it and goes home.
       await tester.tap(find.textContaining('Зарядка 50+', findRichText: true).first);
       await tester.pumpAndSettle();
-      expect(find.text('Зарядка 50+'), findsNWidgets(2));
+      expect(find.text('Зарядка 50+'), findsOneWidget);
+      expect(find.text('день 1 · цикл 1'), findsOneWidget);
       await tester.tap(find.text('Моя зарядка'));
       await tester.pumpAndSettle();
-      expect(find.text('ТРЕНИРОВКА'), findsNothing);
+      expect(find.text('Мои программы'), findsNothing);
       expect(m.programTitle, 'Моя зарядка');
       expect((m.level, m.rounds), (3, 3));
     });

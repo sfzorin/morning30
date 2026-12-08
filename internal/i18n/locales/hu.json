@@ -295,6 +295,7 @@
   "fmt.breaths": "%d légzés",
   "fmt.cycle": "%d. ciklus",
   "fmt.day": "%d. nap",
+  "fmt.day_cycle": "%d. nap · %d. ciklus",
   "fmt.days": "%d nap",
   "fmt.exercises": "%d gyakorlat",
   "fmt.kg": "%d kg",

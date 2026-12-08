@@ -295,6 +295,7 @@
   "fmt.breaths": "%d nefes",
   "fmt.cycle": "Döngü %d",
   "fmt.day": "%d. Gün",
+  "fmt.day_cycle": "%d. gün · döngü %d",
   "fmt.days": "%d gün",
   "fmt.exercises": "%d egzersiz",
   "fmt.kg": "%d kg",

@@ -295,6 +295,7 @@
   "fmt.breaths": "%d nhịp thở",
   "fmt.cycle": "Chu kỳ %d",
   "fmt.day": "Ngày %d",
+  "fmt.day_cycle": "ngày %d · chu kỳ %d",
   "fmt.days": "%d ngày",
   "fmt.exercises": "%d bài tập",
   "fmt.kg": "%d kg",

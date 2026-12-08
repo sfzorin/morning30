@@ -71,19 +71,18 @@ class _ProgramScreenState extends State<ProgramScreen> {
       final rests = m.rests;
       String seconds(int v) => s.tf('fmt.sec', [v]);
       final insets = MediaQuery.paddingOf(context).bottom + MediaQuery.viewInsetsOf(context).bottom;
+      // The current program's row says where it stands in its 30 days.
+      final current = s.tf('fmt.day_cycle', [m.currentDay, m.cycle]);
       return ColoredBox(
         color: Palette.bg,
         child: Column(
           children: [
             _Head(
-              title: m.programTitle,
+              title: s.t('program.mine'),
               backLabel: s.t('nav.home'),
-              renameLabel: s.t('programs.rename'),
-              renaming: _rename,
+              addLabel: s.t('home.add_program'),
               onBack: () => Navigator.of(context).maybePop(),
-              onRename: () => setState(() => _rename = true),
-              onName: m.renameProgram,
-              onLeave: () => setState(() => _rename = false),
+              onAdd: () => ProgramsScreen.open(context, m),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -94,14 +93,30 @@ class _ProgramScreenState extends State<ProgramScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Text(
-                            s.tf('program.day_of', [m.currentDay, totalDays, m.cycle]),
-                            style: ts(14, color: Palette.muted),
-                          ),
+                        _Card(
+                          children: [
+                            // A newcomer's morning workout is not among the
+                            // selected ones yet, but it is theirs all the same.
+                            if (!m.selected.any((p) => p.current))
+                              _ProgramRow(name: m.programTitle, day: current, current: true),
+                            for (final p in m.selected)
+                              _ProgramRow(
+                                name: p.name,
+                                day: p.current ? current : s.tf('fmt.on_day', [p.day]),
+                                current: p.current,
+                                onTap: p.current ? null : () => _switchTo(p.id),
+                              ),
+                          ],
                         ),
-                        _GroupTitle(s.upper(s.t('settings.group_training'))),
+                        _NameTitle(
+                          name: m.programTitle,
+                          heading: s.upper(m.programTitle),
+                          renameLabel: s.t('programs.rename'),
+                          renaming: _rename,
+                          onRename: () => setState(() => _rename = true),
+                          onName: m.renameProgram,
+                          onLeave: () => setState(() => _rename = false),
+                        ),
                         _Card(
                           children: [
                             // A program with prescribed doses is not scaled.
@@ -173,26 +188,6 @@ class _ProgramScreenState extends State<ProgramScreen> {
                             _LinkRow(key: _downloadRow, label: s.t('program.download'), onTap: _download),
                           ],
                         ),
-                        _MineTitle(
-                          text: s.upper(s.t('program.mine')),
-                          addLabel: s.t('home.add_program'),
-                          onAdd: () => ProgramsScreen.open(context, m),
-                        ),
-                        _Card(
-                          children: [
-                            // A newcomer's morning workout is not among the
-                            // selected ones yet, but it is theirs all the same.
-                            if (!m.selected.any((p) => p.current))
-                              _ProgramRow(name: m.programTitle, day: s.tf('fmt.on_day', [m.currentDay]), current: true),
-                            for (final p in m.selected)
-                              _ProgramRow(
-                                name: p.name,
-                                day: s.tf('fmt.on_day', [p.day]),
-                                current: p.current,
-                                onTap: p.current ? null : () => _switchTo(p.id),
-                              ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
@@ -206,28 +201,22 @@ class _ProgramScreenState extends State<ProgramScreen> {
   );
 }
 
-/// The top row: the way back, the program's name and the pencil that turns
-/// the name into a field.
+/// The top row: the way back, «Мои программы» and the plus that adds one
+/// from the catalog.
 class _Head extends StatelessWidget {
   const _Head({
     required this.title,
     required this.backLabel,
-    required this.renameLabel,
-    required this.renaming,
+    required this.addLabel,
     required this.onBack,
-    required this.onRename,
-    required this.onName,
-    required this.onLeave,
+    required this.onAdd,
   });
 
   final String title;
   final String backLabel;
-  final String renameLabel;
-  final bool renaming;
+  final String addLabel;
   final VoidCallback onBack;
-  final VoidCallback onRename;
-  final ValueChanged<String> onName;
-  final VoidCallback onLeave;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -243,52 +232,28 @@ class _Head extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             children: [
-              Pressable(
-                onTap: onBack,
+              RoundButton(
+                size: 44,
                 label: backLabel,
-                child: const SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Center(child: AppIcon('back', size: 20, color: Palette.fg)),
+                onTap: onBack,
+                icon: const AppIcon('back', size: 20, color: Palette.fg),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(22, weight: FontWeight.w700),
                 ),
               ),
-              SizedBox(width: renaming ? 10 : 6),
-              if (renaming)
-                Expanded(
-                  child: AppTextField(
-                    initial: title,
-                    maxLength: programNameMax,
-                    label: renameLabel,
-                    autofocus: true,
-                    onCommit: onName,
-                    onLeave: onLeave,
-                  ),
-                )
-              else ...[
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(22, weight: FontWeight.w700),
-                  ),
-                ),
-                Pressable(
-                  onTap: onRename,
-                  label: renameLabel,
-                  child: const SizedBox(
-                    width: 32,
-                    height: 32,
-                    // The icon stands on the text's baseline, a little under the middle.
-                    child: Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 4 / 3),
-                        child: AppIcon('edit', size: 20, color: Palette.muted),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              const SizedBox(width: 10),
+              RoundButton(
+                size: 44,
+                label: addLabel,
+                onTap: onAdd,
+                icon: const AppIcon('plus', size: 20, color: Palette.accent),
+              ),
             ],
           ),
         ),
@@ -297,34 +262,60 @@ class _Head extends StatelessWidget {
   );
 }
 
-/// The heading of the user's programs, with the plus that adds one from the
-/// catalog. It is always there, so the list never moves under the finger.
-class _MineTitle extends StatelessWidget {
-  const _MineTitle({required this.text, required this.addLabel, required this.onAdd});
+/// The current program's name over its settings, and the pencil that turns
+/// the name into a field.
+class _NameTitle extends StatelessWidget {
+  const _NameTitle({
+    required this.name,
+    required this.heading,
+    required this.renameLabel,
+    required this.renaming,
+    required this.onRename,
+    required this.onName,
+    required this.onLeave,
+  });
 
-  final String text;
-  final String addLabel;
-  final VoidCallback onAdd;
+  final String name;
+
+  /// The name in upper case, as the language writes it.
+  final String heading;
+  final String renameLabel;
+  final bool renaming;
+  final VoidCallback onRename;
+  final ValueChanged<String> onName;
+  final VoidCallback onLeave;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 0, 6),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            text,
-            style: ts(12, weight: FontWeight.w700, spacing: .5, color: Palette.muted),
+    padding: EdgeInsets.fromLTRB(renaming ? 0 : 4, 20, 0, renaming ? 10 : 6),
+    child: renaming
+        ? AppTextField(
+            initial: name,
+            maxLength: programNameMax,
+            label: renameLabel,
+            autofocus: true,
+            onCommit: onName,
+            onLeave: onLeave,
+          )
+        : Row(
+            children: [
+              Flexible(
+                child: Text(
+                  heading,
+                  style: ts(12, weight: FontWeight.w700, spacing: .5, color: Palette.muted),
+                ),
+              ),
+              Pressable(
+                onTap: onRename,
+                label: renameLabel,
+                child: const SizedBox(
+                  width: 36,
+                  height: 32,
+                  child: Center(child: AppIcon('edit', size: 15, color: Palette.muted)),
+                ),
+              ),
+            ],
           ),
-        ),
-        RoundButton(
-          size: 36,
-          label: addLabel,
-          onTap: onAdd,
-          icon: const AppIcon('plus', size: 18, color: Palette.accent),
-        ),
-      ],
-    ),
   );
 }
 

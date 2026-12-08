@@ -92,20 +92,25 @@ elem (s settingsPage) Main() {
 			poseList = []db.Pose{}
 		}
 	}
-	<title>~(if s.mode == "program" { ~(app.ProgramTitle(s.sess.UserID, s.sess.Lang)) } else { ~(i18n.T(l, pageTitle(s.mode))) })</title>
+	<title>~(if s.mode == "program" { ~(i18n.T(l, "program.mine")) } else { ~(i18n.T(l, pageTitle(s.mode))) })</title>
 	<main class="screen">
 		<section class="settings">
 			~(if s.mode == "program" {
-				~// Everything that belongs to the current program: its name,
-				~// difficulty, rounds and pauses, and its exercises.
+				~// The user's programs come first, with the plus that adds one; the
+				~// current one's settings and exercises follow under its name.
 				<div class="settings-head">
 					~>doors.ALink{Model: path.Path{Page: path.Home}} <a class="back" aria-label=(i18n.T(l, "nav.home"))>~(icon("back", false))</a>
+					<h1>~(i18n.T(l, "program.mine"))</h1>
+					~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="icon-btn mine-add" aria-label=(i18n.T(l, "home.add_program"))>~(icon("plus", false))</a>
+				</div>
+				~(s.mine(l, curDay, cycleNo))
+				<div class="prog-name">
 					~(renaming.Bind(elem(on bool) {
 						~(if on {
 							<input class="text-input prog-name-input" type="text" maxlength=(app.ProgramNameMax) value=(app.ProgramTitle(s.sess.UserID, s.sess.Lang)) aria-label=(i18n.T(l, "programs.rename")) autofocus
 								(doors.AChange{On: s.renameProgram})>
 						} else {
-							<h1>~(app.ProgramTitle(s.sess.UserID, s.sess.Lang))</h1>
+							<h2 class="sgroup">~(app.ProgramTitle(s.sess.UserID, s.sess.Lang))</h2>
 							~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 								renaming.Update(ctx, true)
 								return false
@@ -113,8 +118,6 @@ elem (s settingsPage) Main() {
 						})
 					}))
 				</div>
-				<p class="editing">~(i18n.Tf(l, "program.day_of", curDay, content.TotalDays, cycleNo))</p>
-				<h2 class="sgroup">~(i18n.T(l, "settings.group_training"))</h2>
 				<div class="settings-card">
 					~// Programs with prescribed dosing opt out of universal scaling.
 					~(if !prog.FixedDifficulty {
@@ -182,7 +185,6 @@ elem (s settingsPage) Main() {
 						<a class="row-link" (doors.ResourceBytes(b)) name="workout.json" download="workout.json"><span>~(i18n.T(l, "program.download"))</span></a>
 					</div>
 				</div>
-				~(s.mine(l, curDay))
 				~(saveStatus.Bind(elem(key string) {
 					~(if key != "" {
 						<p class="err" role="alert">~(i18n.T(l, key))</p>
@@ -617,28 +619,25 @@ func levelLabel(l i18n.Lang, level int) string {
 }
 
 // setLevel persists the universal difficulty level immediately and updates the session.
-// mine lists the user's programs under the current one's settings: a tick
-// on the current one, a tap on another switches to it. The plus beside the
-// heading opens the catalog; it is always there, so nothing jumps.
-elem (s settingsPage) mine(l i18n.Lang, curDay int) {
+// mine lists the user's programs at the top of the program page: the
+// current one bold with a tick and its day and cycle, a tap on another
+// switches to it.
+elem (s settingsPage) mine(l i18n.Lang, curDay, cycleNo int) {
 	~{
 		selected := app.SelectedPrograms(s.sess.UserID)
 		hasCurrent := false
 		for _, p := range selected {
 			hasCurrent = hasCurrent || p.Current
 		}
+		where := i18n.Tf(l, "fmt.day_cycle", curDay, cycleNo)
 	}
-	<div class="mine-head">
-		<h2 class="sgroup">~(i18n.T(l, "program.mine"))</h2>
-		~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="icon-btn mine-add" aria-label=(i18n.T(l, "home.add_program"))>~(icon("plus", false))</a>
-	</div>
 	<div class="settings-card mine">
 		~// A newcomer's morning workout is not among the selected ones yet,
 		~// but it is theirs all the same.
 		~(if !hasCurrent {
 			<div class="srow"><div class="mine-row on">
 				<span class="mine-name">~(app.ProgramTitle(s.sess.UserID, s.sess.Lang))</span>
-				<span class="row-value">~(i18n.Tf(l, "fmt.on_day", curDay))</span>
+				<span class="row-value">~(where)</span>
 				~(icon("check", false))
 			</div></div>
 		})
@@ -647,7 +646,7 @@ elem (s settingsPage) mine(l i18n.Lang, curDay int) {
 				~(if p.Current {
 					<div class="mine-row on">
 						<span class="mine-name">~(p.Name)</span>
-						<span class="row-value">~(i18n.Tf(l, "fmt.on_day", p.Day))</span>
+						<span class="row-value">~(where)</span>
 						~(icon("check", false))
 					</div>
 				} else {

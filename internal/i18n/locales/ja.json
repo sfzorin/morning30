@@ -295,6 +295,7 @@
   "fmt.breaths": "%d呼吸",
   "fmt.cycle": "サイクル%d",
   "fmt.day": "%d日目",
+  "fmt.day_cycle": "%d日目 · サイクル%d",
   "fmt.days": "%d日",
   "fmt.exercises": "%d種目",
   "fmt.kg": "%d kg",

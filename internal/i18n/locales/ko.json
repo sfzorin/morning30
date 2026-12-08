@@ -295,6 +295,7 @@
   "fmt.breaths": "호흡 %d회",
   "fmt.cycle": "%d번째 사이클",
   "fmt.day": "%d일차",
+  "fmt.day_cycle": "%d일차 · %d번째 사이클",
   "fmt.days": "%d일",
   "fmt.exercises": "운동 %d개",
   "fmt.kg": "%dkg",

@@ -295,6 +295,7 @@
   "fmt.breaths": "%d respirații",
   "fmt.cycle": "Ciclul %d",
   "fmt.day": "Ziua %d",
+  "fmt.day_cycle": "ziua %d · ciclul %d",
   "fmt.days": "%d zile",
   "fmt.exercises": "%d exerciții",
   "fmt.kg": "%d kg",

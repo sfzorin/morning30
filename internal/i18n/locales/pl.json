@@ -298,6 +298,7 @@
   "fmt.breaths|one": "%d oddech",
   "fmt.cycle": "Cykl %d",
   "fmt.day": "Dzień %d",
+  "fmt.day_cycle": "dzień %d · cykl %d",
   "fmt.days": "%d dni",
   "fmt.days|few": "%d dni",
   "fmt.days|many": "%d dni",

@@ -295,6 +295,7 @@
   "fmt.breaths": "%d נשימות",
   "fmt.cycle": "מחזור %d",
   "fmt.day": "יום %d",
+  "fmt.day_cycle": "יום %d · מחזור %d",
   "fmt.days": "%d ימים",
   "fmt.exercises": "%d תרגילים",
   "fmt.kg": "%d ק״ג",

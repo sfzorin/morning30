@@ -298,6 +298,7 @@
   "fmt.breaths|other": "%d nádechů",
   "fmt.cycle": "Cyklus %d",
   "fmt.day": "Den %d",
+  "fmt.day_cycle": "den %d · cyklus %d",
   "fmt.days": "%d dní",
   "fmt.days|few": "%d dny",
   "fmt.days|one": "%d den",

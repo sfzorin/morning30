@@ -295,6 +295,7 @@
   "fmt.breaths": "%d breaths",
   "fmt.cycle": "Cycle %d",
   "fmt.day": "Day %d",
+  "fmt.day_cycle": "day %d · cycle %d",
   "fmt.days": "%d days",
   "fmt.exercises": "%d exercises",
   "fmt.kg": "%d kg",

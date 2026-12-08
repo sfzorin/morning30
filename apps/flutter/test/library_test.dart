@@ -101,7 +101,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Назад'));
     await tester.pumpAndSettle();
-    expect(find.text('ТРЕНИРОВКА'), findsOneWidget);
+    expect(find.text('Мои программы'), findsOneWidget); // back on the program screen
     expect(find.text('Найти упражнение'), findsNothing);
   });
 

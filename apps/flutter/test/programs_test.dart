@@ -285,7 +285,7 @@ void main() {
       await tester.tap(find.text('Ходьба дома'));
       await tester.pumpAndSettle();
       expect(m.currentSource, 'homewalking');
-      expect(find.text('МОИ ПРОГРАММЫ'), findsNothing);
+      expect(find.text('Мои программы'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -331,7 +331,7 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Назад'));
       await tester.pumpAndSettle();
-      expect(find.text('МОИ ПРОГРАММЫ'), findsOneWidget);
+      expect(find.text('Мои программы'), findsOneWidget);
       expect(find.byType(ScreenHead), findsNothing);
       expect(tester.takeException(), isNull);
     });

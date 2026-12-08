@@ -295,6 +295,7 @@
   "fmt.breaths": "%d hengitystä",
   "fmt.cycle": "Kierros %d",
   "fmt.day": "Päivä %d",
+  "fmt.day_cycle": "päivä %d · kierros %d",
   "fmt.days": "%d päivää",
   "fmt.exercises": "%d harjoitusta",
   "fmt.kg": "%d kg",

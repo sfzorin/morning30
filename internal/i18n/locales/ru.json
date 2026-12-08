@@ -298,6 +298,7 @@
   "fmt.breaths|one": "%d дыхание",
   "fmt.cycle": "Цикл %d",
   "fmt.day": "День %d",
+  "fmt.day_cycle": "день %d · цикл %d",
   "fmt.days": "%d дн.",
   "fmt.exercises": "%d упражнений",
   "fmt.exercises|few": "%d упражнения",

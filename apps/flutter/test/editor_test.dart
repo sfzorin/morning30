@@ -106,7 +106,7 @@ void main() {
     // Nothing was changed, so the way back asks nothing.
     await tester.tap(find.bySemanticsLabel('Закрыть'));
     await tester.pumpAndSettle();
-    expect(find.text('ТРЕНИРОВКА'), findsOneWidget);
+    expect(find.text('Мои программы'), findsOneWidget); // back on the program screen
     expect(find.text('Заминка'), findsNothing);
   });
 
@@ -172,7 +172,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Выйти'));
     await tester.pumpAndSettle();
-    expect(find.text('ТРЕНИРОВКА'), findsOneWidget);
+    expect(find.text('Мои программы'), findsOneWidget); // back on the program screen
     expect(ids(m.program.warmupFor(0)), [arms, shared[0], ...shared.skip(2)]);
   });
 

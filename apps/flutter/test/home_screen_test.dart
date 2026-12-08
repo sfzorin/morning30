@@ -50,7 +50,7 @@ void main() {
     }
     // Programs live on the program screen; the home screen is the day's workout.
     expect(find.text('ГОТОВЫЕ ПРОГРАММЫ'), findsNothing);
-    expect(find.text('МОИ ПРОГРАММЫ'), findsNothing);
+    expect(find.text('Мои программы'), findsNothing);
     expect(find.text('Добавить программу'), findsNothing);
     expect(find.text('Планка за 30 дней'), findsNothing);
     expect(find.text('0'), findsOneWidget); // the streak

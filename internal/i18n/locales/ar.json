@@ -301,6 +301,7 @@
   "fmt.breaths|zero": "%d نفس",
   "fmt.cycle": "الدورة %d",
   "fmt.day": "اليوم %d",
+  "fmt.day_cycle": "اليوم %d · الدورة %d",
   "fmt.days": "%d أيام",
   "fmt.days|few": "%d أيام",
   "fmt.days|many": "%d يومًا",
