@@ -1324,6 +1324,28 @@ body:has(.player) {
 .fit-total .fit-zones { height: 12px; gap: 4px; margin-top: 4px; }
 .fit-total .fit-zone-mark { width: 24px; height: 24px; border-width: 4px; }
 .fit-total .fit-zone-kg { height: 16px; margin-top: 8px; font-size: 12px; }
+
+/* A scale with a history opens, by its arrow, into a chart of every
+   measurement. The row keeps its line under it, the chart sits inside. */
+.fit-hist { border-bottom: 1px solid var(--line); }
+.fit-hist:last-child { border-bottom: none; }
+.fit-hist > summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fit-hist > summary::-webkit-details-marker { display: none; }
+.fit-hist > summary.srow { border-bottom: none; }
+.fit-hist .ic-expand { flex: none; width: 20px; height: 20px; color: var(--muted); transition: transform .2s; }
+.fit-hist[open] > summary .ic-expand { transform: rotate(180deg); }
+.fit-total-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fit-chart { display: block; width: 100%; height: auto; margin: 2px 0 10px; overflow: visible; }
+.fit-chart .band { opacity: .13; }
+.fit-chart .band.red { fill: var(--danger); }
+.fit-chart .band.yellow { fill: #fbbf24; }
+.fit-chart .band.green { fill: var(--ok); }
+.fit-chart .band.high { fill: #10b981; }
+.fit-chart-line { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; opacity: .8; }
+.fit-chart .pt { fill: var(--card); stroke: var(--fg); stroke-width: 2; }
+.fit-chart .pt.last { fill: var(--fg); }
+.fit-chart .val { fill: currentColor; font-size: 12px; font-weight: 700; }
+.fit-chart .date { fill: var(--muted); font-size: 11px; }
 .fit-level { color: var(--accent); font-weight: 700; margin: 4px 0 16px; }
 .fit-res { color: var(--fg); }
 /* A result on its scale: the name, then the zones with the result above the

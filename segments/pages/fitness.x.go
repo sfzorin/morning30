@@ -762,40 +762,49 @@ type zoneBar struct {
 	Borders []string
 }
 
+// at is where a zone and the part of it fall on the scale, in percent. The
+// mark keeps off the very edge of its zone, so the zone stays in sight.
+func (z zoneBar) at(zone int, within float64) float64 {
+	start := 0
+	for _, share := range z.Shares[:zone] {
+		start += share
+	}
+	return float64(start) + math.Max(0.06, math.Min(0.94, within))*float64(z.Shares[zone])
+}
+
+func percent(v float64) string {
+	return strconv.FormatFloat(v, 'f', 1, 64) + "%"
+}
+
 // zoneScale draws a zoneBar. A border equal to the next one is left out: a
 // zone no whole result falls in.
-//line fitness.gox:319
+//line fitness.gox:333
 func zoneScale(z zoneBar) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line fitness.gox:321
-		start := 0
-		for _, share := range z.Shares[:z.Zone] {
-			start += share
-		}
-		// Keep the mark off the very edge of its zone, so the zone stays in sight.
-		at := float64(start) + math.Max(0.06, math.Min(0.94, z.Within))*float64(z.Shares[z.Zone])
-		pos := "--at:" + strconv.FormatFloat(at, 'f', 1, 64) + "%"
+//line fitness.gox:335
+		at := z.at(z.Zone, z.Within)
+		pos := "--at:" + percent(at)
 		border := 0
 
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line fitness.gox:330
+//line fitness.gox:339
 			__e = __c.Set("class", "fit-scale"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line fitness.gox:331
+//line fitness.gox:340
 				__e = __c.Set("class", "fit-val"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("b"); if __e != nil { return }
 				{
-//line fitness.gox:331
+//line fitness.gox:340
 					__e = __c.Set("class", "c-" + z.Colors[z.Zone]); if __e != nil { return }
-//line fitness.gox:331
+//line fitness.gox:340
 					__e = __c.Set("style", pos); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:331
+//line fitness.gox:340
 					__e = __c.Any(z.Value); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -803,16 +812,16 @@ func zoneScale(z zoneBar) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line fitness.gox:332
+//line fitness.gox:341
 				__e = __c.Set("class", "fit-zones"); if __e != nil { return }
-//line fitness.gox:332
+//line fitness.gox:341
 				__e = __c.Set("style", pos); if __e != nil { return }
-//line fitness.gox:332
+//line fitness.gox:341
 				__e = __c.Set("aria-hidden", "true"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:333
+//line fitness.gox:342
 				for i, share := range z.Shares {
-//line fitness.gox:335
+//line fitness.gox:344
 					class := "fit-zone " + z.Colors[i]
 					if i == z.Zone {
 						class += " on"
@@ -820,9 +829,9 @@ func zoneScale(z zoneBar) gox.Elem {
 
 					__e = __c.Init("i"); if __e != nil { return }
 					{
-//line fitness.gox:340
+//line fitness.gox:349
 						__e = __c.Set("class", class); if __e != nil { return }
-//line fitness.gox:340
+//line fitness.gox:349
 						__e = __c.Set("style", "flex:" + strconv.Itoa(share)); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 					}
@@ -830,7 +839,7 @@ func zoneScale(z zoneBar) gox.Elem {
 				}
 				__e = __c.Init("b"); if __e != nil { return }
 				{
-//line fitness.gox:342
+//line fitness.gox:351
 					__e = __c.Set("class", "fit-zone-mark"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
@@ -839,24 +848,24 @@ func zoneScale(z zoneBar) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line fitness.gox:344
+//line fitness.gox:353
 				__e = __c.Set("class", "fit-zone-kg"); if __e != nil { return }
-//line fitness.gox:344
+//line fitness.gox:353
 				__e = __c.Set("aria-hidden", "true"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:345
+//line fitness.gox:354
 				for i, text := range z.Borders {
-//line fitness.gox:347
+//line fitness.gox:356
 					border += z.Shares[i]
 
-//line fitness.gox:349
+//line fitness.gox:358
 					if i == len(z.Borders)-1 || text != z.Borders[i+1] {
 						__e = __c.Init("span"); if __e != nil { return }
 						{
-//line fitness.gox:350
+//line fitness.gox:359
 							__e = __c.Set("style", "--at:" + strconv.Itoa(border) + "%"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:350
+//line fitness.gox:359
 							__e = __c.Any(text); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -867,7 +876,7 @@ func zoneScale(z zoneBar) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line fitness.gox:355
+//line fitness.gox:364
 }
 
 // weightBar is the weight among the five WHO zones.
@@ -904,11 +913,11 @@ func resultValue(v int, seconds bool) string {
 	return strconv.Itoa(v)
 }
 
-//line fitness.gox:391
+//line fitness.gox:400
 func (f fitnessPage) Main() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line fitness.gox:393
+//line fitness.gox:402
 		l := i18n.Lang(f.sess.Lang)
 		back, backLabel := "/", "nav.home"
 		test := path.Path{Page: path.Test}
@@ -927,110 +936,162 @@ func (f fitnessPage) Main() gox.Elem {
 			{"fitness.r_push", latest.Results.PushUps, false}, {"fitness.r_squat", latest.Results.Squats, false},
 			{"fitness.r_plank", latest.Results.PlankSec, true}, {"fitness.r_pull", latest.Results.PullUps, false},
 		}
+		// Each scale opens into its history when there is more than one
+		// point: every test, and every weight entered.
+		history := app.History(f.sess.UserID)
+		indexChart := historyChart(l, history.Index, indexBands, strconv.Itoa)
+		var charts [4]chart
+		for i, r := range rows {
+			if measured[i] {
+				charts[i] = historyChart(l, history.Results[i], resultBands(scales[i].Bounds), func(v int) string { return resultValue(v, r.Seconds) })
+			}
+		}
+		var weightChart chart
+		if hasWeight {
+			weightChart = historyChart(l, history.Weight, weightBands(weight.Bounds), func(v int) string { return i18n.Tf(l, "fmt.kg", v) })
+		}
 
 		__e = __c.Init("title"); if __e != nil { return }
 		{
 			__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:412
+//line fitness.gox:435
 			__e = __c.Any(i18n.T(l, "fitness.title")); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("main"); if __e != nil { return }
 		{
-//line fitness.gox:413
+//line fitness.gox:436
 			__e = __c.Set("class", "screen"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("section"); if __e != nil { return }
 			{
-//line fitness.gox:414
+//line fitness.gox:437
 				__e = __c.Set("class", "fit result"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line fitness.gox:415
+//line fitness.gox:438
 					__e = __c.Set("class", "lib-head"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line fitness.gox:416
+//line fitness.gox:439
 						__e = __c.Set("href", back); if __e != nil { return }
-//line fitness.gox:416
+//line fitness.gox:439
 						__e = __c.Set("class", "lib-back"); if __e != nil { return }
-//line fitness.gox:416
+//line fitness.gox:439
 						__e = __c.Set("aria-label", i18n.T(l, backLabel)); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:416
+//line fitness.gox:439
 						__e = __c.Any(icon("back", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("h1"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:417
+//line fitness.gox:440
 						__e = __c.Any(i18n.T(l, "fitness.title")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line fitness.gox:419
+//line fitness.gox:442
 				if has {
-//line fitness.gox:420
+//line fitness.gox:443
 					if latest.HasIndex {
-						__e = __c.Init("div"); if __e != nil { return }
-						{
-//line fitness.gox:423
-							__e = __c.Set("class", "settings-card fit-total"); if __e != nil { return }
-//line fitness.gox:423
-							__e = __c.Set("aria-label", i18n.T(l, "fitness.index_name") + " · " + strconv.Itoa(latest.Index) + " " + i18n.T(l, "fitness.of100")); if __e != nil { return }
-							__e = __c.Submit(); if __e != nil { return }
-							__e = __c.Init("h2"); if __e != nil { return }
+//line fitness.gox:446
+						if indexChart.ok() {
+							__e = __c.Init("details"); if __e != nil { return }
 							{
+//line fitness.gox:447
+								__e = __c.Set("class", "settings-card fit-total fit-hist"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:424
-								__e = __c.Any(i18n.T(l, "fitness.index_name")); if __e != nil { return }
+								__e = __c.Init("summary"); if __e != nil { return }
+								{
+//line fitness.gox:448
+									__e = __c.Set("aria-label", i18n.T(l, "fitness.index_name") + " · " + strconv.Itoa(latest.Index) + " " + i18n.T(l, "fitness.of100")); if __e != nil { return }
+									__e = __c.Submit(); if __e != nil { return }
+									__e = __c.Init("div"); if __e != nil { return }
+									{
+//line fitness.gox:449
+										__e = __c.Set("class", "fit-total-head"); if __e != nil { return }
+										__e = __c.Submit(); if __e != nil { return }
+										__e = __c.Init("h2"); if __e != nil { return }
+										{
+											__e = __c.Submit(); if __e != nil { return }
+//line fitness.gox:449
+											__e = __c.Any(i18n.T(l, "fitness.index_name")); if __e != nil { return }
+										}
+										__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:449
+										__e = __c.Any(icon("expand", false)); if __e != nil { return }
+									}
+									__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:450
+									__e = __c.Any(zoneScale(indexBar(latest.Index))); if __e != nil { return }
+								}
+								__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:452
+								__e = __c.Any(chartSVG(indexChart)); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
-//line fitness.gox:425
-							__e = __c.Any(zoneScale(indexBar(latest.Index))); if __e != nil { return }
+						} else  {
+							__e = __c.Init("div"); if __e != nil { return }
+							{
+//line fitness.gox:455
+								__e = __c.Set("class", "settings-card fit-total"); if __e != nil { return }
+//line fitness.gox:455
+								__e = __c.Set("aria-label", i18n.T(l, "fitness.index_name") + " · " + strconv.Itoa(latest.Index) + " " + i18n.T(l, "fitness.of100")); if __e != nil { return }
+								__e = __c.Submit(); if __e != nil { return }
+								__e = __c.Init("h2"); if __e != nil { return }
+								{
+									__e = __c.Submit(); if __e != nil { return }
+//line fitness.gox:456
+									__e = __c.Any(i18n.T(l, "fitness.index_name")); if __e != nil { return }
+								}
+								__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:457
+								__e = __c.Any(zoneScale(indexBar(latest.Index))); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
 						}
-						__e = __c.Close(); if __e != nil { return }
 					} else  {
 						__e = __c.Init("p"); if __e != nil { return }
 						{
-//line fitness.gox:428
+//line fitness.gox:461
 							__e = __c.Set("class", "fit-level"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:428
+//line fitness.gox:461
 							__e = __c.Any(i18n.Tf(l, "fitness.completed", latest.Results.Count())); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 						__e = __c.Init("p"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:429
+//line fitness.gox:462
 							__e = __c.Any(i18n.T(l, "fitness.index_requirements")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
-//line fitness.gox:430
+//line fitness.gox:463
 						if hasPrev {
 							__e = __c.Init("p"); if __e != nil { return }
 							{
 								__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:431
+//line fitness.gox:464
 								__e = __c.Any(i18n.Tf(l, "fitness.last_index", previous.Index)); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
 						}
-//line fitness.gox:433
+//line fitness.gox:466
 						if latest.Results.Count() == 4 {
 							__e = __c.Init("a"); if __e != nil { return }
 							{
-//line fitness.gox:434
+//line fitness.gox:467
 								__e = __c.Set("class", "btn"); if __e != nil { return }
-//line fitness.gox:434
+//line fitness.gox:467
 								__e = __c.Set("href", path.ProfileSettingsURL); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:434
+//line fitness.gox:467
 								__e = __c.Any(i18n.T(l, "fitness.set_age")); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
@@ -1038,48 +1099,34 @@ func (f fitnessPage) Main() gox.Elem {
 					}
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line fitness.gox:440
+//line fitness.gox:473
 						__e = __c.Set("class", "settings-card"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:441
+//line fitness.gox:474
 						for i, r := range rows {
-//line fitness.gox:442
+//line fitness.gox:475
 							if measured[i] {
-								__e = __c.Init("div"); if __e != nil { return }
-								{
-//line fitness.gox:443
-									__e = __c.Set("class", "srow fit-line"); if __e != nil { return }
-									__e = __c.Submit(); if __e != nil { return }
-									__e = __c.Init("span"); if __e != nil { return }
-									{
-										__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:443
-										__e = __c.Any(i18n.T(l, r.Key)); if __e != nil { return }
-									}
-									__e = __c.Close(); if __e != nil { return }
-//line fitness.gox:443
-									__e = __c.Any(zoneScale(resultBar(scales[i], r.Seconds))); if __e != nil { return }
-								}
-								__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:476
+								__e = __c.Any(histRow(i18n.T(l, r.Key), resultBar(scales[i], r.Seconds), charts[i])); if __e != nil { return }
 							} else  {
 								__e = __c.Init("div"); if __e != nil { return }
 								{
-//line fitness.gox:445
+//line fitness.gox:478
 									__e = __c.Set("class", "srow"); if __e != nil { return }
 									__e = __c.Submit(); if __e != nil { return }
 									__e = __c.Init("span"); if __e != nil { return }
 									{
 										__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:445
+//line fitness.gox:478
 										__e = __c.Any(i18n.T(l, r.Key)); if __e != nil { return }
 									}
 									__e = __c.Close(); if __e != nil { return }
 									__e = __c.Init("span"); if __e != nil { return }
 									{
-//line fitness.gox:445
+//line fitness.gox:478
 										__e = __c.Set("class", "fit-res"); if __e != nil { return }
 										__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:445
+//line fitness.gox:478
 										__e = __c.Any(resultValue(r.Value, r.Seconds)); if __e != nil { return }
 									}
 									__e = __c.Close(); if __e != nil { return }
@@ -1087,48 +1134,34 @@ func (f fitnessPage) Main() gox.Elem {
 								__e = __c.Close(); if __e != nil { return }
 							}
 						}
-//line fitness.gox:450
+//line fitness.gox:483
 						if hasWeight {
-							__e = __c.Init("div"); if __e != nil { return }
-							{
-//line fitness.gox:451
-								__e = __c.Set("class", "srow fit-line"); if __e != nil { return }
-								__e = __c.Submit(); if __e != nil { return }
-								__e = __c.Init("span"); if __e != nil { return }
-								{
-									__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:451
-									__e = __c.Any(i18n.T(l, "fitness.weight_row")); if __e != nil { return }
-								}
-								__e = __c.Close(); if __e != nil { return }
-//line fitness.gox:451
-								__e = __c.Any(zoneScale(weightBar(l, weight))); if __e != nil { return }
-							}
-							__e = __c.Close(); if __e != nil { return }
-//line fitness.gox:452
+//line fitness.gox:484
+							__e = __c.Any(histRow(i18n.T(l, "fitness.weight_row"), weightBar(l, weight), weightChart)); if __e != nil { return }
+//line fitness.gox:485
 						} else if latest.HasIndex {
 							__e = __c.Init("div"); if __e != nil { return }
 							{
-//line fitness.gox:453
+//line fitness.gox:486
 								__e = __c.Set("class", "srow"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
 								__e = __c.Init("span"); if __e != nil { return }
 								{
 									__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:453
+//line fitness.gox:486
 									__e = __c.Any(i18n.T(l, "fitness.weight_row")); if __e != nil { return }
 								}
 								__e = __c.Close(); if __e != nil { return }
 								__e = __c.Init("a"); if __e != nil { return }
 								{
-//line fitness.gox:453
+//line fitness.gox:486
 									__e = __c.Set("class", "fit-score-link"); if __e != nil { return }
-//line fitness.gox:453
+//line fitness.gox:486
 									__e = __c.Set("href", path.ProfileSettingsURL); if __e != nil { return }
 									__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:453
+//line fitness.gox:486
 									__e = __c.Any(i18n.T(l, "fitness.set_body")); if __e != nil { return }
-//line fitness.gox:453
+//line fitness.gox:486
 									__e = __c.Any(icon("next", false)); if __e != nil { return }
 								}
 								__e = __c.Close(); if __e != nil { return }
@@ -1138,15 +1171,15 @@ func (f fitnessPage) Main() gox.Elem {
 					}
 					__e = __c.Close(); if __e != nil { return }
 				}
-//line fitness.gox:457
+//line fitness.gox:490
 				__e = (doors.ALink{Model: test}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line fitness.gox:457
+//line fitness.gox:490
 						__e = __c.Set("class", "btn fit-go"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line fitness.gox:457
+//line fitness.gox:490
 						__e = __c.Any(i18n.T(l, "fitness.retest")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -1156,5 +1189,170 @@ func (f fitnessPage) Main() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line fitness.gox:460
+//line fitness.gox:493
+}
+
+// histRow is a result on its scale. With a history it opens, by the arrow,
+// into the chart of every measurement.
+//line fitness.gox:497
+func histRow(label string, bar zoneBar, c chart) gox.Elem {
+	return gox.Elem(func(__c gox.Cursor) (__e error) {
+		ctx := __c.Context(); _ = ctx
+//line fitness.gox:498
+		if c.ok() {
+			__e = __c.Init("details"); if __e != nil { return }
+			{
+//line fitness.gox:499
+				__e = __c.Set("class", "fit-hist"); if __e != nil { return }
+				__e = __c.Submit(); if __e != nil { return }
+				__e = __c.Init("summary"); if __e != nil { return }
+				{
+//line fitness.gox:500
+					__e = __c.Set("class", "srow fit-line"); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+					__e = __c.Init("span"); if __e != nil { return }
+					{
+						__e = __c.Submit(); if __e != nil { return }
+//line fitness.gox:500
+						__e = __c.Any(label); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:500
+					__e = __c.Any(zoneScale(bar)); if __e != nil { return }
+//line fitness.gox:500
+					__e = __c.Any(icon("expand", false)); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:501
+				__e = __c.Any(chartSVG(c)); if __e != nil { return }
+			}
+			__e = __c.Close(); if __e != nil { return }
+		} else  {
+			__e = __c.Init("div"); if __e != nil { return }
+			{
+//line fitness.gox:504
+				__e = __c.Set("class", "srow fit-line"); if __e != nil { return }
+				__e = __c.Submit(); if __e != nil { return }
+				__e = __c.Init("span"); if __e != nil { return }
+				{
+					__e = __c.Submit(); if __e != nil { return }
+//line fitness.gox:504
+					__e = __c.Any(label); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:504
+				__e = __c.Any(zoneScale(bar)); if __e != nil { return }
+			}
+			__e = __c.Close(); if __e != nil { return }
+		}
+	return })
+//line fitness.gox:506
+}
+
+// chartSVG draws a history chart: the zones as bands, the line, a point for
+// each measurement, the newest one filled.
+//line fitness.gox:510
+func chartSVG(c chart) gox.Elem {
+	return gox.Elem(func(__c gox.Cursor) (__e error) {
+		ctx := __c.Context(); _ = ctx
+		__e = __c.Init("svg"); if __e != nil { return }
+		{
+//line fitness.gox:511
+			__e = __c.Set("class", "fit-chart"); if __e != nil { return }
+//line fitness.gox:511
+			__e = __c.Set("viewBox", "0 0 " + num(chartW) + " " + num(chartH)); if __e != nil { return }
+//line fitness.gox:511
+			__e = __c.Set("aria-hidden", "true"); if __e != nil { return }
+			__e = __c.Submit(); if __e != nil { return }
+//line fitness.gox:512
+			for _, b := range c.Bands {
+				__e = __c.Init("rect"); if __e != nil { return }
+				{
+//line fitness.gox:513
+					__e = __c.Set("class", "band " + b.Color); if __e != nil { return }
+//line fitness.gox:513
+					__e = __c.Set("x", "0"); if __e != nil { return }
+//line fitness.gox:513
+					__e = __c.Set("y", b.Y); if __e != nil { return }
+//line fitness.gox:513
+					__e = __c.Set("width", num(chartW)); if __e != nil { return }
+//line fitness.gox:513
+					__e = __c.Set("height", b.H); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+			}
+			__e = __c.Init("polyline"); if __e != nil { return }
+			{
+//line fitness.gox:515
+				__e = __c.Set("class", "fit-chart-line"); if __e != nil { return }
+//line fitness.gox:515
+				__e = __c.Set("points", c.Line); if __e != nil { return }
+				__e = __c.Submit(); if __e != nil { return }
+			}
+			__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:516
+			for _, p := range c.Points {
+//line fitness.gox:518
+				class := "pt"
+				if p.Last {
+					class += " last"
+				}
+
+				__e = __c.Init("circle"); if __e != nil { return }
+				{
+//line fitness.gox:523
+					__e = __c.Set("class", class); if __e != nil { return }
+//line fitness.gox:523
+					__e = __c.Set("cx", p.X); if __e != nil { return }
+//line fitness.gox:523
+					__e = __c.Set("cy", p.Y); if __e != nil { return }
+//line fitness.gox:523
+					__e = __c.Set("r", map[bool]string{true: "6", false: "4"}[p.Last]); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+//line fitness.gox:524
+				if p.ShowValue {
+					__e = __c.Init("text"); if __e != nil { return }
+					{
+//line fitness.gox:525
+						__e = __c.Set("class", "val c-" + p.Color); if __e != nil { return }
+//line fitness.gox:525
+						__e = __c.Set("x", p.X); if __e != nil { return }
+//line fitness.gox:525
+						__e = __c.Set("y", p.Y); if __e != nil { return }
+//line fitness.gox:525
+						__e = __c.Set("dy", p.ValueDy); if __e != nil { return }
+//line fitness.gox:525
+						__e = __c.Set("text-anchor", p.Anchor); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+//line fitness.gox:525
+						__e = __c.Any(p.Value); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+				}
+//line fitness.gox:527
+				if p.ShowDate {
+					__e = __c.Init("text"); if __e != nil { return }
+					{
+//line fitness.gox:528
+						__e = __c.Set("class", "date"); if __e != nil { return }
+//line fitness.gox:528
+						__e = __c.Set("x", p.X); if __e != nil { return }
+//line fitness.gox:528
+						__e = __c.Set("y", num(chartH - 6)); if __e != nil { return }
+//line fitness.gox:528
+						__e = __c.Set("text-anchor", p.Anchor); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+//line fitness.gox:528
+						__e = __c.Any(p.Date); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+				}
+			}
+		}
+		__e = __c.Close(); if __e != nil { return }
+	return })
+//line fitness.gox:532
 }

@@ -173,6 +173,8 @@ type AppState struct {
 	Programs  AppPrograms `json:"programs"`
 	Activity  []string    `json:"activity"`
 	Tests     []AppTest   `json:"tests"`
+	// Every weight entered, oldest first.
+	Weights []WeightEntry `json:"weights"`
 	// Nothing done yet: no workout, test, profile or program of the user's.
 	Empty bool `json:"empty"`
 }
@@ -275,6 +277,10 @@ func (d *DB) AppState(ctx context.Context, userID int64) (AppState, error) {
 		return s, err
 	}
 
+	if s.Weights, err = d.WeightLog(ctx, userID); err != nil {
+		return s, err
+	}
+
 	var receipts int
 	if err := d.sql.QueryRowContext(ctx, `SELECT count(*) FROM workout_completions WHERE user_id = ?`, userID).
 		Scan(&receipts); err != nil {
@@ -320,6 +326,7 @@ type AppChanges struct {
 	Completions []WorkoutCompletion   `json:"completions"`
 	Activity    []string              `json:"activity"` // only with SyncAdopt or SyncMerge
 	Tests       []AppTest             `json:"tests"`
+	Weights     []WeightEntry         `json:"weights"`
 	Name        *Stamped[string]      `json:"name"`
 	Lang        *Stamped[string]      `json:"lang"`
 	VoiceMode   *Stamped[string]      `json:"voiceMode"`
@@ -362,6 +369,11 @@ func (d *DB) ApplyAppChanges(ctx context.Context, userID int64, c AppChanges, de
 	}
 	for _, t := range c.Tests {
 		if err := d.addAppTest(ctx, userID, t); err != nil {
+			return err
+		}
+	}
+	for _, e := range c.Weights {
+		if err := d.LogWeight(ctx, userID, e); err != nil {
 			return err
 		}
 	}

@@ -225,6 +225,14 @@ CREATE TABLE IF NOT EXISTS fitness_tests (
 );
 CREATE INDEX IF NOT EXISTS idx_fitness_tests_user ON fitness_tests(user_id);
 
+-- Every weight the person entered, one per day: the last of a day wins.
+CREATE TABLE IF NOT EXISTS weight_log (
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    measured_on TEXT NOT NULL,              -- YYYY-MM-DD (local calendar day)
+    kg          INTEGER NOT NULL,
+    PRIMARY KEY (user_id, measured_on)
+);
+
 -- The AI coach conversation, one thread per selected program.
 CREATE TABLE IF NOT EXISTS coach_messages (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"log"
@@ -45,10 +46,31 @@ func SaveFitnessProfile(userID int64, p fitness.Profile) error {
 	if !fitness.ValidBirth(year, month, time.Now()) {
 		year, month = 0, 0
 	}
-	return DB.SaveProfileFigure(userID, FigureFor(p.Sex, p.Child), &db.FitnessProfile{
-		BirthYear: year, BirthMonth: month, Height: clamp(p.Height, 80, 250), Weight: clamp(p.Weight, 15, 300),
+	before, _, _ := DB.FitnessProfile(userID)
+	weight := clamp(p.Weight, 15, 300)
+	if err := DB.SaveProfileFigure(userID, FigureFor(p.Sex, p.Child), &db.FitnessProfile{
+		BirthYear: year, BirthMonth: month, Height: clamp(p.Height, 80, 250), Weight: weight,
 		Concerns: strings.Join(fitness.ParseConcerns(strings.Join(p.Concerns, ",")), ","),
-	})
+	}); err != nil {
+		return err
+	}
+	return logWeight(userID, before.Weight, weight)
+}
+
+// logWeight keeps a new weight in the history with today's date. Saving the
+// profile with the weight it had adds nothing, unless the history is empty.
+func logWeight(userID int64, before, weight int) error {
+	if weight <= 0 {
+		return nil
+	}
+	ctx := context.Background()
+	if weight == before {
+		history, err := DB.WeightLog(ctx, userID)
+		if err != nil || len(history) > 0 {
+			return err
+		}
+	}
+	return DB.LogWeight(ctx, userID, db.WeightEntry{On: Today(), Kg: weight})
 }
 
 // FitnessScore is a stored test as the screens show it.
@@ -215,4 +237,59 @@ func FitnessTestHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = json.NewEncoder(w).Encode(map[string]*int{"index": index})
+}
+
+// HistoryPoint is one measurement and when it was taken.
+type HistoryPoint struct {
+	At    time.Time
+	Value int
+}
+
+// FitnessHistory is everything the person measured, oldest first: the index
+// of each complete test, each exercise, and each weight entered.
+type FitnessHistory struct {
+	Index   []HistoryPoint
+	Results [4][]HistoryPoint // push-ups, chair stands, plank seconds, pull-ups
+	Weight  []HistoryPoint
+}
+
+// History reads the person's tests and weights. Each test's index counts the
+// weight of its own day, the newest the weight today, as on the result page.
+func History(userID int64) FitnessHistory {
+	var h FitnessHistory
+	tests, err := DB.FitnessHistory(userID)
+	if err != nil {
+		log.Printf("fitness history: %v", err)
+	}
+	p, _ := FitnessProfile(userID)
+	for i, t := range tests {
+		r := fitness.Results{PushUps: t.PushUps, Squats: t.Squats, PlankSec: t.PlankSec, PullUps: t.PullUps}
+		for j, v := range []int{r.PushUps, r.Squats, r.PlankSec, r.PullUps} {
+			if v >= 0 {
+				h.Results[j] = append(h.Results[j], HistoryPoint{t.TakenAt, v})
+			}
+		}
+		if !p.HasAge() || r.Count() != 4 {
+			continue
+		}
+		exercises, weight := t.Score, t.WeightPoints
+		if exercises < 0 {
+			exercises, _ = fitness.Index(p, r)
+			weight = p.WeightPoints()
+		}
+		if i == len(tests)-1 {
+			weight = p.WeightPoints()
+		}
+		h.Index = append(h.Index, HistoryPoint{t.TakenAt, fitness.WithWeight(exercises, weight)})
+	}
+	weights, err := DB.WeightLog(context.Background(), userID)
+	if err != nil {
+		log.Printf("weight history: %v", err)
+	}
+	for _, w := range weights {
+		if on, err := time.Parse(time.DateOnly, w.On); err == nil {
+			h.Weight = append(h.Weight, HistoryPoint{on, w.Kg})
+		}
+	}
+	return h
 }

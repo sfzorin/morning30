@@ -12,6 +12,7 @@ import '../../content/models.dart';
 import '../../content/workout.dart';
 import '../../data/progress.dart';
 import '../../i18n/strings.dart';
+import '../fitness/fitness_screens.dart';
 import '../icons.dart';
 import '../program/program_screen.dart';
 import '../settings/settings_screen.dart';
@@ -151,6 +152,15 @@ class _Hero extends StatelessWidget {
         : model.position > 0
         ? s.t('home.continue')
         : s.t('home.start');
+    void start() => Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        pageBuilder: (context, _, _) =>
+            WorkoutScreen(model: model, day: resumeDay ?? model.currentDay, devices: devices),
+      ),
+    );
+    // The 30 days are done and the form not tested since: the test comes
+    // first, the next cycle second.
+    final testDue = model.cycleTestDue;
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: GradientBox(
@@ -198,45 +208,64 @@ class _Hero extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                s.tf('fmt.day', [model.currentDay]),
-                textAlign: TextAlign.center,
-                style: ts(34, weight: FontWeight.w800, spacing: -1),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 4),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 16,
-                  runSpacing: 8,
-                  children: [
-                    Text('${s.t('home.rounds')}: ${w.mainRounds}', style: muted),
-                    Pressable(
-                      onTap: () => TodayScreen.open(context, model, devices: devices),
-                      child: Text(
-                        s.tn('fmt.exercises', w.items.length),
-                        style: ts(14, weight: FontWeight.w600, color: Palette.accent),
-                      ),
-                    ),
-                    Text('≈ ${s.tf('fmt.min', [minutes(w.estSec)])}', style: muted),
-                    if (!w.fixedDifficulty && model.level != 0)
-                      Text('${s.t('home.level')} ${levelLabel(s, model.level)}', style: muted),
-                  ],
+              if (testDue) ...[
+                Text(
+                  s.t('home.cycle_done'),
+                  textAlign: TextAlign.center,
+                  style: ts(34, weight: FontWeight.w800, spacing: -1),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: PrimaryButton(
-                  label: startLabel,
-                  onTap: () => Navigator.of(context).push(
-                    PageRouteBuilder<void>(
-                      pageBuilder: (context, _, _) =>
-                          WorkoutScreen(model: model, day: resumeDay ?? model.currentDay, devices: devices),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Text(s.t('home.cycle_test'), textAlign: TextAlign.center, style: muted),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: PrimaryButton(
+                    label: s.t('fitness.retest'),
+                    onTap: () => FitnessTestScreen.open(context, model, devices: devices, fromSettings: false),
                   ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: AppButton(
+                    label: resumeDay != null ? s.t('home.continue') : s.tf('home.start_cycle', [model.cycle]),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    onTap: start,
+                  ),
+                ),
+              ] else ...[
+                Text(
+                  s.tf('fmt.day', [model.currentDay]),
+                  textAlign: TextAlign.center,
+                  style: ts(34, weight: FontWeight.w800, spacing: -1),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      Text('${s.t('home.rounds')}: ${w.mainRounds}', style: muted),
+                      Pressable(
+                        onTap: () => TodayScreen.open(context, model, devices: devices),
+                        child: Text(
+                          s.tn('fmt.exercises', w.items.length),
+                          style: ts(14, weight: FontWeight.w600, color: Palette.accent),
+                        ),
+                      ),
+                      Text('≈ ${s.tf('fmt.min', [minutes(w.estSec)])}', style: muted),
+                      if (!w.fixedDifficulty && model.level != 0)
+                        Text('${s.t('home.level')} ${levelLabel(s, model.level)}', style: muted),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: PrimaryButton(label: startLabel, onTap: start),
+                ),
+              ],
             ],
           ),
         ),

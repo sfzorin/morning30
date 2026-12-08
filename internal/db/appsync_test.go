@@ -177,6 +177,7 @@ func TestAdoptFillsAnEmptyAccount(t *testing.T) {
 		Completions: []WorkoutCompletion{receipt("phone-receipt-0000000000000000000001", 1, 0, "2026-12-05")},
 		Activity:    []string{"2026-12-05", "2026-12-06"},
 		Tests:       []AppTest{{ID: "phone-test-1", PushUps: 20, Squats: 30, PlankSec: 60, PullUps: 4, Score: 51, TakenAt: "2026-12-06T07:00:00Z"}},
+		Weights:     []WeightEntry{{On: "2026-11-06", Kg: 62}, {On: "2026-12-06", Kg: 60}},
 		Name:        &Stamped[string]{"Phone", 1},
 		Profile:     &Stamped[AppProfile]{AppProfile{Saved: true, Figure: "f", BirthYear: 1990, Height: 170, Weight: 60, Concerns: "back"}, 1},
 		Programs: &Stamped[AppPrograms]{AppPrograms{Current: -1, Program: `{"name":"Plank"}`, Position: 7, Rounds: 2,
@@ -189,7 +190,8 @@ func TestAdoptFillsAnEmptyAccount(t *testing.T) {
 	s := stateOf(t, d, u.ID)
 	if s.Name != "Phone" || !s.Profile.Saved || s.Profile.Figure != "f" || s.Profile.Weight != 60 ||
 		s.Programs.Position != 7 || len(s.Programs.Rows) != 1 || s.Programs.Current != s.Programs.Rows[0].ID ||
-		len(s.Activity) != 2 || len(s.Tests) != 1 || s.Tests[0].ID != "phone-test-1" {
+		len(s.Activity) != 2 || len(s.Tests) != 1 || s.Tests[0].ID != "phone-test-1" ||
+		len(s.Weights) != 2 || s.Weights[0] != (WeightEntry{On: "2026-11-06", Kg: 62}) || s.Weights[1].Kg != 60 {
 		t.Fatalf("state = %+v", s)
 	}
 	if p, _, _ := d.FitnessProfile(u.ID); p.Child {

@@ -9,6 +9,7 @@ const _shapes = {
   'back': '<path d="M5 12h14"/><path d="M5 12l6 6"/><path d="M5 12l6-6"/>',
   'prev': '<path d="M15 6l-6 6 6 6"/>',
   'next': '<path d="M9 6l6 6-6 6"/>',
+  'expand': '<path d="M6 9l6 6 6-6"/>',
   'to': '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
   'check': '<path d="M5 12l5 5L20 7"/>',
   'up': '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',

@@ -173,7 +173,13 @@ class Sync {
       final waiting = store.dirtyUnits();
       final sent = _changes(mode);
       final state = await api.sync(token, sent.body);
-      store.markSent(units: sent.units, resetAt: sent.resetAt, completions: sent.completions, tests: sent.tests);
+      store.markSent(
+        units: sent.units,
+        resetAt: sent.resetAt,
+        completions: sent.completions,
+        tests: sent.tests,
+        weights: sent.weights,
+      );
       if (mode.isNotEmpty) {
         // The account's own settings now stand; nothing the phone had before
         // is waiting to be sent.
@@ -190,12 +196,20 @@ class Sync {
     }
   }
 
-  ({Map<String, dynamic> body, Map<String, int> units, int resetAt, List<String> completions, List<String> tests})
+  ({
+    Map<String, dynamic> body,
+    Map<String, int> units,
+    int resetAt,
+    List<String> completions,
+    List<String> tests,
+    List<WeightEntry> weights,
+  })
   _changes(String mode) {
     final history = mode.isNotEmpty;
     final units = mode == 'merge' ? <String, int>{} : store.dirtyUnits();
     final completions = store.unsentCompletions();
     final tests = store.unsentTests();
+    final weights = store.unsentWeights();
     final resetAt = history ? 0 : store.resetAt;
     Map<String, dynamic> stamped(String unit, Object value) => {'value': value, 'at': units[unit]};
     final lang = store.text('lang');
@@ -226,6 +240,9 @@ class Sync {
             'takenAt': t.takenAt,
           },
       ],
+      'weights': [
+        for (final w in weights) {'on': w.on, 'kg': w.kg},
+      ],
       if (units.containsKey(SyncUnit.name)) 'name': stamped(SyncUnit.name, store.text('name') ?? ''),
       if (units.containsKey(SyncUnit.lang) && lang != null) 'lang': stamped(SyncUnit.lang, lang),
       if (units.containsKey(SyncUnit.voice)) 'voiceMode': stamped(SyncUnit.voice, store.text('voice_mode') ?? 'normal'),
@@ -238,6 +255,7 @@ class Sync {
       resetAt: resetAt,
       completions: [for (final c in completions) c.eventId],
       tests: [for (final t in tests) t.clientId],
+      weights: weights,
     );
   }
 
@@ -346,6 +364,10 @@ class Sync {
             weightPoints: n(t['weightPoints']),
             takenAt: t['takenAt'] as String,
           ),
+      ],
+      weights: [
+        for (final w in (s['weights'] as List? ?? const []).cast<Map<String, dynamic>>())
+          WeightEntry(w['on'] as String, n(w['kg'])),
       ],
     );
   }

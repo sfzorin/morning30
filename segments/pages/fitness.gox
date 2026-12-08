@@ -314,17 +314,26 @@ type zoneBar struct {
 	Borders []string
 }
 
+// at is where a zone and the part of it fall on the scale, in percent. The
+// mark keeps off the very edge of its zone, so the zone stays in sight.
+func (z zoneBar) at(zone int, within float64) float64 {
+	start := 0
+	for _, share := range z.Shares[:zone] {
+		start += share
+	}
+	return float64(start) + math.Max(0.06, math.Min(0.94, within))*float64(z.Shares[zone])
+}
+
+func percent(v float64) string {
+	return strconv.FormatFloat(v, 'f', 1, 64) + "%"
+}
+
 // zoneScale draws a zoneBar. A border equal to the next one is left out: a
 // zone no whole result falls in.
 elem zoneScale(z zoneBar) {
 	~{
-		start := 0
-		for _, share := range z.Shares[:z.Zone] {
-			start += share
-		}
-		// Keep the mark off the very edge of its zone, so the zone stays in sight.
-		at := float64(start) + math.Max(0.06, math.Min(0.94, z.Within))*float64(z.Shares[z.Zone])
-		pos := "--at:" + strconv.FormatFloat(at, 'f', 1, 64) + "%"
+		at := z.at(z.Zone, z.Within)
+		pos := "--at:" + percent(at)
 		border := 0
 	}
 	<div class="fit-scale">
@@ -408,6 +417,20 @@ elem (f fitnessPage) Main() {
 			{"fitness.r_push", latest.Results.PushUps, false}, {"fitness.r_squat", latest.Results.Squats, false},
 			{"fitness.r_plank", latest.Results.PlankSec, true}, {"fitness.r_pull", latest.Results.PullUps, false},
 		}
+		// Each scale opens into its history when there is more than one
+		// point: every test, and every weight entered.
+		history := app.History(f.sess.UserID)
+		indexChart := historyChart(l, history.Index, indexBands, strconv.Itoa)
+		var charts [4]chart
+		for i, r := range rows {
+			if measured[i] {
+				charts[i] = historyChart(l, history.Results[i], resultBands(scales[i].Bounds), func(v int) string { return resultValue(v, r.Seconds) })
+			}
+		}
+		var weightChart chart
+		if hasWeight {
+			weightChart = historyChart(l, history.Weight, weightBands(weight.Bounds), func(v int) string { return i18n.Tf(l, "fmt.kg", v) })
+		}
 	}
 	<title>~(i18n.T(l, "fitness.title"))</title>
 	<main class="screen">
@@ -420,10 +443,20 @@ elem (f fitnessPage) Main() {
 				~(if latest.HasIndex {
 				~// The index on the same scale as in settings, then the scales
 				~// it is made of.
-				<div class="settings-card fit-total" aria-label=(i18n.T(l, "fitness.index_name") + " · " + strconv.Itoa(latest.Index) + " " + i18n.T(l, "fitness.of100"))>
-					<h2>~(i18n.T(l, "fitness.index_name"))</h2>
-					~(zoneScale(indexBar(latest.Index)))
-				</div>
+				~(if indexChart.ok() {
+					<details class="settings-card fit-total fit-hist">
+						<summary aria-label=(i18n.T(l, "fitness.index_name") + " · " + strconv.Itoa(latest.Index) + " " + i18n.T(l, "fitness.of100"))>
+							<div class="fit-total-head"><h2>~(i18n.T(l, "fitness.index_name"))</h2>~(icon("expand", false))</div>
+							~(zoneScale(indexBar(latest.Index)))
+						</summary>
+						~(chartSVG(indexChart))
+					</details>
+				} else {
+					<div class="settings-card fit-total" aria-label=(i18n.T(l, "fitness.index_name") + " · " + strconv.Itoa(latest.Index) + " " + i18n.T(l, "fitness.of100"))>
+						<h2>~(i18n.T(l, "fitness.index_name"))</h2>
+						~(zoneScale(indexBar(latest.Index)))
+					</div>
+				})
 				} else {
 					<p class="fit-level">~(i18n.Tf(l, "fitness.completed", latest.Results.Count()))</p>
 					<p>~(i18n.T(l, "fitness.index_requirements"))</p>
@@ -440,7 +473,7 @@ elem (f fitnessPage) Main() {
 				<div class="settings-card">
 					~(for i, r := range rows {
 						~(if measured[i] {
-							<div class="srow fit-line"><span>~(i18n.T(l, r.Key))</span>~(zoneScale(resultBar(scales[i], r.Seconds)))</div>
+							~(histRow(i18n.T(l, r.Key), resultBar(scales[i], r.Seconds), charts[i]))
 						} else {
 							<div class="srow"><span>~(i18n.T(l, r.Key))</span><span class="fit-res">~(resultValue(r.Value, r.Seconds))</span></div>
 						})
@@ -448,7 +481,7 @@ elem (f fitnessPage) Main() {
 					~// The weight counts in the index; without a height or a
 					~// weight the row leads to where they are entered.
 					~(if hasWeight {
-						<div class="srow fit-line"><span>~(i18n.T(l, "fitness.weight_row"))</span>~(zoneScale(weightBar(l, weight)))</div>
+						~(histRow(i18n.T(l, "fitness.weight_row"), weightBar(l, weight), weightChart))
 					} else if latest.HasIndex {
 						<div class="srow"><span>~(i18n.T(l, "fitness.weight_row"))</span><a class="fit-score-link" href=(path.ProfileSettingsURL)>~(i18n.T(l, "fitness.set_body"))~(icon("next", false))</a></div>
 					})
@@ -457,4 +490,43 @@ elem (f fitnessPage) Main() {
 			~>doors.ALink{Model: test} <a class="btn fit-go">~(i18n.T(l, "fitness.retest"))</a>
 		</section>
 	</main>
+}
+
+// histRow is a result on its scale. With a history it opens, by the arrow,
+// into the chart of every measurement.
+elem histRow(label string, bar zoneBar, c chart) {
+	~(if c.ok() {
+		<details class="fit-hist">
+			<summary class="srow fit-line"><span>~(label)</span>~(zoneScale(bar))~(icon("expand", false))</summary>
+			~(chartSVG(c))
+		</details>
+	} else {
+		<div class="srow fit-line"><span>~(label)</span>~(zoneScale(bar))</div>
+	})
+}
+
+// chartSVG draws a history chart: the zones as bands, the line, a point for
+// each measurement, the newest one filled.
+elem chartSVG(c chart) {
+	<svg class="fit-chart" viewBox=("0 0 " + num(chartW) + " " + num(chartH)) aria-hidden="true">
+		~(for _, b := range c.Bands {
+			<rect class=("band " + b.Color) x="0" y=(b.Y) width=(num(chartW)) height=(b.H)></rect>
+		})
+		<polyline class="fit-chart-line" points=(c.Line)></polyline>
+		~(for _, p := range c.Points {
+			~{
+				class := "pt"
+				if p.Last {
+					class += " last"
+				}
+			}
+			<circle class=(class) cx=(p.X) cy=(p.Y) r=(map[bool]string{true: "6", false: "4"}[p.Last])></circle>
+			~(if p.ShowValue {
+				<text class=("val c-" + p.Color) x=(p.X) y=(p.Y) dy=(p.ValueDy) text-anchor=(p.Anchor)>~(p.Value)</text>
+			})
+			~(if p.ShowDate {
+				<text class="date" x=(p.X) y=(num(chartH - 6)) text-anchor=(p.Anchor)>~(p.Date)</text>
+			})
+		})
+	</svg>
 }

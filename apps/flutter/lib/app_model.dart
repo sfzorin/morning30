@@ -76,6 +76,25 @@ class CoursePreview {
 }
 
 /// A stored self-test as the screens show it.
+/// One measurement and when it was taken.
+class HistoryPoint {
+  const HistoryPoint(this.at, this.value);
+
+  final DateTime at;
+  final int value;
+}
+
+/// Everything the person measured, oldest first.
+class FitnessHistory {
+  const FitnessHistory({required this.index, required this.results, required this.weight});
+
+  final List<HistoryPoint> index;
+
+  /// Push-ups, chair stands, plank seconds, pull-ups.
+  final List<List<HistoryPoint>> results;
+  final List<HistoryPoint> weight;
+}
+
 class FitnessScore {
   const FitnessScore({required this.results, this.index});
 
@@ -454,6 +473,20 @@ class AppModel extends ChangeNotifier {
   int get position => store.position;
   int get currentDay => dayOf(position);
   int get cycle => cycleOf(position);
+
+  /// The 30 days are done and the form not tested since: home offers the
+  /// test before the next cycle.
+  bool get cycleTestDue {
+    final pos = position;
+    if (pos <= 0 || pos % totalDays != 0) return false;
+    final finished = store.cycleFinishedAt(pos);
+    if (finished == null) return false;
+    final tests = store.fitnessSummary();
+    if (tests.isEmpty) return true;
+    final taken = DateTime.tryParse(tests.first.takenAt);
+    return taken == null || taken.isBefore(finished);
+  }
+
   Set<String> get activity => store.activity();
   int get streak => streakOf(activity, today);
   bool get doneToday => activity.contains(dateKey(today));
@@ -591,7 +624,12 @@ class AppModel extends ChangeNotifier {
     text = text.trim();
     final value = text.isEmpty ? 0 : int.tryParse(text);
     if (value == null || (value != 0 && (value < lo || value > hi))) return problem;
+    final before = store.number(field, 0);
     store.put(field, value);
+    // Each new weight goes into its history with the day it was entered.
+    if (field == 'weight' && value > 0 && (value != before || store.weightLog().isEmpty)) {
+      store.logWeight(WeightEntry(dateKey(today), value));
+    }
     _profileChanged();
     return null;
   }
@@ -648,6 +686,42 @@ class AppModel extends ChangeNotifier {
     final latest = score(tests.first, true);
     final previous = tests.length > 1 ? score(tests[1], false) : null;
     return (latest, previous?.index == null ? null : previous);
+  }
+
+  /// Everything measured, oldest first: the index of each complete test,
+  /// each exercise, and each weight entered. Each test's index counts the
+  /// weight of its own day, the newest the weight today.
+  FitnessHistory get fitnessHistory {
+    final p = profile;
+    final t = content.fitness;
+    final tests = store.fitnessHistory();
+    final index = <HistoryPoint>[];
+    final results = [for (var i = 0; i < 4; i++) <HistoryPoint>[]];
+    for (final (i, row) in tests.indexed) {
+      final at = DateTime.tryParse(row.takenAt)?.toLocal();
+      if (at == null) continue;
+      final r = FitnessResults(row.pushUps, row.squats, row.plankSec, row.pullUps);
+      for (final (j, v) in r.values.indexed) {
+        if (v >= 0) results[j].add(HistoryPoint(at, v));
+      }
+      if (!p.hasAge || r.count != 4) continue;
+      var exercises = row.score;
+      var weight = row.weightPoints;
+      if (exercises < 0) {
+        exercises = fitnessIndex(p, r, t)!;
+        weight = p.weightPoints(t);
+      }
+      if (i == tests.length - 1) weight = p.weightPoints(t);
+      index.add(HistoryPoint(at, withWeight(exercises, weight)));
+    }
+    return FitnessHistory(
+      index: index,
+      results: results,
+      weight: [
+        for (final w in store.weightLog())
+          if (DateTime.tryParse(w.on) case final on?) HistoryPoint(on, w.kg),
+      ],
+    );
   }
 
   /// The most recent index: the newest test's, or the previous complete one's.

@@ -158,6 +158,11 @@ func (d *DB) FitnessSummary(userID int64) ([]FitnessTest, error) {
 	) ORDER BY id DESC LIMIT 2`, userID, userID)
 }
 
+// FitnessHistory returns every test of the user, oldest first.
+func (d *DB) FitnessHistory(userID int64) ([]FitnessTest, error) {
+	return d.fitnessTests(fitnessTestColumns+` WHERE user_id = ? ORDER BY id`, userID)
+}
+
 func (d *DB) fitnessTests(query string, args ...any) ([]FitnessTest, error) {
 	rows, err := d.sql.Query(query, args...)
 	if err != nil {

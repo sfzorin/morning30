@@ -71,6 +71,13 @@ class Strings {
   /// The name of month 1..12.
   String month(int m) => _word(own.months, english.months, m - 1);
 
+  /// A day and its month, short: "7 дек", "Dec 7".
+  String shortDate(DateTime d) {
+    final months = t('fmt.months_short').split(',');
+    final m = d.month <= months.length ? months[d.month - 1].trim() : '';
+    return t('fmt.day_month').replaceAll('{d}', '${d.day}').replaceAll('{m}', m);
+  }
+
   /// The short name of a weekday, Monday first (0..6).
   String weekday(int index) => _word(own.weekdays, english.weekdays, index);
 

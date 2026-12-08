@@ -268,6 +268,14 @@ func clean(c *db.AppChanges, userID int64, now time.Time) {
 	}
 	c.Tests = tests
 
+	weights := c.Weights[:0]
+	for _, e := range c.Weights {
+		if on, err := time.Parse(time.DateOnly, e.On); err == nil && !on.After(now.AddDate(0, 0, 1)) && e.Kg >= 15 && e.Kg <= 300 {
+			weights = append(weights, e)
+		}
+	}
+	c.Weights = weights
+
 	if c.Name != nil {
 		c.Name.Value = strings.TrimSpace(c.Name.Value)
 		if len(c.Name.Value) > 40 {

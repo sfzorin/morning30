@@ -63,46 +63,50 @@ func (h homePage) Main() gox.Elem {
 		}
 		greeting += "!"
 
+		// The 30 days are done and the form not tested since: the test
+		// comes first, the next cycle second.
+		testDue := app.CycleTestDue(h.sess.UserID, pos)
+
 		monthOffset := doors.NewSource(0)
 		resumeData := map[string]any{"userId": h.sess.UserID, "position": pos, "programKey": app.WorkoutProgramKey(h.sess.UserID), "streak": streak, "restartAt": app.CycleRestartAt(h.sess.UserID)}
 
 		__e = __c.Init("title"); if __e != nil { return }
 		{
 			__e = __c.Submit(); if __e != nil { return }
-//line home.gox:63
+//line home.gox:67
 			__e = __c.Any(i18n.T(l, "app.name")); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("main"); if __e != nil { return }
 		{
-//line home.gox:64
+//line home.gox:68
 			__e = __c.Set("class", "screen"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line home.gox:65
+//line home.gox:69
 			__e = __c.Any(header{sess: h.sess, auth: h.auth, path: h.path, streak: streak, title: greeting}); if __e != nil { return }
-//line home.gox:67
+//line home.gox:71
 			if h.sess.IsGuest {
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line home.gox:68
+//line home.gox:72
 					__e = __c.Set("class", "guest-note"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Init("span"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:69
+//line home.gox:73
 						__e = __c.Any(i18n.T(l, "guest.note")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
-//line home.gox:70
+//line home.gox:74
 					__e = (doors.ALink{Model: path.Path{Page: path.Register}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line home.gox:70
+//line home.gox:74
 							__e = __c.Set("class", "btn primary small"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line home.gox:70
+//line home.gox:74
 							__e = __c.Any(i18n.T(l, "auth.register")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -112,122 +116,181 @@ func (h homePage) Main() gox.Elem {
 			}
 			__e = __c.Init("section"); if __e != nil { return }
 			{
-//line home.gox:74
+//line home.gox:78
 				__e = __c.Set("class", "hero"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:75
+//line home.gox:79
 				if doneToday {
 					__e = __c.Init("p"); if __e != nil { return }
 					{
-//line home.gox:76
+//line home.gox:80
 						__e = __c.Set("class", "done-banner"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:76
+//line home.gox:80
 						__e = __c.Any(i18n.T(l, "home.done_today")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				}
-//line home.gox:78
+//line home.gox:82
 				__e = (doors.ALink{Model: path.Path{Page: path.Program}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line home.gox:78
+//line home.gox:82
 						__e = __c.Set("class", "hero-program"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:78
+//line home.gox:82
 						__e = __c.Any(app.ProgramTitle(h.sess.UserID, h.sess.Lang)); if __e != nil { return }
-//line home.gox:78
+//line home.gox:82
 						__e = __c.Any(icon("settings", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-				__e = __c.Init("div"); if __e != nil { return }
-				{
-//line home.gox:80
-					__e = __c.Set("class", "day-num"); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:80
-					__e = __c.Any(i18n.Tf(l, "fmt.day", curDay)); if __e != nil { return }
-				}
-				__e = __c.Close(); if __e != nil { return }
-				__e = __c.Init("div"); if __e != nil { return }
-				{
-//line home.gox:81
-					__e = __c.Set("class", "day-meta"); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-					__e = __c.Init("span"); if __e != nil { return }
+//line home.gox:83
+				if testDue {
+					__e = __c.Init("div"); if __e != nil { return }
 					{
+//line home.gox:84
+						__e = __c.Set("class", "day-num"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:82
-						__e = __c.Many(i18n.T(l, "home.rounds"), ": ", mainRounds); if __e != nil { return }
+//line home.gox:84
+						__e = __c.Any(i18n.T(l, "home.cycle_done")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
-//line home.gox:83
-					__e = (doors.ALink{Model: path.Path{Page: path.Today}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+					__e = __c.Init("p"); if __e != nil { return }
+					{
+//line home.gox:85
+						__e = __c.Set("class", "day-meta"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+//line home.gox:85
+						__e = __c.Any(i18n.T(l, "home.cycle_test")); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+//line home.gox:86
+					__e = (doors.ALink{Model: path.Path{Page: path.Test}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line home.gox:83
-							__e = __c.Set("class", "day-count"); if __e != nil { return }
+//line home.gox:86
+							__e = __c.Set("class", "btn primary big"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line home.gox:83
-							__e = __c.Any(i18n.Tn(l, "fmt.exercises", len(w.Items))); if __e != nil { return }
+//line home.gox:86
+							__e = __c.Any(i18n.T(l, "fitness.retest")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-					__e = __c.Init("span"); if __e != nil { return }
+//line home.gox:87
+					__e = (doors.ALink{Model: path.Path{Page: path.Start}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+						ctx := __c.Context(); _ = ctx
+						__e = __c.Init("a"); if __e != nil { return }
+						{
+//line home.gox:87
+							__e = __c.Set("class", "btn big start-workout"); if __e != nil { return }
+							__e = __c.Submit(); if __e != nil { return }
+//line home.gox:87
+							__e = __c.Any(i18n.Tf(l, "home.start_cycle", cycle)); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+					return })); if __e != nil { return }
+					__e = __c.Init("a"); if __e != nil { return }
 					{
+//line home.gox:88
+						__e = __c.Set("class", "btn big resume-workout hidden"); if __e != nil { return }
+//line home.gox:88
+						__e = __c.Set("href", "/"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:84
-						__e = __c.Many("≈ ", i18n.Tf(l, "fmt.min", minutes(w.EstSec))); if __e != nil { return }
+//line home.gox:88
+						__e = __c.Any(i18n.T(l, "home.continue")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
-//line home.gox:85
-					if lv := app.DB.GetLevel(h.sess.UserID); !w.FixedDifficulty && lv != 0 {
+				} else  {
+					__e = __c.Init("div"); if __e != nil { return }
+					{
+//line home.gox:91
+						__e = __c.Set("class", "day-num"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+//line home.gox:91
+						__e = __c.Any(i18n.Tf(l, "fmt.day", curDay)); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+					__e = __c.Init("div"); if __e != nil { return }
+					{
+//line home.gox:92
+						__e = __c.Set("class", "day-meta"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Init("span"); if __e != nil { return }
 						{
 							__e = __c.Submit(); if __e != nil { return }
-//line home.gox:86
-							__e = __c.Many(i18n.T(l, "home.level"), " ", levelLabel(l, lv)); if __e != nil { return }
+//line home.gox:93
+							__e = __c.Many(i18n.T(l, "home.rounds"), ": ", mainRounds); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
-					}
-				}
-				__e = __c.Close(); if __e != nil { return }
-//line home.gox:90
-				__e = (doors.ALink{Model: path.Path{Page: path.Start}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
-					ctx := __c.Context(); _ = ctx
-					__e = __c.Init("a"); if __e != nil { return }
-					{
-//line home.gox:90
-						__e = __c.Set("class", "btn primary big start-workout"); if __e != nil { return }
-						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:90
-						__e = __c.Any(startLabel); if __e != nil { return }
+//line home.gox:94
+						__e = (doors.ALink{Model: path.Path{Page: path.Today}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+							ctx := __c.Context(); _ = ctx
+							__e = __c.Init("a"); if __e != nil { return }
+							{
+//line home.gox:94
+								__e = __c.Set("class", "day-count"); if __e != nil { return }
+								__e = __c.Submit(); if __e != nil { return }
+//line home.gox:94
+								__e = __c.Any(i18n.Tn(l, "fmt.exercises", len(w.Items))); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
+						return })); if __e != nil { return }
+						__e = __c.Init("span"); if __e != nil { return }
+						{
+							__e = __c.Submit(); if __e != nil { return }
+//line home.gox:95
+							__e = __c.Many("≈ ", i18n.Tf(l, "fmt.min", minutes(w.EstSec))); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+//line home.gox:96
+						if lv := app.DB.GetLevel(h.sess.UserID); !w.FixedDifficulty && lv != 0 {
+							__e = __c.Init("span"); if __e != nil { return }
+							{
+								__e = __c.Submit(); if __e != nil { return }
+//line home.gox:97
+								__e = __c.Many(i18n.T(l, "home.level"), " ", levelLabel(l, lv)); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
+						}
 					}
 					__e = __c.Close(); if __e != nil { return }
-				return })); if __e != nil { return }
-				__e = __c.Init("a"); if __e != nil { return }
-				{
-//line home.gox:91
-					__e = __c.Set("class", "btn primary big resume-workout hidden"); if __e != nil { return }
-//line home.gox:91
-					__e = __c.Set("href", "/"); if __e != nil { return }
-					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:91
-					__e = __c.Any(i18n.T(l, "home.continue")); if __e != nil { return }
+//line home.gox:101
+					__e = (doors.ALink{Model: path.Path{Page: path.Start}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+						ctx := __c.Context(); _ = ctx
+						__e = __c.Init("a"); if __e != nil { return }
+						{
+//line home.gox:101
+							__e = __c.Set("class", "btn primary big start-workout"); if __e != nil { return }
+							__e = __c.Submit(); if __e != nil { return }
+//line home.gox:101
+							__e = __c.Any(startLabel); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+					return })); if __e != nil { return }
+					__e = __c.Init("a"); if __e != nil { return }
+					{
+//line home.gox:102
+						__e = __c.Set("class", "btn primary big resume-workout hidden"); if __e != nil { return }
+//line home.gox:102
+						__e = __c.Set("href", "/"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+//line home.gox:102
+						__e = __c.Any(i18n.T(l, "home.continue")); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
 				}
-				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("p"); if __e != nil { return }
 				{
-//line home.gox:92
+//line home.gox:104
 					__e = __c.Set("class", "home-save-status hidden"); if __e != nil { return }
-//line home.gox:92
+//line home.gox:104
 					__e = __c.Set("role", "status"); if __e != nil { return }
-//line home.gox:92
+//line home.gox:104
 					__e = __c.Set("data-pending", i18n.T(l, "done.save_pending")); if __e != nil { return }
-//line home.gox:92
+//line home.gox:104
 					__e = __c.Set("data-saved", i18n.T(l, "done.saved")); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 				}
@@ -236,46 +299,46 @@ func (h homePage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("details"); if __e != nil { return }
 			{
-//line home.gox:97
+//line home.gox:109
 				__e = __c.Set("class", "streak"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("summary"); if __e != nil { return }
 				{
-//line home.gox:98
+//line home.gox:110
 					__e = __c.Set("class", "streak-row"); if __e != nil { return }
-//line home.gox:98
+//line home.gox:110
 					__e = __c.Set("aria-label", i18n.T(l, "home.calendar")); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Init("span"); if __e != nil { return }
 					{
-//line home.gox:99
+//line home.gox:111
 						__e = __c.Set("class", "fire"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:99
+//line home.gox:111
 						__e = __c.Any(flameMark(30)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("span"); if __e != nil { return }
 					{
-//line home.gox:101
+//line home.gox:113
 						__e = __c.Set("class", "streak-n"); if __e != nil { return }
-//line home.gox:101
+//line home.gox:113
 						__e = __c.Set("aria-label", i18n.T(l, "home.streak") + " " + fmt.Sprint(streak)); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:101
+//line home.gox:113
 						__e = __c.Any(streak); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
-//line home.gox:102
+//line home.gox:114
 					__e = __c.Any(h.week(l, today)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("section"); if __e != nil { return }
 				{
-//line home.gox:105
+//line home.gox:117
 					__e = __c.Set("class", "calendar"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:106
+//line home.gox:118
 					__e = __c.Any(h.month(monthOffset)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -283,17 +346,17 @@ func (h homePage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("section"); if __e != nil { return }
 			{
-//line home.gox:111
+//line home.gox:123
 				__e = __c.Set("class", "cycle"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("h3"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:112
+//line home.gox:124
 					__e = __c.Any(i18n.Tf(l, "fmt.cycle", cycle)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line home.gox:115
+//line home.gox:127
 				load := app.CycleLoad(h.sess.UserID)
 				shown := make([]int, len(load))
 				for i, sec := range load {
@@ -303,21 +366,21 @@ func (h homePage) Main() gox.Elem {
 
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line home.gox:122
+//line home.gox:134
 					__e = __c.Set("class", "cyc-grid"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:123
+//line home.gox:135
 					for d := 1; d <= content.TotalDays; d++ {
-//line home.gox:124
+//line home.gox:136
 						__e = __c.Any(h.cycleCell(l, d, curDay, load[d-1], light[d])); if __e != nil { return }
 					}
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line home.gox:127
+//line home.gox:139
 				if len(light) > 0 {
 					__e = __c.Init("p"); if __e != nil { return }
 					{
-//line home.gox:128
+//line home.gox:140
 						__e = __c.Set("class", "cyc-legend"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Init("i"); if __e != nil { return }
@@ -325,7 +388,7 @@ func (h homePage) Main() gox.Elem {
 							__e = __c.Submit(); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
-//line home.gox:128
+//line home.gox:140
 						__e = __c.Any(i18n.T(l, "landing.light")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -334,28 +397,28 @@ func (h homePage) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("script"); if __e != nil { return }
 			{
-//line home.gox:131
+//line home.gox:143
 				__e = __c.Set("src", assets.WorkoutHome()); if __e != nil { return }
 				__e = __c.Set("inline", true); if __e != nil { return }
-//line home.gox:131
+//line home.gox:143
 				__e = __c.Set("data:resume", resumeData); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Raw(""); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line home.gox:132
+//line home.gox:144
 			if coach.FromEnv().Enabled() || coach.ParentContext(app.WorkoutAccess(h.sess.UserID)) {
-//line home.gox:133
+//line home.gox:145
 				__e = (doors.ALink{Model: path.Path{Page: path.Coach}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line home.gox:133
+//line home.gox:145
 						__e = __c.Set("class", "coach-fab"); if __e != nil { return }
-//line home.gox:133
+//line home.gox:145
 						__e = __c.Set("aria-label", i18n.T(l, "coach.title")); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:133
+//line home.gox:145
 						__e = __c.Any(icon("sparkles", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -364,16 +427,16 @@ func (h homePage) Main() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line home.gox:136
+//line home.gox:148
 }
 
 // week renders Monday to Sunday of this week: a flame for a day with a
 // workout, the date otherwise, and a ring around today.
-//line home.gox:140
+//line home.gox:152
 func (h homePage) week(l i18n.Lang, todayStr string) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line home.gox:142
+//line home.gox:154
 		day, err := time.ParseInLocation("2006-01-02", todayStr, time.Local)
 		if err != nil {
 			day = time.Now()
@@ -384,14 +447,14 @@ func (h homePage) week(l i18n.Lang, todayStr string) gox.Elem {
 
 		__e = __c.Init("span"); if __e != nil { return }
 		{
-//line home.gox:150
+//line home.gox:162
 			__e = __c.Set("class", "week"); if __e != nil { return }
-//line home.gox:150
+//line home.gox:162
 			__e = __c.Set("aria-hidden", "true"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line home.gox:151
+//line home.gox:163
 			for wd := 0; wd < 7; wd++ {
-//line home.gox:153
+//line home.gox:165
 				date := monday.AddDate(0, 0, wd)
 				ds := date.Format("2006-01-02")
 				cls := "wk-day"
@@ -404,25 +467,25 @@ func (h homePage) week(l i18n.Lang, todayStr string) gox.Elem {
 
 				__e = __c.Init("span"); if __e != nil { return }
 				{
-//line home.gox:163
+//line home.gox:175
 					__e = __c.Set("class", cls); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Init("small"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:164
+//line home.gox:176
 						__e = __c.Any(i18n.Weekday(l, wd)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("b"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:165
+//line home.gox:177
 						if acts[ds] {
-//line home.gox:165
+//line home.gox:177
 							__e = __c.Any(flameMark(14)); if __e != nil { return }
 						} else  {
-//line home.gox:165
+//line home.gox:177
 							__e = __c.Any(date.Day()); if __e != nil { return }
 						}
 					}
@@ -433,19 +496,19 @@ func (h homePage) week(l i18n.Lang, todayStr string) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line home.gox:169
+//line home.gox:181
 }
 
 // month renders the date calendar for the current month ± offset, reactively.
-//line home.gox:172
+//line home.gox:184
 func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line home.gox:173
+//line home.gox:185
 		__e = __c.Any(monthOffset.Bind(func(off int) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
-//line home.gox:175
+//line home.gox:187
 			now := time.Now()
 			base := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.Local)
 			disp := base.AddDate(0, off, 0)
@@ -461,10 +524,10 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line home.gox:188
+//line home.gox:200
 				__e = __c.Set("class", "cal-head"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:189
+//line home.gox:201
 				__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				monthOffset.Mutate(ctx, func(o int) int { return o - 1 })
 				return false
@@ -473,26 +536,26 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 					__e = __c.Init("button"); if __e != nil { return }
 					{
 						__e = __c.Set("data-early-action", true); if __e != nil { return }
-//line home.gox:192
+//line home.gox:204
 						__e = __c.Set("class", "cal-nav"); if __e != nil { return }
-//line home.gox:192
+//line home.gox:204
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:192
+//line home.gox:204
 						__e = __c.Any(icon("prev", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
 				__e = __c.Init("span"); if __e != nil { return }
 				{
-//line home.gox:193
+//line home.gox:205
 					__e = __c.Set("class", "cal-title"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:193
+//line home.gox:205
 					__e = __c.Many(i18n.Month(l, month), " ", year); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line home.gox:194
+//line home.gox:206
 				__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 				monthOffset.Mutate(ctx, func(o int) int { return o + 1 })
 				return false
@@ -501,12 +564,12 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 					__e = __c.Init("button"); if __e != nil { return }
 					{
 						__e = __c.Set("data-early-action", true); if __e != nil { return }
-//line home.gox:197
+//line home.gox:209
 						__e = __c.Set("class", "cal-nav"); if __e != nil { return }
-//line home.gox:197
+//line home.gox:209
 						__e = __c.Set("type", "button"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:197
+//line home.gox:209
 						__e = __c.Any(icon("next", false)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -515,15 +578,15 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line home.gox:199
+//line home.gox:211
 				__e = __c.Set("class", "cal-week"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:200
+//line home.gox:212
 				for wd := 0; wd < 7; wd++ {
 					__e = __c.Init("span"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
-//line home.gox:201
+//line home.gox:213
 						__e = __c.Any(i18n.Weekday(l, wd)); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
@@ -532,39 +595,39 @@ func (h homePage) month(monthOffset doors.Source[int]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line home.gox:204
+//line home.gox:216
 				__e = __c.Set("class", "cal-grid month"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:205
+//line home.gox:217
 				for b := 0; b < lead; b++ {
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line home.gox:206
+//line home.gox:218
 						__e = __c.Set("class", "cal-blank"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				}
-//line home.gox:208
+//line home.gox:220
 				for dd := 1; dd <= daysIn; dd++ {
-//line home.gox:209
+//line home.gox:221
 					__e = __c.Any(h.dayCell(year, month, dd, acts, todayStr)); if __e != nil { return }
 				}
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line home.gox:212
+//line home.gox:224
 	})); if __e != nil { return }
 	return })
-//line home.gox:213
+//line home.gox:225
 }
 
 // dayCell renders one date cell, marked when the user worked out that day.
-//line home.gox:216
+//line home.gox:228
 func (h homePage) dayCell(year, month, dd int, acts map[string]bool, todayStr string) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line home.gox:218
+//line home.gox:230
 		ds := fmt.Sprintf("%04d-%02d-%02d", year, month, dd)
 		cls := "cal-day"
 		if acts[ds] {
@@ -579,27 +642,27 @@ func (h homePage) dayCell(year, month, dd int, acts map[string]bool, todayStr st
 
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line home.gox:232
+//line home.gox:244
 			__e = __c.Set("class", cls); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line home.gox:233
+//line home.gox:245
 				__e = __c.Set("class", "cal-in"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("span"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:234
+//line home.gox:246
 					__e = __c.Any(dd); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("i"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:235
+//line home.gox:247
 					if acts[ds] {
-//line home.gox:235
+//line home.gox:247
 						__e = __c.Any(flameMark(12)); if __e != nil { return }
 					}
 				}
@@ -609,17 +672,17 @@ func (h homePage) dayCell(year, month, dd int, acts map[string]bool, todayStr st
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line home.gox:238
+//line home.gox:250
 }
 
 // cycleCell renders one of the 30 program days; sequential, looping each cycle.
 // Days ahead show how long they take, so the build-up and the lighter days
 // (green, found from the actual load) are visible right in the grid.
-//line home.gox:243
+//line home.gox:255
 func (h homePage) cycleCell(l i18n.Lang, d, current, sec int, light bool) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line home.gox:245
+//line home.gox:257
 		done := d < current
 		isCurrent := d == current
 		locked := d > current
@@ -637,20 +700,20 @@ func (h homePage) cycleCell(l i18n.Lang, d, current, sec int, light bool) gox.El
 			cls += " light"
 		}
 
-//line home.gox:263
+//line home.gox:275
 		__e = (doors.ALink{Model: path.Path{Page: path.Day, Day: d}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line home.gox:263
+//line home.gox:275
 				__e = __c.Set("class", cls); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line home.gox:266
+//line home.gox:278
 				__e = __c.Any(d); if __e != nil { return }
 				__e = __c.Init("small"); if __e != nil { return }
 				{
 					__e = __c.Submit(); if __e != nil { return }
-//line home.gox:267
+//line home.gox:279
 					__e = __c.Any(i18n.Tf(l, "fmt.min", minutes(sec))); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -658,5 +721,5 @@ func (h homePage) cycleCell(l i18n.Lang, d, current, sec int, light bool) gox.El
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line home.gox:269
+//line home.gox:281
 }

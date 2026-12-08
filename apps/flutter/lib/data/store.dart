@@ -89,6 +89,14 @@ class SelectedRow {
 }
 
 /// One stored self-test. A negative result means the exercise was skipped.
+/// A weight the person entered and the day they entered it (YYYY-MM-DD).
+class WeightEntry {
+  const WeightEntry(this.on, this.kg);
+
+  final String on;
+  final int kg;
+}
+
 class FitnessTestRow {
   const FitnessTestRow({
     required this.id,
@@ -214,6 +222,16 @@ class Store {
         PRAGMA user_version = 4;
       ''');
     }
+    if (version < 5) {
+      _db.execute('''
+        CREATE TABLE weight_log (
+          measured_on TEXT PRIMARY KEY,
+          kg INTEGER NOT NULL,
+          sent INTEGER NOT NULL DEFAULT 0
+        );
+        PRAGMA user_version = 5;
+      ''');
+    }
   }
 
   T _atomically<T>(T Function() change) {
@@ -312,6 +330,7 @@ class Store {
     required int resetAt,
     required Iterable<String> completions,
     required Iterable<String> tests,
+    Iterable<WeightEntry> weights = const [],
   }) => _atomically(() {
     units.forEach(
       (unit, at) => _db.execute("DELETE FROM settings WHERE key = ? AND value = ?", ['dirty_$unit', '$at']),
@@ -322,6 +341,10 @@ class Store {
     }
     for (final id in tests) {
       _db.execute('UPDATE fitness_tests SET sent = 1 WHERE client_id = ?', [id]);
+    }
+    // A weight changed again since it was sent stays to be sent.
+    for (final w in weights) {
+      _db.execute('UPDATE weight_log SET sent = 1 WHERE measured_on = ? AND kg = ?', [w.on, w.kg]);
     }
   });
 
@@ -368,6 +391,7 @@ class Store {
     required int restCooldown,
     required Set<String> activity,
     required List<FitnessTestRow> tests,
+    List<WeightEntry> weights = const [],
   }) {
     _quiet = true;
     try {
@@ -439,6 +463,10 @@ class Store {
             [t.pushUps, t.squats, t.plankSec, t.pullUps, t.score, t.weightPoints, t.takenAt, t.clientId],
           );
         }
+        _db.execute('DELETE FROM weight_log');
+        for (final w in weights) {
+          _db.execute('INSERT OR REPLACE INTO weight_log (measured_on, kg, sent) VALUES (?, ?, 1)', [w.on, w.kg]);
+        }
       });
     } finally {
       _quiet = false;
@@ -447,7 +475,14 @@ class Store {
 
   /// Forgets everything: the user signed out or deleted the account.
   void wipe() => _atomically(() {
-    for (final table in const ['settings', 'activity', 'completions', 'selected_programs', 'fitness_tests']) {
+    for (final table in const [
+      'settings',
+      'activity',
+      'completions',
+      'selected_programs',
+      'fitness_tests',
+      'weight_log',
+    ]) {
       _db.execute('DELETE FROM $table');
     }
     _db.execute("DELETE FROM sqlite_sequence");
@@ -639,6 +674,33 @@ class Store {
 
   // ---- the self-test --------------------------------------------------------
 
+  /// Keeps the day's weight; a second one the same day replaces it.
+  void logWeight(WeightEntry w) {
+    _db.execute(
+      'INSERT INTO weight_log (measured_on, kg) VALUES (?, ?) '
+      'ON CONFLICT (measured_on) DO UPDATE SET kg = excluded.kg, sent = 0',
+      [w.on, w.kg],
+    );
+    _changedNow();
+  }
+
+  /// Every weight entered, oldest first.
+  List<WeightEntry> weightLog() => [
+    for (final r in _db.select('SELECT measured_on, kg FROM weight_log ORDER BY measured_on'))
+      WeightEntry(r['measured_on'] as String, r['kg'] as int),
+  ];
+
+  /// Weights the server has not had.
+  List<WeightEntry> unsentWeights() => [
+    for (final r in _db.select('SELECT measured_on, kg FROM weight_log WHERE sent = 0 ORDER BY measured_on'))
+      WeightEntry(r['measured_on'] as String, r['kg'] as int),
+  ];
+
+  /// Every test, oldest first.
+  List<FitnessTestRow> fitnessHistory() => [
+    for (final r in _db.select('SELECT * FROM fitness_tests ORDER BY id')) _test(r),
+  ];
+
   void addFitnessTest(FitnessTestRow t) {
     _db.execute(
       'INSERT INTO fitness_tests (push_ups, squats, plank_sec, pull_ups, score, weight_points, taken_at, client_id) '
@@ -669,6 +731,18 @@ class Store {
     ))
       _test(r),
   ];
+
+  /// When day 30 of the cycle that ends at [position] was finished: the
+  /// latest completion of day 30 started inside that cycle. Null when the
+  /// cycle ended another way.
+  DateTime? cycleFinishedAt(int position) {
+    final rows = _db.select(
+      'SELECT completed_at FROM completions WHERE day = 30 AND position BETWEEN ? AND ? '
+      'ORDER BY rowid DESC LIMIT 1',
+      [position - 30, position - 1],
+    );
+    return rows.isEmpty ? null : DateTime.tryParse(rows.first['completed_at'] as String);
+  }
 
   /// Gives a test taken before the year of birth was known its score and
   /// the weight's points of the day it is scored; a scored test keeps its own.

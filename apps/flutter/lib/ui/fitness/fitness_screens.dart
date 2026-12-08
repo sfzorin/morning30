@@ -618,6 +618,10 @@ class _FitnessResultScreenState extends State<FitnessResultScreen> {
       if (latest != null) {
         final r = latest.results;
         final scales = resultScales(m.profile, r, m.content.fitness);
+        // Each scale opens into its history when there is more than one
+        // point: every test, and every weight entered.
+        final history = m.fitnessHistory;
+
         if (latest.index != null) {
           // The index on the same scale as in settings, then the scales it
           // is made of.
@@ -626,11 +630,19 @@ class _FitnessResultScreenState extends State<FitnessResultScreen> {
               margin: const EdgeInsets.symmetric(vertical: 12),
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
               decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(cardRadius)),
-              child: MergeSemantics(
-                child: Column(
+              child: _Opens(
+                history: _History(history.index, _indexBands, (v) => '$v', s),
+                header: (arrow) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(s.t('fitness.index_name'), style: ts(16, weight: FontWeight.w700)),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(s.t('fitness.index_name'), style: ts(16, weight: FontWeight.w700)),
+                        ),
+                        ?arrow,
+                      ],
+                    ),
                     FitnessIndexBar(index: latest.index!, big: true),
                   ],
                 ),
@@ -671,15 +683,36 @@ class _FitnessResultScreenState extends State<FitnessResultScreen> {
             children: [
               // Each result on its scale; without an age there is nothing to
               // compare with, and a skipped exercise has no result.
-              for (final (i, key) in const ['fitness.r_push', 'fitness.r_squat', 'fitness.r_plank', 'fitness.r_pull'].indexed)
+              for (final (i, key) in const [
+                'fitness.r_push',
+                'fitness.r_squat',
+                'fitness.r_plank',
+                'fitness.r_pull',
+              ].indexed)
                 if (scales[i] case final scale?)
-                  _ScaleRow(label: s.t(key), bar: _resultBar(scale, seconds: i == 2))
+                  _ScaleRow(
+                    label: s.t(key),
+                    bar: _resultBar(scale, seconds: i == 2),
+                    history: _History(
+                      history.results[i],
+                      _resultBands(scale.bounds),
+                      (v) => i == 2 ? _mss(v) : '$v',
+                      s,
+                    ),
+                  )
                 else
-                  _ResultRow(label: s.t(key), value: value(r.values[i], seconds: i == 2)),
+                  _ResultRow(
+                    label: s.t(key),
+                    value: value(r.values[i], seconds: i == 2),
+                  ),
               // The weight counts in the index; without a height or a weight
               // the row leads to where they are entered.
               if (weight != null)
-                _ScaleRow(label: s.t('fitness.weight_row'), bar: _weightBar(weight, s))
+                _ScaleRow(
+                  label: s.t('fitness.weight_row'),
+                  bar: _weightBar(weight, s),
+                  history: _History(history.weight, _weightBands(weight.bounds), (v) => s.tf('fmt.kg', [v]), s),
+                )
               else if (latest.index != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 13),
@@ -791,7 +824,6 @@ class _ResultRow extends StatelessWidget {
   );
 }
 
-
 /// One scale: its zones, the one the person is in and how far through it,
 /// the value written above the mark and the borders under it.
 class _Bar {
@@ -820,7 +852,9 @@ _Bar _weightBar(WeightScale w, Strings s) => _Bar(
   zone: w.zone - Zone.redLow,
   within: w.within,
   value: s.tf('fmt.kg', [w.kg]),
-  borders: [for (final (i, kg) in w.bounds.indexed) i == w.bounds.length - 1 ? s.tf('fmt.kg', [kg]) : '$kg'],
+  borders: [
+    for (final (i, kg) in w.bounds.indexed) i == w.bounds.length - 1 ? s.tf('fmt.kg', [kg]) : '$kg',
+  ],
 );
 
 String _mss(int sec) => '${sec ~/ 60}:${'${sec % 60}'.padLeft(2, '0')}';
@@ -878,14 +912,18 @@ class FitnessIndexBar extends StatelessWidget {
 /// A result on its scale: the name, then the zones with the result above
 /// the mark and the borders under it.
 class _ScaleRow extends StatelessWidget {
-  const _ScaleRow({required this.label, required this.bar});
+  const _ScaleRow({required this.label, required this.bar, this.history});
 
   final String label;
   final _Bar bar;
 
+  /// What the scale opens into, by its arrow.
+  final _History? history;
+
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Padding(
+  Widget build(BuildContext context) => _Opens(
+    history: history,
+    header: (arrow) => Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 6),
       child: Row(
         children: [
@@ -898,10 +936,214 @@ class _ScaleRow extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(child: _ZoneBar(bar: bar)),
+          if (arrow != null) ...[const SizedBox(width: 8), arrow],
         ],
       ),
     ),
   );
+}
+
+/// A zone of a scale, in the units of its values.
+class _Band {
+  const _Band(this.lo, this.hi, this.color);
+
+  final double lo;
+  final double hi;
+  final Color color;
+}
+
+const _indexBands = [
+  _Band(0, 35, Palette.danger),
+  _Band(35, 55, Palette.warn),
+  _Band(55, 75, Palette.ok),
+  _Band(75, double.infinity, Palette.high),
+];
+
+List<_Band> _resultBands(List<int> b) => [
+  _Band(0, b[0].toDouble(), Palette.danger),
+  _Band(b[0].toDouble(), b[1].toDouble(), Palette.warn),
+  _Band(b[1].toDouble(), b[2].toDouble(), Palette.ok),
+  _Band(b[2].toDouble(), double.infinity, Palette.high),
+];
+
+List<_Band> _weightBands(List<int> b) => [
+  _Band(0, b[0].toDouble(), Palette.danger),
+  _Band(b[0].toDouble(), b[1].toDouble(), Palette.warn),
+  _Band(b[1].toDouble(), b[2].toDouble(), Palette.ok),
+  _Band(b[2].toDouble(), b[3].toDouble(), Palette.warn),
+  _Band(b[3].toDouble(), double.infinity, Palette.danger),
+];
+
+/// Every measurement of one scale, with its zones and how a value and a
+/// date are written.
+class _History {
+  _History(this.points, this.bands, this.format, Strings s) : dates = [for (final p in points) s.shortDate(p.at)];
+
+  final List<HistoryPoint> points;
+  final List<_Band> bands;
+  final String Function(int) format;
+  final List<String> dates;
+
+  /// A change to show: two points or more.
+  bool get shows => points.length >= 2;
+}
+
+/// A scale that, with a history, opens by its arrow into the chart of every
+/// measurement, and closes again.
+class _Opens extends StatefulWidget {
+  const _Opens({required this.header, this.history});
+
+  /// The scale, given the arrow to place, or null when there is no history.
+  final Widget Function(Widget? arrow) header;
+  final _History? history;
+
+  @override
+  State<_Opens> createState() => _OpensState();
+}
+
+class _OpensState extends State<_Opens> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final history = widget.history;
+    if (history == null || !history.shows) return MergeSemantics(child: widget.header(null));
+    final arrow = AnimatedRotation(
+      turns: _open ? .5 : 0,
+      duration: const Duration(milliseconds: 200),
+      child: const AppIcon('expand', size: 20, color: Palette.muted),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          expanded: _open,
+          child: Pressable(
+            depth: .99,
+            onTap: () => setState(() => _open = !_open),
+            child: MergeSemantics(child: widget.header(arrow)),
+          ),
+        ),
+        if (_open)
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 10),
+            child: _HistoryChart(history: history),
+          ),
+      ],
+    );
+  }
+}
+
+/// Each measurement a point at its date, time to scale, the zones as bands
+/// behind the line; the newest point filled.
+class _HistoryChart extends StatelessWidget {
+  const _HistoryChart({required this.history});
+
+  final _History history;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: 132,
+      width: double.infinity,
+      child: CustomPaint(painter: _ChartPainter(history, Directionality.of(context))),
+    ),
+  );
+}
+
+class _ChartPainter extends CustomPainter {
+  _ChartPainter(this.history, this.direction);
+
+  final _History history;
+  final TextDirection direction;
+
+  static const _padX = 18.0, _padTop = 24.0, _padBottom = 24.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pts = history.points;
+    final values = [for (final p in pts) p.value.toDouble()];
+    final lo = values.reduce(math.min), hi = values.reduce(math.max);
+    final pad = math.max((hi - lo) * .3, math.max(hi * .1, 1.0));
+    final bottom = math.max(0.0, lo - pad), top = hi + pad;
+    final innerW = size.width - 2 * _padX, innerH = size.height - _padTop - _padBottom;
+    double y(double v) => _padTop + innerH * (1 - (v - bottom) / (top - bottom));
+    final t0 = pts.first.at, t1 = pts.last.at;
+    final span = t1.difference(t0).inSeconds;
+    double x(int i) {
+      final part = span <= 0 ? i / (pts.length - 1) : pts[i].at.difference(t0).inSeconds / span;
+      return direction == TextDirection.rtl ? size.width - _padX - innerW * part : _padX + innerW * part;
+    }
+
+    Color colorOf(double v) =>
+        history.bands.firstWhere((b) => v >= b.lo && v < b.hi, orElse: () => history.bands.last).color;
+    for (final b in history.bands) {
+      final from = math.max(b.lo, bottom), to = math.min(b.hi, top);
+      if (to <= from) continue;
+      canvas.drawRect(Rect.fromLTRB(0, y(to), size.width, y(from)), Paint()..color = b.color.withValues(alpha: .13));
+    }
+    final line = Path();
+    for (var i = 0; i < pts.length; i++) {
+      i == 0 ? line.moveTo(x(i), y(values[i])) : line.lineTo(x(i), y(values[i]));
+    }
+    canvas.drawPath(
+      line,
+      Paint()
+        ..color = Palette.fg.withValues(alpha: .8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
+    void label(String text, TextStyle style, double at, double top, int i) {
+      final tp = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+      )..layout();
+      final first = i == 0, last = i == pts.length - 1;
+      // The first and the last keep inside the chart.
+      final ltr = direction == TextDirection.ltr;
+      final left = first
+          ? (ltr ? at : at - tp.width)
+          : last
+          ? (ltr ? at - tp.width : at)
+          : at - tp.width / 2;
+      tp.paint(canvas, Offset(left.clamp(0, size.width - tp.width).toDouble(), top));
+    }
+
+    // A value goes under its point where the line meets the point only from
+    // above, so it does not sit on the line, when there is room above the dates.
+    final ys = [for (final v in values) y(v)];
+    bool below(int i) =>
+        ys[i] + 20 <= size.height - _padBottom + 4 &&
+        [i - 1, i + 1].every((j) => j < 0 || j >= ys.length || ys[j] < ys[i]);
+
+    final lastX = x(pts.length - 1);
+    var shownDate = double.negativeInfinity, shownValue = double.negativeInfinity;
+    for (var i = 0; i < pts.length; i++) {
+      final px = x(i), py = y(values[i]), last = i == pts.length - 1;
+      final far = (px - lastX).abs();
+      if (last || ((px - shownValue).abs() >= 36 && far >= 36)) {
+        shownValue = px;
+        label(history.format(pts[i].value), ts(12, weight: FontWeight.w700, color: colorOf(values[i])), px, below(i) ? py + 8 : py - 26, i);
+      }
+      if (i == 0 || last || ((px - shownDate).abs() >= 58 && far >= 58)) {
+        shownDate = px;
+        label(history.dates[i], ts(11, color: Palette.muted), px, size.height - 17, i);
+      }
+      canvas.drawCircle(Offset(px, py), last ? 6 : 4, Paint()..color = last ? Palette.fg : Palette.card);
+      canvas.drawCircle(
+        Offset(px, py),
+        last ? 6 : 4,
+        Paint()
+          ..color = Palette.fg
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ChartPainter old) => old.history != history || old.direction != direction;
 }
 
 /// The zones of a scale with the value above the mark and the borders under
@@ -918,9 +1160,10 @@ class _ZoneBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = bar.shares.fold(0, (a, b) => a + b);
-    final start = bar.shares.take(bar.zone).fold(0, (a, b) => a + b);
     // The mark keeps off the very edge of its zone, so the zone stays in sight.
-    final at = (start + bar.within.clamp(.06, .94) * bar.shares[bar.zone]) / total;
+    double place(int zone, double within) =>
+        (bar.shares.take(zone).fold(0, (a, b) => a + b) + within.clamp(.06, .94) * bar.shares[zone]) / total;
+    final at = place(bar.zone, bar.within);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final color = bar.colors[bar.zone];
     return LayoutBuilder(

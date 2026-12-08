@@ -22,6 +22,7 @@ Map<String, dynamic> account({
   int position = 0,
   List<String> activity = const [],
   List<Map<String, dynamic>> tests = const [],
+  List<Map<String, dynamic>> weights = const [],
   Map<String, dynamic>? profile,
 }) => {
   'account': {'email': 'a@example.com', 'guest': false, 'google': false, 'apple': false},
@@ -42,6 +43,7 @@ Map<String, dynamic> account({
   },
   'activity': activity,
   'tests': tests,
+  'weights': weights,
   'empty': empty,
 };
 
@@ -115,6 +117,7 @@ void usedWithoutAccount(Store store) {
       takenAt: '2026-12-06T07:00:00Z',
     ),
   );
+  store.logWeight(const WeightEntry('2026-12-06', 61));
 }
 
 void main() {
@@ -152,6 +155,10 @@ void main() {
                   'takenAt': '2026-12-06T07:00:00Z',
                 },
               ],
+              weights: [
+                {'on': '2026-11-06', 'kg': 63},
+                {'on': '2026-12-06', 'kg': 61},
+              ],
             ),
       before: usedWithoutAccount,
     );
@@ -170,6 +177,9 @@ void main() {
     expect(adopt.keys, isNot(contains('voiceMode')));
     expect(adopt.keys, isNot(contains('profile')));
     expect(adopt['activity'], ['2026-12-05']);
+    expect(adopt['weights'], [
+      {'on': '2026-12-06', 'kg': 61},
+    ]);
     expect((adopt['completions'] as List).single['eventId'], 'phone-receipt-00000000000000000001');
     final programs = (adopt['programs'] as Map)['value'] as Map;
     // A row the server has not seen goes with a negative id.
@@ -184,6 +194,9 @@ void main() {
     expect(store.dirtyUnits(), isEmpty);
     expect(store.unsentCompletions(), isEmpty);
     expect(store.unsentTests(), isEmpty);
+    expect(store.unsentWeights(), isEmpty);
+    // Weights entered on the site come with the account.
+    expect([for (final w in store.weightLog()) '${w.on} ${w.kg}'], ['2026-11-06 63', '2026-12-06 61']);
     expect(sync.account?.email, 'a@example.com');
 
     // The next sync sends nothing that has not changed.

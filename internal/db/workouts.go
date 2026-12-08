@@ -126,3 +126,22 @@ func completionStreak(ctx context.Context, tx *sql.Tx, userID int64, on string) 
 	}
 	return streak, rows.Err()
 }
+
+// CycleFinishedAt says when the person finished day 30 of the cycle that
+// ends at position (a multiple of 30): the latest completion of day 30
+// started inside that cycle. ok is false when the cycle ended another way,
+// by a scheduled restart.
+func (d *DB) CycleFinishedAt(userID int64, position int) (at time.Time, ok bool, err error) {
+	var text string
+	err = d.sql.QueryRow(`SELECT completed_at FROM workout_completions
+		WHERE user_id = ? AND day = 30 AND position BETWEEN ? AND ?
+		ORDER BY rowid DESC LIMIT 1`, userID, position-30, position-1).Scan(&text)
+	if errors.Is(err, sql.ErrNoRows) {
+		return time.Time{}, false, nil
+	}
+	if err != nil {
+		return time.Time{}, false, err
+	}
+	at, err = time.Parse(time.RFC3339Nano, text)
+	return at, err == nil, err
+}
