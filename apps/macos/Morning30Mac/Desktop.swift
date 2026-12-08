@@ -41,6 +41,8 @@ final class DesktopBrowser: UIViewController, WKNavigationDelegate, WKUIDelegate
     private lazy var back = barItem("chevron.backward", label: "Back", action: #selector(goBack))
     private lazy var forward = barItem("chevron.forward", label: "Forward", action: #selector(goForward))
     private var failedURL: URL?
+    // How long a page may wait for the server's first answer before the error screen.
+    private var stall: Timer?
     private let problem = UIStackView()
     private let errorLabel = UILabel()
 
@@ -109,7 +111,18 @@ final class DesktopBrowser: UIViewController, WKNavigationDelegate, WKUIDelegate
            ["https", "http", "mailto"].contains(url.scheme ?? "") { await UIApplication.shared.open(url) }
         return .cancel
     }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { show(error) }
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        stall?.invalidate()
+        stall = Timer.scheduledTimer(withTimeInterval: 15, repeats: false) { [weak self] _ in
+            guard let self else { return }
+            var info = [String: Any]()
+            if let url = self.browser.url { info[NSURLErrorFailingURLErrorKey] = url }
+            self.browser.stopLoading()
+            self.show(URLError(.timedOut, userInfo: info))
+        }
+    }
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { stall?.invalidate() }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { stall?.invalidate(); show(error) }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { show(error) }
     private func show(_ error: Error) {
         let reason = error as NSError

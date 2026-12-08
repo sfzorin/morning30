@@ -47,13 +47,13 @@ func TestFitnessHTTPPreservesMissingMeasurements(t *testing.T) {
 	if _, ok := LatestFitnessIndex(u.ID); ok {
 		t.Fatal("unknown age produced an index")
 	}
-	if err := SaveFitnessProfile(u.ID, fitness.Profile{Age: 41, Sex: "m"}); err != nil {
+	if err := SaveFitnessProfile(u.ID, fitness.Profile{BirthYear: time.Now().Year() - 41, Sex: "m"}); err != nil {
 		t.Fatal(err)
 	}
 	if index, ok := LatestFitnessIndex(u.ID); !ok || index != 50 {
 		t.Fatalf("filling in age after all four exercises = %d, %v; want 50, true", index, ok)
 	}
-	if err := SaveFitnessProfile(u.ID, fitness.Profile{Age: 25, Sex: "m"}); err != nil {
+	if err := SaveFitnessProfile(u.ID, fitness.Profile{BirthYear: time.Now().Year() - 25, Sex: "m"}); err != nil {
 		t.Fatal(err)
 	}
 	if index, ok := LatestFitnessIndex(u.ID); !ok || index != 50 {
@@ -72,7 +72,7 @@ func TestLatestCompleteFitnessSurvivesPartialAttempts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := SaveFitnessProfile(u.ID, fitness.Profile{Age: 41, Sex: "m"}); err != nil {
+	if err := SaveFitnessProfile(u.ID, fitness.Profile{BirthYear: time.Now().Year() - 41, Sex: "m"}); err != nil {
 		t.Fatal(err)
 	}
 	partial := db.FitnessTest{PushUps: -1, Squats: 150, PlankSec: -1, PullUps: -1, Score: 100}
@@ -101,5 +101,106 @@ func TestLatestCompleteFitnessSurvivesPartialAttempts(t *testing.T) {
 	latest, previous, _, hasPrevious = LatestFitness(u.ID)
 	if !latest.HasIndex || latest.Index != 50 || !hasPrevious || previous.Index != 34 {
 		t.Fatalf("comparison included an incomplete attempt: %+v, %+v", latest, previous)
+	}
+}
+
+// The weight is counted into the index: the newest test with today's weight,
+// so the score follows the person's weight; an earlier one with the weight of
+// its own day, so "was" stays what the person saw then.
+func TestWeightCountsInTheIndex(t *testing.T) {
+	d := openAppDB(t)
+	u, err := d.CreateGuest("weight@example.test", "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	born := time.Now().Year() - 41
+	profile := func(weight int) {
+		t.Helper()
+		if err := SaveFitnessProfile(u.ID, fitness.Profile{BirthYear: born, Sex: "m", Height: 175, Weight: weight}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	test := fitness.Results{PushUps: 16, Squats: 32, PlankSec: 70, PullUps: 5} // 50 for a man of 41
+
+	profile(100) // red zone: 10 points
+	if index, saved, err := RecordFitnessTest(u.ID, test); err != nil || !saved || index == nil || *index != 40 {
+		t.Fatalf("test at 100 kg = %v, %v, %v; want 40", index, saved, err)
+	}
+	profile(84) // yellow zone: 2 points
+	latest, _, _, _ := LatestFitness(u.ID)
+	if latest.Index != 48 || latest.Level != "fair" {
+		t.Fatalf("after losing weight the index is %+v; want 48", latest)
+	}
+	profile(72) // green zone
+	if index, _ := LatestFitnessIndex(u.ID); index != 50 {
+		t.Fatalf("in the green zone the index is %d; want 50", index)
+	}
+	if plan := FitnessPlan(u.ID); plan.Level != 0 {
+		t.Fatalf("plan for 50 = %+v", plan)
+	}
+
+	// A new test at 72 kg: the earlier one keeps the 10 points of its day.
+	if index, _, _ := RecordFitnessTest(u.ID, test); index == nil || *index != 50 {
+		t.Fatalf("second test = %v; want 50", index)
+	}
+	latest, previous, _, hasPrevious := LatestFitness(u.ID)
+	if latest.Index != 50 || !hasPrevious || previous.Index != 40 {
+		t.Fatalf("latest %+v, previous %+v; want 50, was 40", latest, previous)
+	}
+
+	// Without a weight nothing is taken off.
+	profile(0)
+	if index, _ := LatestFitnessIndex(u.ID); index != 50 {
+		t.Fatalf("without a weight the index is %d; want 50", index)
+	}
+}
+
+// A test taken before the year of birth was known gets its score, and the
+// weight of the day it is scored, when the year is given.
+func TestPendingScoreKeepsTheWeight(t *testing.T) {
+	d := openAppDB(t)
+	u, err := d.CreateGuest("pending-weight@example.test", "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := SaveFitnessProfile(u.ID, fitness.Profile{Sex: "m", Height: 175, Weight: 100}); err != nil {
+		t.Fatal(err)
+	}
+	if index, saved, _ := RecordFitnessTest(u.ID, fitness.Results{PushUps: 16, Squats: 32, PlankSec: 70, PullUps: 5}); index != nil || !saved {
+		t.Fatalf("a test without a year of birth = %v, %v", index, saved)
+	}
+	if err := SaveFitnessProfile(u.ID, fitness.Profile{BirthYear: time.Now().Year() - 41, Sex: "m", Height: 175, Weight: 100}); err != nil {
+		t.Fatal(err)
+	}
+	if index, ok := LatestFitnessIndex(u.ID); !ok || index != 40 {
+		t.Fatalf("pending score = %d, %v; want 40", index, ok)
+	}
+	tests, err := d.FitnessTests(u.ID, 1)
+	if err != nil || len(tests) != 1 || tests[0].Score != 50 || tests[0].WeightPoints != 10 {
+		t.Fatalf("stored test = %+v, %v; want 50 and 10 points", tests, err)
+	}
+}
+
+// A year that makes the person younger than 3 or older than 110 is not kept.
+func TestSaveFitnessProfileDropsImpossibleBirth(t *testing.T) {
+	d := openAppDB(t)
+	u, err := d.CreateGuest("birth@example.test", "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	year := time.Now().Year()
+	for _, born := range [][2]int{{year - 1, 5}, {year - 120, 1}, {year - 30, 13}} {
+		if err := SaveFitnessProfile(u.ID, fitness.Profile{BirthYear: born[0], BirthMonth: born[1], Sex: "m"}); err != nil {
+			t.Fatal(err)
+		}
+		if p, _ := FitnessProfile(u.ID); p.BirthYear != 0 || p.BirthMonth != 0 || p.Age != 0 {
+			t.Fatalf("born %v kept as %+v", born, p)
+		}
+	}
+	if err := SaveFitnessProfile(u.ID, fitness.Profile{BirthYear: year - 8, BirthMonth: 1, Sex: "g", Child: true}); err != nil {
+		t.Fatal(err)
+	}
+	if p, _ := FitnessProfile(u.ID); p.Age != 8 || p.Months != 8*12+int(time.Now().Month())-1 || !p.Child {
+		t.Fatalf("a girl born in January %d = %+v", year-8, p)
 	}
 }

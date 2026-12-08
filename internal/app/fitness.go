@@ -7,6 +7,7 @@ import (
 	"mime"
 	"net/http"
 	"strings"
+	"time"
 
 	"morning30/internal/db"
 	"morning30/internal/fitness"
@@ -16,7 +17,8 @@ import (
 // recommend. See internal/fitness for the scoring.
 
 // FitnessProfile returns what the user told about themselves, with the figure
-// setting as the sex; ok is false when they never filled it in.
+// setting as the sex and the age counted today from the year and month of
+// birth; ok is false when they never filled it in.
 func FitnessProfile(userID int64) (fitness.Profile, bool) {
 	stored, ok, err := DB.FitnessProfile(userID)
 	if err != nil {
@@ -24,12 +26,14 @@ func FitnessProfile(userID int64) (fitness.Profile, bool) {
 	}
 	sex := DB.GetSex(userID)
 	return fitness.Profile{
-		Child: stored.Child, Sex: sex, Age: stored.Age, Height: stored.Height, Weight: stored.Weight,
+		Child: stored.Child, Sex: sex, BirthYear: stored.BirthYear, BirthMonth: stored.BirthMonth,
+		Height: stored.Height, Weight: stored.Weight,
 		Concerns: fitness.ParseConcerns(stored.Concerns),
-	}, ok
+	}.Aged(time.Now()), ok
 }
 
 // SaveFitnessProfile stores the answers and sets the figure to match them.
+// The age is not stored: it follows from the year and month of birth.
 func SaveFitnessProfile(userID int64, p fitness.Profile) error {
 	clamp := func(v, lo, hi int) int {
 		if v < lo || v > hi {
@@ -37,15 +41,19 @@ func SaveFitnessProfile(userID int64, p fitness.Profile) error {
 		}
 		return v
 	}
+	year, month := p.BirthYear, p.BirthMonth
+	if !fitness.ValidBirth(year, month, time.Now()) {
+		year, month = 0, 0
+	}
 	return DB.SaveProfileFigure(userID, FigureFor(p.Sex, p.Child), &db.FitnessProfile{
-		Age: clamp(p.Age, 3, 110), Height: clamp(p.Height, 80, 250), Weight: clamp(p.Weight, 15, 300),
+		BirthYear: year, BirthMonth: month, Height: clamp(p.Height, 80, 250), Weight: clamp(p.Weight, 15, 300),
 		Concerns: strings.Join(fitness.ParseConcerns(strings.Join(p.Concerns, ",")), ","),
 	})
 }
 
 // FitnessScore is a stored test as the screens show it.
 type FitnessScore struct {
-	Index    int
+	Index    int // the four exercises with the weight counted in
 	HasIndex bool
 	Level    string // low | fair | good | great
 	Results  fitness.Results
@@ -53,35 +61,44 @@ type FitnessScore struct {
 
 // LatestFitness returns the newest attempt and the previous complete assessment.
 // A saved attempt can have measurements and still have no index.
+//
+// The exercises are scored once, on the day of the test. The weight is not:
+// the newest attempt counts the weight in the profile today, so the index
+// follows the scale as the person's weight changes, and the previous one
+// keeps the weight of its own day, so "was" stays what the person saw then.
 func LatestFitness(userID int64) (latest, previous FitnessScore, hasLatest, hasPrevious bool) {
 	tests, err := DB.FitnessSummary(userID)
 	if err != nil || len(tests) == 0 {
 		return
 	}
 	p, _ := FitnessProfile(userID)
-	score := func(t db.FitnessTest) FitnessScore {
+	today := p.WeightPoints()
+	score := func(t db.FitnessTest, newest bool) FitnessScore {
 		s := FitnessScore{Results: fitness.Results{PushUps: t.PushUps, Squats: t.Squats, PlankSec: t.PlankSec, PullUps: t.PullUps}}
 		if !p.HasAge() || s.Results.Count() != 4 {
 			return s
 		}
-		s.Index = t.Score
+		exercises, weight := t.Score, t.WeightPoints
 		if t.Score < 0 {
 			// All four measurements were saved before the user supplied an age.
 			index, _ := fitness.Index(p, s.Results)
-			stored, err := DB.SetPendingFitnessScore(userID, t.ID, index)
+			exercises, weight, err = DB.SetPendingFitnessScore(userID, t.ID, index, today)
 			if err != nil {
 				log.Printf("fitness score %d: %v", t.ID, err)
 				return s
 			}
-			s.Index = stored
 		}
+		if newest {
+			weight = today
+		}
+		s.Index = fitness.WithWeight(exercises, weight)
 		s.HasIndex = true
 		s.Level = fitness.Level(s.Index)
 		return s
 	}
-	latest, hasLatest = score(tests[0]), true
+	latest, hasLatest = score(tests[0], true), true
 	if len(tests) > 1 {
-		previous = score(tests[1])
+		previous = score(tests[1], false)
 		hasPrevious = previous.HasIndex
 	}
 	return
@@ -105,7 +122,8 @@ func RecordFitnessTest(userID int64, r fitness.Results) (index *int, saved bool,
 	t := db.FitnessTest{PushUps: r.PushUps, Squats: r.Squats, PlankSec: r.PlankSec, PullUps: r.PullUps, Score: -1}
 	p, _ := FitnessProfile(userID)
 	if value, ok := fitness.Index(p, r); ok {
-		t.Score = value
+		t.Score, t.WeightPoints = value, p.WeightPoints()
+		value = fitness.WithWeight(value, t.WeightPoints)
 		index = &value
 	}
 	_, err = DB.AddFitnessTest(userID, t)
@@ -198,4 +216,3 @@ func FitnessTestHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = json.NewEncoder(w).Encode(map[string]*int{"index": index})
 }
-

@@ -2,6 +2,7 @@ package app
 
 import (
 	"testing"
+	"time"
 
 	"morning30/internal/db"
 )
@@ -32,15 +33,15 @@ func TestWorkoutKindRespectsProfileAndSelectedProgram(t *testing.T) {
 		kind    string
 	}{
 		{"stretch30", db.FitnessProfile{}, WorkoutNeedsAge, ""},
-		{"stretch30", db.FitnessProfile{Child: true, Age: 32}, WorkoutChildProfile, ""},
-		{"stretch30", db.FitnessProfile{Age: 18}, WorkoutEligible, "stretch"},
-		{"plank30", db.FitnessProfile{Age: 110}, WorkoutEligible, "strength"},
-		{"kids30", db.FitnessProfile{Age: 40}, WorkoutKidsProgram, ""},
+		{"stretch30", db.FitnessProfile{Child: true, BirthYear: time.Now().Year() - 32}, WorkoutChildProfile, ""},
+		{"stretch30", db.FitnessProfile{BirthYear: time.Now().Year() - 18}, WorkoutEligible, "stretch"},
+		{"plank30", db.FitnessProfile{BirthYear: time.Now().Year() - 110}, WorkoutEligible, "strength"},
+		{"kids30", db.FitnessProfile{BirthYear: time.Now().Year() - 40}, WorkoutKidsProgram, ""},
 		{"kids30", db.FitnessProfile{}, WorkoutKidsProgram, ""},
 		{"stretch30", db.FitnessProfile{Child: true}, WorkoutChildProfile, ""},
-		{"stretch30", db.FitnessProfile{Age: 17}, WorkoutChildProfile, ""},
-		{"stretch30", db.FitnessProfile{Age: 111}, WorkoutChildProfile, ""},
-		{"stretch30", db.FitnessProfile{Age: -1}, WorkoutChildProfile, ""},
+		{"stretch30", db.FitnessProfile{BirthYear: time.Now().Year() - 17}, WorkoutChildProfile, ""},
+		{"stretch30", db.FitnessProfile{BirthYear: time.Now().Year() - 111}, WorkoutChildProfile, ""},
+		{"stretch30", db.FitnessProfile{BirthYear: time.Now().Year() + 1}, WorkoutChildProfile, ""},
 	} {
 		if err := SelectReady(user.ID, row.program, "en"); err != nil {
 			t.Fatal(err)

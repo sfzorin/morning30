@@ -2,6 +2,7 @@ package fitness
 
 import (
 	"testing"
+	"time"
 
 	"morning30/internal/content"
 )
@@ -92,5 +93,122 @@ func TestParseConcerns(t *testing.T) {
 	got := ParseConcerns("feet, back,unknown")
 	if len(got) != 2 || got[0] != Back || got[1] != Feet {
 		t.Fatalf("ParseConcerns = %v", got)
+	}
+}
+
+func TestAgeFromBirth(t *testing.T) {
+	day := func(y int, m time.Month) time.Time { return time.Date(y, m, 15, 12, 0, 0, 0, time.UTC) }
+	for _, c := range []struct {
+		year, month   int
+		now           time.Time
+		years, months int
+	}{
+		{1984, 9, day(2026, time.December), 42, 507},
+		{1984, 9, day(2026, time.August), 41, 503},
+		{1984, 9, day(2026, time.September), 42, 504},
+		{2018, 8, day(2026, time.December), 8, 100},
+		// No month: the age is the difference of the years, the months count from mid-year.
+		{1984, 0, day(2026, time.January), 42, 499},
+		{1984, 0, day(2026, time.December), 42, 510},
+		{0, 0, day(2026, time.December), 0, 0},
+		{0, 5, day(2026, time.December), 0, 0},
+		{2027, 1, day(2026, time.December), 0, 0},
+	} {
+		years, months := Age(c.year, c.month, c.now)
+		if years != c.years || months != c.months {
+			t.Errorf("Age(%d, %d, %s) = %d years, %d months; want %d, %d", c.year, c.month, c.now.Format("2006-01"), years, months, c.years, c.months)
+		}
+	}
+	now := day(2026, time.December)
+	for _, c := range []struct {
+		year, month int
+		ok          bool
+	}{{0, 0, true}, {0, 3, true}, {0, 13, false}, {2023, 0, true}, {2023, 12, true}, {2024, 1, false}, {1916, 1, true}, {1915, 1, false}, {1984, 13, false}, {1984, -1, false}} {
+		if ValidBirth(c.year, c.month, now) != c.ok {
+			t.Errorf("ValidBirth(%d, %d) = %v, want %v", c.year, c.month, !c.ok, c.ok)
+		}
+	}
+}
+
+func TestWeightScale(t *testing.T) {
+	adult := func(weight int) Profile { return Profile{Sex: "m", Age: 42, Months: 507, Height: 175, Weight: weight} }
+	for _, c := range []struct {
+		name   string
+		p      Profile
+		zone   int
+		points int
+		bounds [4]int
+	}{
+		{"adult, green", adult(72), ZoneGreen, 0, [4]int{49, 57, 77, 92}},
+		{"adult, yellow above", adult(84), ZoneYellowHigh, 2, [4]int{49, 57, 77, 92}},
+		{"adult, red above", adult(100), ZoneRedHigh, 10, [4]int{49, 57, 77, 92}},
+		{"adult, far above", adult(140), ZoneRedHigh, 20, [4]int{49, 57, 77, 92}},
+		{"adult, yellow below", adult(52), ZoneYellowLow, 3, [4]int{49, 57, 77, 92}},
+		{"adult, red below", adult(44), ZoneRedLow, 12, [4]int{49, 57, 77, 92}},
+		{"adult, far below", adult(30), ZoneRedLow, 20, [4]int{49, 57, 77, 92}},
+		// An adult without a month of birth, or with only an age, is judged the same.
+		{"adult by age alone", Profile{Sex: "f", Age: 30, Height: 175, Weight: 84}, ZoneYellowHigh, 2, [4]int{49, 57, 77, 92}},
+		// A girl of 8 years 4 months: the WHO table for month 100.
+		{"girl, yellow above", Profile{Child: true, Sex: "g", Age: 8, Months: 100, Height: 130, Weight: 33}, ZoneYellowHigh, 3, [4]int{20, 22, 30, 35}},
+		{"girl, green", Profile{Child: true, Sex: "g", Age: 8, Months: 100, Height: 130, Weight: 27}, ZoneGreen, 0, [4]int{20, 22, 30, 35}},
+		// A boy of the same age and size is judged by the boys' table.
+		{"boy, yellow above", Profile{Child: true, Sex: "b", Age: 8, Months: 100, Height: 130, Weight: 33}, ZoneYellowHigh, 4, [4]int{21, 23, 30, 34}},
+		// Under five the overweight border is +2 SD, so the same BMI is green.
+		{"girl of four", Profile{Child: true, Sex: "g", Age: 4, Months: 54, Height: 104, Weight: 19}, ZoneGreen, 0, [4]int{13, 14, 20, 23}},
+		// Nineteen and one month is the first adult month.
+		{"last child month", Profile{Sex: "m", Age: 19, Months: 228, Height: 175, Weight: 78}, ZoneYellowHigh, 0, [4]int{49, 54, 78, 91}},
+		{"first adult month", Profile{Sex: "m", Age: 19, Months: 229, Height: 175, Weight: 78}, ZoneYellowHigh, 0, [4]int{49, 57, 77, 92}},
+	} {
+		w, ok := c.p.WeightScale()
+		if !ok || w.Zone != c.zone || w.Points != c.points || w.Bounds != c.bounds || w.Kg != c.p.Weight || w.Within < 0 || w.Within > 1 {
+			t.Errorf("%s: %+v, %v; want zone %d, %d points, borders %v", c.name, w, ok, c.zone, c.points, c.bounds)
+		}
+		if c.p.WeightPoints() != c.points {
+			t.Errorf("%s: WeightPoints = %d, want %d", c.name, c.p.WeightPoints(), c.points)
+		}
+	}
+	for name, p := range map[string]Profile{
+		"no age":    {Sex: "m", Height: 175, Weight: 100},
+		"no height": {Sex: "m", Age: 42, Weight: 100},
+		"no weight": {Sex: "m", Age: 42, Height: 175},
+	} {
+		if w, ok := p.WeightScale(); ok || p.WeightPoints() != 0 {
+			t.Errorf("%s: judged as %+v", name, w)
+		}
+	}
+	// The lighter end of a zone is 0, the heavier end is 1.
+	if w, _ := adult(57).WeightScale(); w.Zone != ZoneGreen || w.Within > 0.05 {
+		t.Errorf("the light end of green: %+v", w)
+	}
+	if w, _ := adult(140).WeightScale(); w.Within != 1 {
+		t.Errorf("deep in red above: %+v", w)
+	}
+	if w, _ := adult(30).WeightScale(); w.Within != 0 {
+		t.Errorf("deep in red below: %+v", w)
+	}
+	if WithWeight(49, 10) != 39 || WithWeight(5, 20) != 0 || WithWeight(49, 0) != 49 {
+		t.Error("WithWeight lowers the index and stops at zero")
+	}
+}
+
+// The weight tables grow with age without gaps or jumps inside one WHO reference.
+func TestWHOTables(t *testing.T) {
+	for name, table := range map[string][][4]float64{"boys": whoBoys[:], "girls": whoGirls[:]} {
+		if len(table) != whoLastMonth-whoFirstMonth+1 {
+			t.Fatalf("%s: %d rows", name, len(table))
+		}
+		for i, row := range table {
+			if !(row[0] < row[1] && row[1] < row[2] && row[2] < row[3]) || row[0] < 10 || row[3] > 37 {
+				t.Errorf("%s, month %d: %v", name, i+whoFirstMonth, row)
+			}
+			// Month 61 switches from the standards for under-fives to the 5-19 reference.
+			if i > 0 && i+whoFirstMonth != 61 {
+				for k := range row {
+					if d := row[k] - table[i-1][k]; d > 0.25 || d < -0.25 {
+						t.Errorf("%s, month %d, border %d jumps by %.3f", name, i+whoFirstMonth, k, d)
+					}
+				}
+			}
+		}
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/doors-dev/doors"
 	"morning30/internal/app"
@@ -52,7 +53,7 @@ func TestCoachShowsHowToOpenChat(t *testing.T) {
 		}
 	}
 	check("coach.age_prompt")
-	if err := database.SetMissingFitnessAge(guest.ID, 18); err != nil {
+	if err := database.SetMissingBirthYear(guest.ID, time.Now().Year()-18); err != nil {
 		t.Fatal(err)
 	}
 	check("coach.allow")
@@ -60,7 +61,7 @@ func TestCoachShowsHowToOpenChat(t *testing.T) {
 		t.Fatal(err)
 	}
 	check("coach.parent_open")
-	if err := database.SaveFitnessProfile(guest.ID, db.FitnessProfile{Age: 17}); err != nil {
+	if err := database.SaveFitnessProfile(guest.ID, db.FitnessProfile{BirthYear: time.Now().Year() - 17}); err != nil {
 		t.Fatal(err)
 	}
 	check("coach.parent_open")
@@ -69,7 +70,7 @@ func TestCoachShowsHowToOpenChat(t *testing.T) {
 	if err := app.SelectReady(guest.ID, "demo", "ru"); err != nil {
 		t.Fatal(err)
 	}
-	if err := database.SaveFitnessProfile(guest.ID, db.FitnessProfile{Age: 18}); err != nil {
+	if err := database.SaveFitnessProfile(guest.ID, db.FitnessProfile{BirthYear: time.Now().Year() - 18}); err != nil {
 		t.Fatal(err)
 	}
 	check("coach.off")
@@ -90,7 +91,7 @@ func TestCoachAsksForSharingPermissionOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := database.SetMissingFitnessAge(guest.ID, 30); err != nil {
+	if err := database.SetMissingBirthYear(guest.ID, time.Now().Year()-30); err != nil {
 		t.Fatal(err)
 	}
 	sess := app.SessionFromUser(guest)

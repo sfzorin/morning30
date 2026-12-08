@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"morning30/internal/app"
 	"morning30/internal/content"
@@ -28,7 +29,7 @@ func setup(t *testing.T) int64 {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := d.SaveFitnessProfile(u.ID, db.FitnessProfile{Age: 30}); err != nil {
+	if err := d.SaveFitnessProfile(u.ID, db.FitnessProfile{BirthYear: time.Now().Year() - 30}); err != nil {
 		t.Fatal(err)
 	}
 	return u.ID

@@ -1,6 +1,11 @@
 package app
 
-import "morning30/internal/content"
+import (
+	"time"
+
+	"morning30/internal/content"
+	"morning30/internal/fitness"
+)
 
 // WorkoutEligibility describes access to features restricted to adult workouts.
 type WorkoutEligibility int
@@ -17,9 +22,13 @@ func workoutEligibility(userID int64) (WorkoutEligibility, string) {
 	if DB == nil {
 		return WorkoutUnavailable, ""
 	}
-	source, child, age, err := DB.WorkoutAudience(userID)
+	source, child, birthYear, birthMonth, err := DB.WorkoutAudience(userID)
 	if err != nil {
 		return WorkoutUnavailable, ""
+	}
+	age, _ := fitness.Age(birthYear, birthMonth, time.Now())
+	if birthYear != 0 && age == 0 {
+		age = -1 // a year of birth that gives no age is not an adult's
 	}
 	if child || (age != 0 && (age < 18 || age > 110)) {
 		return WorkoutChildProfile, ""

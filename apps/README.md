@@ -16,11 +16,26 @@ Shared with the site:
   (workouts shorter than a minute are skipped), which writes it to Apple Health
   or Health Connect. The apps only write workouts and never read health data.
 
+## The phone app (`apps/flutter`) — in progress
+
+The apps below open the site, so they need the network and the browser to
+start. `apps/flutter` is their replacement: one Flutter app that keeps the
+programs, exercises, pictures and the user's progress on the phone and runs a
+workout with no network. It is built screen by screen to look exactly like
+the site; until it covers everything, the apps below stay in the stores.
+
+Its content is not written by hand: `./dev.sh app-content` exports it from
+the server's Go code (`cmd/appcontent`), and the app's tests compare the
+sessions it builds with the server's. See `apps/flutter/README.md`.
+
 ## Android (`apps/android`)
 
 A Trusted Web Activity (Chrome full screen) plus a small native part:
 
-- `LauncherActivity` opens the site with `?app=android#reminder=HH:MM`;
+- `LauncherActivity` opens the site with `?app=android#reminder=HH:MM`. If Chrome
+  does not answer within 8 seconds (it is being updated or has hung), the launch
+  is tried again, and after 8 more seconds the site opens in a Chrome tab, so
+  the logo never stays on screen for good;
 - `ReminderActivity` receives the time from the site
   (`intent://reminder?…#Intent;scheme=morning30;…`) and shows a native
   confirmation before setting or disabling the alarm. Enabling also requires

@@ -24,7 +24,7 @@ func TestDeleteUserRemovesAllData(t *testing.T) {
 		if _, err := d.AddSelected(id, "plank30", "Plank", `{"days":[]}`, 3); err != nil {
 			t.Fatal(err)
 		}
-		if err := d.SaveFitnessProfile(id, FitnessProfile{Age: 40, Height: 180, Weight: 80, Concerns: "back"}); err != nil {
+		if err := d.SaveFitnessProfile(id, FitnessProfile{BirthYear: 1986, Height: 180, Weight: 80, Concerns: "back"}); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := d.AddFitnessTest(id, FitnessTest{PushUps: 10, Squats: 30, PlankSec: 60, PullUps: -1, Score: 45}); err != nil {

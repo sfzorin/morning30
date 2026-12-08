@@ -284,12 +284,21 @@ DROP TABLE IF EXISTS progress;
 		`ALTER TABLE selected_programs ADD COLUMN rest_warmup INTEGER`,
 		`ALTER TABLE selected_programs ADD COLUMN rest_main INTEGER`,
 		`ALTER TABLE selected_programs ADD COLUMN rest_cooldown INTEGER`,
+		`ALTER TABLE fitness_profiles ADD COLUMN birth_year INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE fitness_profiles ADD COLUMN birth_month INTEGER NOT NULL DEFAULT 0`, // 1..12, 0 = not given
+		`ALTER TABLE fitness_tests ADD COLUMN weight_points INTEGER NOT NULL DEFAULT 0`,  // taken off the index for the weight that day
 	} {
 		if _, err := d.sql.Exec(alter); err != nil {
 			if !strings.Contains(err.Error(), "duplicate column") {
 				return err
 			}
 		}
+	}
+	// Profiles used to hold an age; they hold the year of birth now, so the
+	// age grows by itself. The month stays unknown until the person gives it.
+	if _, err := d.sql.Exec(`UPDATE fitness_profiles SET birth_year = CAST(strftime('%Y', 'now') AS INTEGER) - age
+		WHERE age > 0 AND birth_year = 0`); err != nil {
+		return err
 	}
 	// Install after migrating the is_guest column on older databases. Both
 	// password and Google registration issue a fresh session after promotion.
@@ -301,5 +310,5 @@ DROP TABLE IF EXISTS progress;
 	// Per-user API tokens were removed: forget any issued ones.
 	_, _ = d.sql.Exec(`DROP INDEX IF EXISTS idx_users_mcp_token`)
 	_, _ = d.sql.Exec(`UPDATE users SET mcp_token_hash = '' WHERE mcp_token_hash != ''`)
-	return nil
+	return d.migrateAppSync()
 }

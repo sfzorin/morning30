@@ -172,7 +172,8 @@ func (c coachPage) saveAge(problem doors.Source[string]) func(context.Context, d
 			problem.Update(ctx, "coach.age_invalid")
 			return false
 		}
-		if err := app.DB.SetMissingFitnessAge(c.sess.UserID, age); err != nil {
+		// The profile keeps the year of birth, so the age grows by itself.
+		if err := app.DB.SetMissingBirthYear(c.sess.UserID, time.Now().Year()-age); err != nil {
 			log.Printf("coach age: %v", err)
 			problem.Update(ctx, "settings.save_failed")
 			return false

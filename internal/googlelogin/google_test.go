@@ -387,3 +387,69 @@ func TestGoogleIOSSystemBrowserHandoff(t *testing.T) {
 	s.h.iosFinish(appResult, app.request(true, dest.Query()))
 	s.signedIn(appResult, "/", u.ID)
 }
+
+// The phone app keeps its session as a bearer token. Its sign-in finishes
+// with a token in JSON, and on Android the code goes back to the app by its
+// package, so another app claiming the scheme cannot take it.
+func TestGoogleInThePhoneApp(t *testing.T) {
+	for _, platform := range []string{"app", "app-android"} {
+		s := newGoogleTestServer(t)
+		start := httptest.NewRequest(http.MethodGet, "https://morning30.com/auth/google/start", nil)
+		start.Header.Set("User-Agent", "Dart/3.10 (dart:io)")
+		start.Header.Set("X-Morning30-Auth", platform)
+		rec := httptest.NewRecorder()
+		s.h.start(rec, start)
+		var data map[string]string
+		if err := json.Unmarshal(rec.Body.Bytes(), &data); err != nil || rec.Code != http.StatusOK {
+			t.Fatalf("%s start = %d, %v", platform, rec.Code, err)
+		}
+		authorization, _ := url.Parse(data["authorization_url"])
+		state := authorization.Query().Get("state")
+		s.issued++
+		code := "test-code-" + strconv.Itoa(s.issued)
+		s.grants[code] = &testGrant{
+			challenge: authorization.Query().Get("code_challenge"),
+			claims: map[string]any{
+				"iss": issuer, "aud": "test-client", "sub": "subject-app", "exp": time.Now().Add(time.Hour).Unix(),
+				"iat": time.Now().Unix(), "nonce": authorization.Query().Get("nonce"), "email": "app@example.com", "email_verified": true,
+			},
+		}
+		flow := browserFlow{cookie: responseCookie(rec, flowCookie), state: state, code: code}
+
+		relay := s.finishWeb(browserFlow{state: state, code: code})
+		location := relay.Header().Get("Location")
+		want := "morning30-auth://callback?"
+		if platform == "app-android" {
+			want = "intent://callback?"
+			if !strings.HasSuffix(location, "#Intent;scheme=morning30-auth;package=com.morning30.app;end") {
+				t.Fatalf("android relay = %q", location)
+			}
+		}
+		if !strings.HasPrefix(location, want) {
+			t.Fatalf("%s relay = %q", platform, location)
+		}
+		back, _ := url.Parse(strings.Replace(strings.Split(location, "#")[0], "intent://", "morning30-auth://", 1))
+
+		finish := flow.request(true, back.Query())
+		finish.Header.Set("X-Morning30-Auth", platform)
+		done := httptest.NewRecorder()
+		s.h.iosFinish(done, finish)
+		var token map[string]string
+		if err := json.Unmarshal(done.Body.Bytes(), &token); err != nil || done.Code != http.StatusOK || token["token"] == "" {
+			t.Fatalf("%s finish = %d %s", platform, done.Code, done.Body)
+		}
+		if u, ok, _ := s.h.db.SessionUser(token["token"]); !ok || u.Email != "app@example.com" || u.IsGuest {
+			t.Fatalf("%s session = %+v", platform, u)
+		}
+		if responseCookie(done, "session") != nil {
+			t.Fatal("the app was given a browser cookie")
+		}
+
+		// A failure reaches the app as a message key, not a page.
+		again := httptest.NewRecorder()
+		s.h.iosFinish(again, finish)
+		if again.Code < 400 || !strings.Contains(again.Body.String(), `"error":"auth.google_retry"`) {
+			t.Fatalf("%s repeat = %d %s", platform, again.Code, again.Body)
+		}
+	}
+}

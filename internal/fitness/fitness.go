@@ -7,11 +7,16 @@
 // average of the four results. The reference values are rounded
 // figures from common fitness-test tables; they set a starting load, they are
 // not a medical assessment.
+//
+// Weight outside the healthy range lowers the index: the WHO body-mass-index
+// zones for adults, and the WHO BMI-for-age tables by month for children
+// (who_bmi.go). See Profile.WeightScale.
 package fitness
 
 import (
 	"math"
 	"strings"
+	"time"
 )
 
 // Concerns a person can mark on the "About you" screen.
@@ -27,12 +32,59 @@ var Concerns = []string{Back, Knees, Pressure, Feet}
 
 // Profile is what the person tells about themselves.
 type Profile struct {
-	Child    bool     // the program is for a child
-	Sex      string   // m | f | b | g (as the figure setting)
-	Age      int      // years, 0 = not given
-	Height   int      // centimetres, 0 = not given
-	Weight   int      // kilograms, 0 = not given
-	Concerns []string // subset of Concerns
+	Child      bool     // the program is for a child
+	Sex        string   // m | f | b | g (as the figure setting)
+	BirthYear  int      // 0 = not given
+	BirthMonth int      // 1..12, 0 = not given
+	Age        int      // whole years today, 0 = not known; see Aged
+	Months     int      // the age in months, for the WHO tables; 0 = not known
+	Height     int      // centimetres, 0 = not given
+	Weight     int      // kilograms, 0 = not given
+	Concerns   []string // subset of Concerns
+}
+
+// The ages a profile accepts, in whole years.
+const (
+	MinAge = 3
+	MaxAge = 110
+)
+
+// Age turns a year and month of birth into the age on a day: whole years and
+// months. Without a month the person counts as born in the middle of the
+// year for the months, and keeps the plain difference of years as the age,
+// so an age entered before birth dates were asked for stays what it was.
+func Age(birthYear, birthMonth int, now time.Time) (years, months int) {
+	if birthYear <= 0 {
+		return 0, 0
+	}
+	years = now.Year() - birthYear
+	if birthMonth < 1 || birthMonth > 12 {
+		months = years*12 + int(now.Month()) - 6
+	} else {
+		months = years*12 + int(now.Month()) - birthMonth
+		years = months / 12
+	}
+	if years < 0 || months < 0 {
+		return 0, 0
+	}
+	return years, months
+}
+
+// Aged returns the profile with its age counted on the given day.
+func (p Profile) Aged(now time.Time) Profile {
+	p.Age, p.Months = Age(p.BirthYear, p.BirthMonth, now)
+	return p
+}
+
+// ValidBirth reports whether a year and month of birth can be stored: a
+// month of 1..12 or none, and a year that makes the person MinAge..MaxAge or
+// none (the month may be typed first).
+func ValidBirth(year, month int, now time.Time) bool {
+	if month < 0 || month > 12 {
+		return false
+	}
+	age := now.Year() - year
+	return year == 0 || (age >= MinAge && age <= MaxAge)
 }
 
 // Has reports whether the profile marks concern c.
@@ -49,7 +101,7 @@ func (p Profile) Has(c string) bool {
 func (p Profile) Female() bool { return p.Sex == "f" || p.Sex == "g" }
 
 // HasAge reports whether the profile contains a usable age.
-func (p Profile) HasAge() bool { return p.Age >= 3 && p.Age <= 110 }
+func (p Profile) HasAge() bool { return p.Age >= MinAge && p.Age <= MaxAge }
 
 // Results of one test. A negative value means the test was skipped.
 type Results struct {
@@ -168,12 +220,106 @@ func Level(index int) string {
 
 // BMI returns the body-mass index, or 0 when height or weight is missing.
 func (p Profile) BMI() float64 {
-	if p.Height < 100 || p.Weight < 15 {
+	if p.Height < 80 || p.Weight < 15 {
 		return 0
 	}
 	h := float64(p.Height) / 100
 	return float64(p.Weight) / (h * h)
 }
+
+// The weight zones, from too light to too heavy.
+const (
+	ZoneRedLow = iota - 2
+	ZoneYellowLow
+	ZoneGreen
+	ZoneYellowHigh
+	ZoneRedHigh
+)
+
+// Weight is where a person's weight stands among the WHO zones.
+type Weight struct {
+	Kg     int
+	Zone   int     // ZoneRedLow .. ZoneRedHigh
+	Bounds [4]int  // kilograms at the four borders between the zones, for the person's height
+	Within float64 // 0..1 through the zone, from its lighter end
+	Points int     // what the weight takes off the index
+}
+
+// The adult zone borders (WHO): severe thinness, underweight, overweight, obesity.
+var adultBMI = [4]float64{16, 18.5, 25, 30}
+
+const (
+	yellowPoints = 5.0  // lost by the far end of a yellow zone
+	redPoints    = 15.0 // lost on top of that deep in a red zone
+	// A red zone is drawn, and costs more, up to this many widths of the
+	// yellow zone next to it.
+	redReach = 1.5
+)
+
+// zoneBorders returns the BMI at the borders between the weight zones for
+// the person's age and sex.
+func (p Profile) zoneBorders() ([4]float64, bool) {
+	if !p.HasAge() {
+		return [4]float64{}, false
+	}
+	months := p.Months
+	if months == 0 {
+		months = p.Age*12 + 6
+	}
+	months = max(months, whoFirstMonth)
+	if months > whoLastMonth {
+		return adultBMI, true
+	}
+	if p.Female() {
+		return whoGirls[months-whoFirstMonth], true
+	}
+	return whoBoys[months-whoFirstMonth], true
+}
+
+// WeightScale places the person's weight among the zones. ok is false while
+// the age, the height or the weight is not known.
+func (p Profile) WeightScale() (w Weight, ok bool) {
+	bmi := p.BMI()
+	b, known := p.zoneBorders()
+	if bmi == 0 || !known {
+		return Weight{}, false
+	}
+	h := float64(p.Height) / 100
+	w.Kg = p.Weight
+	for i, border := range b {
+		w.Bounds[i] = int(math.Round(border * h * h))
+	}
+	unit := func(v float64) float64 { return math.Max(0, math.Min(1, v)) }
+	points := 0.0
+	switch {
+	case bmi < b[0]:
+		depth := unit((b[0] - bmi) / (redReach * (b[1] - b[0])))
+		w.Zone, w.Within, points = ZoneRedLow, 1-depth, yellowPoints+redPoints*depth
+	case bmi < b[1]:
+		w.Zone, w.Within = ZoneYellowLow, (bmi-b[0])/(b[1]-b[0])
+		points = yellowPoints * (1 - w.Within)
+	case bmi < b[2]:
+		w.Zone, w.Within = ZoneGreen, (bmi-b[1])/(b[2]-b[1])
+	case bmi < b[3]:
+		w.Zone, w.Within = ZoneYellowHigh, (bmi-b[2])/(b[3]-b[2])
+		points = yellowPoints * w.Within
+	default:
+		depth := unit((bmi - b[3]) / (redReach * (b[3] - b[2])))
+		w.Zone, w.Within, points = ZoneRedHigh, depth, yellowPoints+redPoints*depth
+	}
+	w.Points = int(math.Round(points))
+	return w, true
+}
+
+// WeightPoints is what the person's weight takes off the index: nothing in
+// the green zone or while the weight cannot be judged.
+func (p Profile) WeightPoints() int {
+	w, _ := p.WeightScale()
+	return w.Points
+}
+
+// WithWeight lowers an index of the four exercises by the weight's points.
+func WithWeight(index, points int) int { return max(0, index-points) }
 
 // Plan is where the program starts.
 type Plan struct {
@@ -182,8 +328,9 @@ type Plan struct {
 	Rounds  int    // rounds of the main part
 }
 
-// Recommend picks the program and its starting load. hasIndex is false when
-// the person skipped the test: the load then stays at the defaults.
+// Recommend picks the program and its starting load from the index with the
+// weight counted in. hasIndex is false when the person skipped the test: the
+// load then stays at the defaults.
 func Recommend(p Profile, index int, hasIndex bool) Plan {
 	plan := Plan{Program: program(p), Level: 0, Rounds: 2}
 	if hasIndex {
@@ -246,4 +393,34 @@ func ParseConcerns(s string) []string {
 		}
 	}
 	return out
+}
+
+// Tables are the reference values this package scores with, for the phone
+// app, which carries a copy and must score the same.
+type Tables struct {
+	Men      [][4]float64 `json:"men"` // push-ups, squats, plank seconds, pull-ups; by adult age band
+	Women    [][4]float64 `json:"women"`
+	Boys     [][4]float64 `json:"boys"` // by child age band
+	Girls    [][4]float64 `json:"girls"`
+	WHOBoys  [][4]float64 `json:"whoBoys"` // weight-zone borders by month of age, from WHOFirst
+	WHOGirls [][4]float64 `json:"whoGirls"`
+	WHOFirst int          `json:"whoFirst"`
+	AdultBMI [4]float64   `json:"adultBmi"`
+	Max      [4]int       `json:"max"` // the highest result of each exercise
+}
+
+// ExportTables returns the reference values.
+func ExportTables() Tables {
+	rows := func(norms []norm) [][4]float64 {
+		out := make([][4]float64, len(norms))
+		for i, n := range norms {
+			out[i] = [4]float64{n.push, n.squat, n.plank, n.pull}
+		}
+		return out
+	}
+	return Tables{
+		Men: rows(menNorms), Women: rows(womenNorms), Boys: rows(boyNorms), Girls: rows(girlNorms),
+		WHOBoys: whoBoys[:], WHOGirls: whoGirls[:], WHOFirst: whoFirstMonth, AdultBMI: adultBMI,
+		Max: [4]int{MaxPushUps, MaxSquats, MaxPlankSec, MaxPullUps},
+	}
 }

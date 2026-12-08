@@ -18,6 +18,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private lazy var appleSignIn = AppleSignIn(webView: webView, origin: Self.startURL)
     private var urlObservation: NSKeyValueObservation?
     private let offline = OfflineView()
+    /// How long a page may wait for the server's first answer. Without a limit a
+    /// stalled connection leaves an empty screen for a minute or more.
+    private static let loadTimeout: TimeInterval = 15
+    private var loadWatchdog: Timer?
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -137,10 +141,34 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         return nil
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        loadWatchdog?.invalidate()
+        loadWatchdog = Timer.scheduledTimer(withTimeInterval: Self.loadTimeout, repeats: false) { [weak self] _ in
+            guard let self else { return }
+            // No answer in time: stop waiting and offer to try again.
+            self.webView.stopLoading()
+            self.offline.isHidden = false
+        }
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        loadWatchdog?.invalidate()
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        let code = (error as NSError).code
-        if [NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorTimedOut,
-            NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost].contains(code) {
+        loadWatchdog?.invalidate()
+        showOffline(after: error)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        showOffline(after: error)
+    }
+
+    /// Any network failure gets the retry screen. A navigation the app itself
+    /// cancelled (sign-in, links that open outside) is not a failure.
+    private func showOffline(after error: Error) {
+        let reason = error as NSError
+        if reason.domain == NSURLErrorDomain, reason.code != NSURLErrorCancelled {
             offline.isHidden = false
         }
     }

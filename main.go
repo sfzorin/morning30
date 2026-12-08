@@ -13,6 +13,7 @@ import (
 
 	"morning30/assets"
 	"morning30/internal/app"
+	"morning30/internal/appapi"
 	"morning30/internal/applelogin"
 	"morning30/internal/auth"
 	"morning30/internal/db"
@@ -172,6 +173,7 @@ func main() {
 	mux.Handle("GET /poses/{id}", http.HandlerFunc(app.ServePose))
 	mux.HandleFunc("/api/workouts/complete", app.CompleteWorkoutHTTP)
 	mux.HandleFunc("/api/fitness/test", app.FitnessTestHTTP)
+	appapi.Register(mux, database)
 
 	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Vary", "User-Agent")

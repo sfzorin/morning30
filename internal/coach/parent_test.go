@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"morning30/internal/app"
 	"morning30/internal/content"
@@ -21,7 +22,7 @@ func TestParentModeAudienceAndStaleEdits(t *testing.T) {
 	if ParentContext(app.WorkoutAccess(uid)) {
 		t.Fatal("adult program should use ordinary coach")
 	}
-	if err := app.DB.SaveFitnessProfile(uid, db.FitnessProfile{Age: 10, Child: true}); err != nil {
+	if err := app.DB.SaveFitnessProfile(uid, db.FitnessProfile{BirthYear: time.Now().Year() - 10, Child: true}); err != nil {
 		t.Fatal(err)
 	}
 	if !ParentContext(app.WorkoutAccess(uid)) {
@@ -37,7 +38,7 @@ func TestParentModeAudienceAndStaleEdits(t *testing.T) {
 	if err != nil || len(w.Items) == 0 {
 		t.Fatalf("child profile on kids course: %v", err)
 	}
-	if err := app.DB.SaveFitnessProfile(uid, db.FitnessProfile{Age: 35}); err != nil {
+	if err := app.DB.SaveFitnessProfile(uid, db.FitnessProfile{BirthYear: time.Now().Year() - 35}); err != nil {
 		t.Fatal(err)
 	}
 	if !ParentContext(app.WorkoutAccess(uid)) || app.AdultWorkout(uid) {
@@ -104,7 +105,7 @@ func TestParentCatalogRequestContainsOnlyPublicOptions(t *testing.T) {
 	if err := app.SelectReady(uid, "kids30", "ru"); err != nil {
 		t.Fatal(err)
 	}
-	if err := app.DB.SaveFitnessProfile(uid, db.FitnessProfile{Age: 9, Child: true, Concerns: "PRIVATE_CHILD_CONCERN"}); err != nil {
+	if err := app.DB.SaveFitnessProfile(uid, db.FitnessProfile{BirthYear: time.Now().Year() - 9, Child: true, Concerns: "PRIVATE_CHILD_CONCERN"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := app.RenameProgram(uid, "PRIVATE_FAMILY_TITLE"); err != nil {

@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"strings"
 
 	"morning30/assets"
 	"morning30/internal/catalog"
@@ -131,4 +132,38 @@ func artFileURL(files fs.FS, name string) string {
 		return ""
 	}
 	return "/static/" + name + "?v=" + hex.EncodeToString(hash.Sum(nil)[:8])
+}
+
+// ArtFile names the picture files of one figure of an exercise, as paths
+// inside the static assets.
+type ArtFile struct {
+	Still  string `json:"still"`
+	Strip  string `json:"strip,omitempty"` // horizontal strip of square frames
+	Frames int    `json:"frames,omitempty"`
+	Kind   string `json:"kind,omitempty"`
+}
+
+// ExerciseArtFiles lists the pictures of every built-in exercise by figure,
+// shared pictures included, for the phone apps, which carry the files inside.
+func ExerciseArtFiles() map[string]map[string]ArtFile {
+	file := func(url string) string {
+		url = strings.TrimPrefix(url, "/static/")
+		if i := strings.IndexByte(url, '?'); i >= 0 {
+			url = url[:i]
+		}
+		return url
+	}
+	out := make(map[string]map[string]ArtFile, len(exerciseArtwork))
+	for id, figures := range exerciseArtwork {
+		files := make(map[string]ArtFile, len(figures))
+		for sex, figure := range figures {
+			f := ArtFile{Still: file(figure.still)}
+			if figure.demo != nil {
+				f.Strip, f.Frames, f.Kind = file(figure.demo.Src), figure.demo.Frames, figure.demo.Kind
+			}
+			files[sex] = f
+		}
+		out[id] = files
+	}
+	return out
 }

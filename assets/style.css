@@ -1135,12 +1135,18 @@ body:has(.player) {
 .profile-card .figure-grid { margin: 0; }
 .profile-card .figure-option, .profile-card .figure-choice { height: 100%; }
 .profile-card .fit-form { display: grid; gap: 16px; }
-.fit-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; }
+/* The year and the month of birth share one caption; with height and weight they make one row. */
+.fit-nums { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 8px; }
+.fit-born { grid-column: span 2; }
+.fit-born > div { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 8px; }
+.fit-born legend { padding: 0; }
 .fit-nums .text-input { width: 100%; min-width: 0; margin: 0; min-height: 44px; }
 .fit-form .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .fit-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); cursor: pointer; }
 .fit-chip input:checked + span { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 340px) {
+  .fit-nums { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+  .fit-nums > label { grid-column: span 1; }
   .profile-card .figure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-card .figure-art { aspect-ratio: 3 / 2; }
 }
@@ -1195,6 +1201,21 @@ body:has(.player) {
 .fit-of { color: var(--muted); }
 .fit-level { color: var(--accent); font-weight: 700; margin: 4px 0 16px; }
 .fit-res { color: var(--fg); }
+/* The weight among the WHO zones: red, yellow, green, yellow, red, and a mark where the person is. */
+.srow.fit-weight { flex-direction: column; align-items: stretch; gap: 0; }
+.fit-weight-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fit-weight-top > span:first-child { color: var(--muted); font-size: 14px; }
+.fit-zones { position: relative; display: flex; gap: 3px; height: 8px; margin-top: 16px; }
+.fit-zone { border-radius: 999px; opacity: .3; }
+.fit-zone.on { opacity: 1; }
+.fit-zone.red { background: var(--danger); }
+.fit-zone.yellow { background: #fbbf24; }
+.fit-zone.green { background: var(--ok); }
+.fit-zone-mark { position: absolute; top: 50%; inset-inline-start: var(--at); width: 18px; height: 18px; border-radius: 50%; background: var(--fg); border: 4px solid var(--card); transform: translate(-50%, -50%); }
+.fit-zone-kg { position: relative; height: 16px; margin: 7px 0 2px; color: var(--muted); font-size: 12px; }
+.fit-zone-kg span { position: absolute; inset-inline-start: var(--at); transform: translateX(-50%); white-space: nowrap; }
+[dir="rtl"] .fit-zone-mark { transform: translate(50%, -50%); }
+[dir="rtl"] .fit-zone-kg span { transform: translateX(50%); }
 .fit-plan { padding: 14px 16px; margin-top: 14px; }
 .fit-plan p { margin: 0; }
 .fit-plan-name { font-weight: 700; font-size: 16px; }

@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"morning30/assets"
 	"morning30/internal/app"
@@ -52,18 +54,25 @@ var profileConcerns = []struct{ Key, Label string }{
 	{fitness.Pressure, "fitness.c_pressure"}, {fitness.Feet, "fitness.c_feet"},
 }
 
-// profileForm is "About you" inside settings: age, height and weight, the
-// figure (choosing a boy or a girl makes it a child's profile) and health
-// concerns. Each control is stored as soon as it changes.
+// profileForm is "About you" inside settings: the year and month of birth,
+// height and weight, the figure (choosing a boy or a girl makes it a child's
+// profile) and health concerns. Each control is stored as soon as it changes.
 elem profileForm(sess auth.Session, saved func(context.Context)) {
 	~{
 		l := i18n.Lang(sess.Lang)
 		p, _ := app.FitnessProfile(sess.UserID)
 		status := doors.NewSource("")
+		year := time.Now().Year()
 	}
 	<div class="fit-form" (doors.AChange{On: saveProfile(sess.UserID, status, saved)})>
 		<div class="fit-nums">
-			<label><span class="fit-label">~(i18n.T(l, "fitness.age"))</span><input class="text-input" name="age" type="number" inputmode="numeric" min="3" max="110" value=(numberValue(p.Age))></label>
+			<fieldset class="fit-born">
+				<legend class="fit-label">~(i18n.T(l, "fitness.birth"))</legend>
+				<div>
+					<input class="text-input" name="birth_year" type="number" inputmode="numeric" autocomplete="bday-year" min=(year - fitness.MaxAge) max=(year - fitness.MinAge) value=(numberValue(p.BirthYear)) aria-label=(i18n.T(l, "fitness.birth_year"))>
+					<input class="text-input" name="birth_month" type="number" inputmode="numeric" autocomplete="bday-month" min="1" max="12" value=(numberValue(p.BirthMonth)) aria-label=(i18n.T(l, "fitness.birth_month"))>
+				</div>
+			</fieldset>
 			<label><span class="fit-label">~(i18n.T(l, "fitness.height"))</span><input class="text-input" name="height" type="number" inputmode="numeric" min="80" max="250" value=(numberValue(p.Height))></label>
 			<label><span class="fit-label">~(i18n.T(l, "fitness.weight"))</span><input class="text-input" name="weight" type="number" inputmode="numeric" min="15" max="300" value=(numberValue(p.Weight))></label>
 		</div>
@@ -102,9 +111,13 @@ func saveProfile(userID int64, status doors.Source[string], saved func(context.C
 		p, _ := app.FitnessProfile(userID)
 		ok, problem := true, "settings.save_failed"
 		switch ev.Name {
-		case "age":
-			p.Age, ok = number(ev.Value, 3, 110)
-			problem = "coach.age_invalid"
+		case "birth_year":
+			year := time.Now().Year()
+			p.BirthYear, ok = number(ev.Value, year-fitness.MaxAge, year-fitness.MinAge)
+			problem = "fitness.birth_invalid"
+		case "birth_month":
+			p.BirthMonth, ok = number(ev.Value, 1, 12)
+			problem = "fitness.birth_invalid"
 		case "height":
 			p.Height, ok = number(ev.Value, 80, 250)
 		case "weight":
@@ -245,6 +258,51 @@ func clock(sec int) string {
 	return fmt.Sprintf("%d:%02d", sec/60, sec%60)
 }
 
+// How much of the weight scale each zone takes, lightest first: the green
+// one is the widest, the red ones show only how far a weight has gone.
+var zoneShare = [5]int{12, 14, 34, 20, 20}
+
+var zoneColor = [5]string{"red", "yellow", "green", "yellow", "red"}
+
+// weightScale draws the five weight zones with a mark where the person is
+// and, under the borders between the zones, the weight they stand for.
+elem weightScale(l i18n.Lang, w fitness.Weight) {
+	~{
+		zone := w.Zone - fitness.ZoneRedLow
+		start := 0
+		for _, share := range zoneShare[:zone] {
+			start += share
+		}
+		// Keep the mark off the very edge of its zone, so the zone stays in sight.
+		at := float64(start) + math.Max(0.06, math.Min(0.94, w.Within))*float64(zoneShare[zone])
+		border := 0
+	}
+	<div class="fit-zones" style=("--at:" + strconv.FormatFloat(at, 'f', 1, 64) + "%") aria-hidden="true">
+		~(for i, share := range zoneShare {
+			~{
+				class := "fit-zone " + zoneColor[i]
+				if i == zone {
+					class += " on"
+				}
+			}
+			<i class=(class) style=("flex:" + strconv.Itoa(share))></i>
+		})
+		<b class="fit-zone-mark"></b>
+	</div>
+	<div class="fit-zone-kg" aria-hidden="true">
+		~(for i, kg := range w.Bounds {
+			~{
+				border += zoneShare[i]
+				text := strconv.Itoa(kg)
+				if i == len(w.Bounds)-1 {
+					text = i18n.Tf(l, "fmt.kg", kg)
+				}
+			}
+			<span style=("--at:" + strconv.Itoa(border) + "%")>~(text)</span>
+		})
+	</div>
+}
+
 func resultValue(v int, seconds bool) string {
 	if v < 0 {
 		return "—"
@@ -264,6 +322,8 @@ elem (f fitnessPage) Main() {
 			back, backLabel, test.From = path.AssessmentSettingsURL, "nav.settings", "settings"
 		}
 		latest, previous, has, hasPrev := app.LatestFitness(f.sess.UserID)
+		profile, _ := app.FitnessProfile(f.sess.UserID)
+		weight, hasWeight := profile.WeightScale()
 		plan := app.FitnessPlan(f.sess.UserID)
 		prog, _ := content.ReadyByKey(plan.Program)
 		built := prog.Build()
@@ -307,6 +367,16 @@ elem (f fitnessPage) Main() {
 				<div class="settings-card">
 					~(for _, r := range rows {
 						<div class="srow"><span>~(i18n.T(l, r.Key))</span><span class="fit-res">~(resultValue(r.Value, r.Seconds))</span></div>
+					})
+					~// The weight counts in the index; without a height or a
+					~// weight the row leads to where they are entered.
+					~(if hasWeight {
+						<div class="srow fit-weight">
+							<div class="fit-weight-top"><span>~(i18n.T(l, "fitness.weight_row"))</span><span class="fit-res">~(i18n.Tf(l, "fmt.kg", weight.Kg))</span></div>
+							~(weightScale(l, weight))
+						</div>
+					} else if latest.HasIndex {
+						<div class="srow"><span>~(i18n.T(l, "fitness.weight_row"))</span><a class="fit-score-link" href=(path.ProfileSettingsURL)>~(i18n.T(l, "fitness.set_body"))~(icon("next", false))</a></div>
 					})
 				</div>
 			})

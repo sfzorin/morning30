@@ -27,6 +27,9 @@ import (
 	"golang.org/x/oauth2"
 )
 
+// AndroidPackage is the app on Android.
+const AndroidPackage = "com.morning30.app"
+
 const (
 	callbackURL = "https://morning30.com/auth/google/callback"
 	issuer      = "https://accounts.google.com"
@@ -89,7 +92,8 @@ func nonce(verifier string) string {
 
 func (h *handler) start(w http.ResponseWriter, r *http.Request) {
 	headers(w)
-	native := r.Header.Get("X-Morning30-Auth") == "ios"
+	mode := authMode(r)
+	native := mode != "web"
 	if h.config.ClientID == "" || h.config.ClientSecret == "" || !SupportedBrowser(r.UserAgent()) ||
 		(strings.Contains(r.UserAgent(), "morning30-ios") && !native) {
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
@@ -100,10 +104,7 @@ func (h *handler) start(w http.ResponseWriter, r *http.Request) {
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
 		return
 	}
-	intent := "web"
-	if native {
-		intent = "ios"
-	}
+	intent := mode
 	if r.URL.Query().Get("link") == "1" {
 		if viewer.ID == 0 || viewer.IsGuest {
 			problem(w, r, http.StatusConflict, "auth.google_conflict")
@@ -128,7 +129,7 @@ func (h *handler) callback(w http.ResponseWriter, r *http.Request) {
 	values := r.URL.Query()
 	state := values.Get("state")
 	intent, _, _ := strings.Cut(state, ".")
-	if intent == "ios" || intent == "ios-link" {
+	if mode, _, _ := strings.Cut(intent, "-"); mode == "ios" || mode == "app" || mode == "android" {
 		// The system browser cannot access the app's WKWebView cookies.
 		// Return the single-use code to the initiating app. It is redeemable
 		// only on our server with that web view's original verifier and session.
@@ -141,6 +142,12 @@ func (h *handler) callback(w http.ResponseWriter, r *http.Request) {
 			back.Set("error", "access_denied")
 		} else {
 			back.Set("code", values.Get("code"))
+		}
+		if mode == "android" {
+			// Addressed to the app by its package: another app that claims
+			// the scheme cannot catch the code.
+			http.Redirect(w, r, "intent://callback?"+back.Encode()+"#Intent;scheme=morning30-auth;package="+AndroidPackage+";end", http.StatusSeeOther)
+			return
 		}
 		http.Redirect(w, r, "morning30-auth://callback?"+back.Encode(), http.StatusSeeOther)
 		return
@@ -158,6 +165,20 @@ func (h *handler) iosFinish(w http.ResponseWriter, r *http.Request) {
 	h.finish(w, r, r.PostForm, true)
 }
 
+// authMode is who started the sign-in: the site, the old iPhone shell or the
+// phone app on the iPhone or on Android.
+func authMode(r *http.Request) string {
+	switch {
+	case r.Header.Get("X-Morning30-Auth") == "app-android":
+		return "android"
+	case weblogin.App(r):
+		return "app"
+	case r.Header.Get("X-Morning30-Auth") == "ios":
+		return "ios"
+	}
+	return "web"
+}
+
 func (h *handler) finish(w http.ResponseWriter, r *http.Request, values url.Values, native bool) {
 	state := strings.Split(values.Get("state"), ".")
 	c, err := r.Cookie(flowCookie)
@@ -167,7 +188,11 @@ func (h *handler) finish(w http.ResponseWriter, r *http.Request, values url.Valu
 	}
 	expectedMode := "web"
 	if native {
+		// The old iPhone shell finishes without saying who it is.
 		expectedMode = "ios"
+		if weblogin.App(r) {
+			expectedMode = authMode(r)
+		}
 	}
 	link := state[0] == expectedMode+"-link"
 	if !link && state[0] != expectedMode {
@@ -216,6 +241,12 @@ func (h *handler) finish(w http.ResponseWriter, r *http.Request, values url.Valu
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
 		return
 	}
+	if expectedMode == "app" || expectedMode == "android" {
+		if err := weblogin.AppSignIn(h.db, w, u, session); err != nil {
+			problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
+		}
+		return
+	}
 	if err := weblogin.Complete(h.db, w, r, viewer, u, session, h.endSessions); err != nil {
 		problem(w, r, http.StatusServiceUnavailable, "auth.google_retry")
 		return
@@ -257,6 +288,10 @@ func (h *handler) identity(ctx context.Context, code, verifier string) (db.Googl
 var errorPage = template.Must(template.New("google-login").Parse(`<!doctype html><html lang="{{.Lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>morning30</title></head><body><main><h1>morning30</h1><p>{{.Message}}</p><a href="/settings">{{.Back}}</a></main></body></html>`))
 
 func problem(w http.ResponseWriter, r *http.Request, status int, key string) {
+	if weblogin.App(r) {
+		weblogin.AppProblem(w, status, key)
+		return
+	}
 	lang := i18n.FromAcceptLanguage(r.Header.Get("Accept-Language"))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)

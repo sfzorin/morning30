@@ -1,6 +1,9 @@
 package db
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestFitnessProfileAndTests(t *testing.T) {
 	d := openTest(t)
@@ -11,14 +14,14 @@ func TestFitnessProfileAndTests(t *testing.T) {
 	if _, ok, err := d.FitnessProfile(u.ID); err != nil || ok {
 		t.Fatalf("new user has a profile: %v %v", ok, err)
 	}
-	if err := d.SaveFitnessProfile(u.ID, FitnessProfile{Age: 41, Height: 180, Weight: 82, Concerns: "back"}); err != nil {
+	if err := d.SaveFitnessProfile(u.ID, FitnessProfile{BirthYear: time.Now().Year() - 41, Height: 180, Weight: 82, Concerns: "back"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := d.SaveFitnessProfile(u.ID, FitnessProfile{Child: true, Age: 9, Concerns: "feet"}); err != nil {
+	if err := d.SaveFitnessProfile(u.ID, FitnessProfile{Child: true, BirthYear: time.Now().Year() - 9, Concerns: "feet"}); err != nil {
 		t.Fatal(err)
 	}
 	p, ok, err := d.FitnessProfile(u.ID)
-	if err != nil || !ok || !p.Child || p.Age != 9 || p.Height != 0 || p.Concerns != "feet" {
+	if err != nil || !ok || !p.Child || p.BirthYear != time.Now().Year()-9 || p.Height != 0 || p.Concerns != "feet" {
 		t.Fatalf("profile = %+v %v %v", p, ok, err)
 	}
 	for _, test := range []FitnessTest{
@@ -38,44 +41,76 @@ func TestFitnessProfileAndTests(t *testing.T) {
 	}
 }
 
-func TestSetMissingFitnessAge(t *testing.T) {
+func TestSetMissingBirthYear(t *testing.T) {
 	d := openTest(t)
 	u, err := d.CreateUser("age@example.test", "hash", "en", "Test")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, age := range []int{-1, 0, 2, 111} {
-		if err := d.SetMissingFitnessAge(u.ID, age); err == nil {
-			t.Fatalf("accepted invalid age %d", age)
+	year := time.Now().Year()
+	for _, bad := range []int{-1, 0, 1899, year + 1} {
+		if err := d.SetMissingBirthYear(u.ID, bad); err == nil {
+			t.Fatalf("accepted the year %d", bad)
 		}
 	}
 	if _, ok, err := d.FitnessProfile(u.ID); ok || err != nil {
-		t.Fatalf("invalid age created a profile: %v, %v", ok, err)
+		t.Fatalf("an impossible year created a profile: %v, %v", ok, err)
 	}
-	check := func(age int, want FitnessProfile) {
+	check := func(born int, want FitnessProfile) {
 		t.Helper()
-		if err := d.SetMissingFitnessAge(u.ID, age); err != nil {
+		if err := d.SetMissingBirthYear(u.ID, born); err != nil {
 			t.Fatal(err)
 		}
 		got, ok, err := d.FitnessProfile(u.ID)
 		if err != nil || !ok || got != want {
-			t.Fatalf("set age %d: profile = %+v, %v, %v; want %+v", age, got, ok, err, want)
+			t.Fatalf("set the year %d: profile = %+v, %v, %v; want %+v", born, got, ok, err, want)
 		}
 	}
-	check(3, FitnessProfile{Age: 3})
-	check(40, FitnessProfile{Age: 3})
+	check(year-3, FitnessProfile{BirthYear: year - 3})
+	check(year-40, FitnessProfile{BirthYear: year - 3})
 
-	p := FitnessProfile{Height: 178, Weight: 70, Concerns: "back,knees"}
+	p := FitnessProfile{BirthMonth: 5, Height: 178, Weight: 70, Concerns: "back,knees"}
 	if err := d.SaveFitnessProfile(u.ID, p); err != nil {
 		t.Fatal(err)
 	}
-	p.Age = 110
-	check(110, p)
-	check(30, p)
+	p.BirthYear = year - 110
+	check(year-110, p)
+	check(year-30, p)
 
-	p.Child, p.Age = true, 0
+	p.Child, p.BirthYear = true, 0
 	if err := d.SaveFitnessProfile(u.ID, p); err != nil {
 		t.Fatal(err)
 	}
-	check(30, p)
+	check(year-30, p)
+}
+
+// A profile from before birth dates were asked for keeps its age as a year of
+// birth, once: a year the person cleared later does not come back.
+func TestAgeBecomesBirthYear(t *testing.T) {
+	d := openTest(t)
+	u, err := d.CreateUser("old@example.test", "hash", "en", "Test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.sql.Exec(`INSERT INTO fitness_profiles (user_id, age, height_cm, updated_at) VALUES (?, 41, 180, '')`, u.ID); err != nil {
+		t.Fatal(err)
+	}
+	year := time.Now().Year()
+	for range 2 {
+		if err := d.migrate(); err != nil {
+			t.Fatal(err)
+		}
+		if p, _, err := d.FitnessProfile(u.ID); err != nil || p != (FitnessProfile{BirthYear: year - 41, Height: 180}) {
+			t.Fatalf("migrated profile = %+v, %v", p, err)
+		}
+	}
+	if err := d.SaveFitnessProfile(u.ID, FitnessProfile{Height: 180}); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.migrate(); err != nil {
+		t.Fatal(err)
+	}
+	if p, _, _ := d.FitnessProfile(u.ID); p.BirthYear != 0 {
+		t.Fatalf("a cleared year of birth came back: %+v", p)
+	}
 }

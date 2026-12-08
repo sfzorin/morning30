@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/doors-dev/doors"
 	"morning30/internal/app"
@@ -42,7 +43,7 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 	check := func(hasScore bool) {
 		t.Helper()
 		page := render("/settings")
-		for _, want := range []string{`id="profile"`, `name="age"`, `name="height"`, `name="weight"`, `id="assessment"`, `href="/test?from=settings"`, i18n.T("ru", "fitness.retest")} {
+		for _, want := range []string{`id="profile"`, `name="birth_year"`, `name="birth_month"`, `name="height"`, `name="weight"`, `id="assessment"`, `href="/test?from=settings"`, i18n.T("ru", "fitness.retest")} {
 			if !strings.Contains(page, want) {
 				t.Fatalf("settings missing %q", want)
 			}
@@ -61,20 +62,41 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 	if !strings.Contains(render("/fitness?from=settings"), `href="/settings#profile"`) {
 		t.Fatal("an assessment awaiting age should link to the profile in settings")
 	}
-	if err := app.SaveFitnessProfile(guest.ID, fitness.Profile{Age: 37, Sex: "m"}); err != nil {
+	if err := app.SaveFitnessProfile(guest.ID, fitness.Profile{BirthYear: time.Now().Year() - 37, Sex: "m"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := database.AddFitnessTest(guest.ID, db.FitnessTest{PushUps: 12, Squats: 20, PlankSec: 30, PullUps: 2, Score: 34}); err != nil {
 		t.Fatal(err)
 	}
 	check(true)
-	if !strings.Contains(render("/fitness"), `class="fit-index">34<`) {
+	result := render("/fitness")
+	if !strings.Contains(result, `class="fit-index">34<`) {
 		t.Fatal("complete score missing from results")
+	}
+	// Without a height and a weight the weight row leads to where they are entered.
+	if !strings.Contains(result, i18n.T("ru", "fitness.set_body")) || strings.Contains(result, `class="fit-zones"`) {
+		t.Fatal("the weight row should ask for the height and weight")
+	}
+	// With them, the scale shows the zone and the borders for the person's height, and the index counts the weight.
+	if err := app.SaveFitnessProfile(guest.ID, fitness.Profile{BirthYear: time.Now().Year() - 37, Sex: "m", Height: 175, Weight: 100}); err != nil {
+		t.Fatal(err)
+	}
+	result = render("/fitness")
+	for _, want := range []string{`class="fit-index">24<`, `class="fit-zones"`, `class="fit-zone red on"`, ">49<", ">57<", ">77<", ">92 кг<", ">100 кг<"} {
+		if !strings.Contains(result, want) {
+			t.Fatalf("result with weight is missing %q", want)
+		}
+	}
+	if strings.Count(result, `class="fit-zone `) != 5 || strings.Count(result, " on\"") != 1 || strings.Contains(result, i18n.T("ru", "fitness.set_body")) {
+		t.Fatal("the scale should have five zones with one of them lit")
+	}
+	if err := app.SaveFitnessProfile(guest.ID, fitness.Profile{BirthYear: time.Now().Year() - 37, Sex: "m"}); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := database.AddFitnessTest(guest.ID, db.FitnessTest{PushUps: -1, Squats: -1, PlankSec: 180, PullUps: -1, Score: 100}); err != nil {
 		t.Fatal(err)
 	}
-	result := render("/fitness")
+	result = render("/fitness")
 	for _, want := range []string{i18n.Tf("ru", "fitness.completed", 1), i18n.Tf("ru", "fitness.last_index", 34), "3:00"} {
 		if !strings.Contains(result, want) {
 			t.Fatalf("partial assessment missing %q", want)

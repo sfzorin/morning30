@@ -26,7 +26,7 @@ type privacySection struct {
 var privacyTexts = map[string]privacyText{
 	"en": {
 		Title:   "Privacy policy",
-		Updated: "Last updated: 6 December 2026",
+		Updated: "Last updated: 7 December 2026",
 		Sections: []privacySection{
 			{"Who we are", []string{"morning30.com is a free, open-source home workout app (website and apps for iPhone and Android). The code is public at github.com/sfzorin/morning30."}},
 			{"What we store", []string{
@@ -35,7 +35,7 @@ var privacyTexts = map[string]privacyText{
 				"If Sign in with Apple is available on iPhone or iPad, the sign-in screen loads its button artwork from Apple. When you select Apple, we receive your app-specific Apple identifier and, when provided, your verified email, including a private relay address when you choose Hide My Email. We keep the refresh token encrypted so we can revoke access when you delete the account.",
 				"If you continue without signing up: an anonymous guest account tied to a cookie on your device.",
 				"For everyone: your settings (voice, figure, rest times, difficulty, rounds), your programs and your own exercises, and the days you worked out, so the app can show your streak and continue your program.",
-				"If you fill in \"About you\" or take the fitness test: your age, height, weight, what bothers you (back, knees, blood pressure, feet) and your test results. We use these details to recommend a program and an appropriate load. Adults can also share their own details in the optional coach chat.",
+				"If you fill in \"About you\" or take the fitness test: your year and month of birth, height, weight, what bothers you (back, knees, blood pressure, feet) and your test results. We use these details to calculate your fitness score, which takes your weight into account, and to recommend a program and an appropriate load. Adults can also share their own details in the optional coach chat.",
 				"A session cookie that keeps you signed in. The app does not sell data or use advertising, analytics or tracking cookies.",
 			}},
 			{"On your phone", []string{
@@ -52,7 +52,7 @@ var privacyTexts = map[string]privacyText{
 	},
 	"ru": {
 		Title:   "Политика конфиденциальности",
-		Updated: "Обновлено 6 декабря 2026 г.",
+		Updated: "Обновлено 7 декабря 2026 г.",
 		Sections: []privacySection{
 			{"Кто мы", []string{"morning30.com — бесплатное приложение с открытым кодом для домашних тренировок: сайт и приложения для iPhone и Android. Код открыт на github.com/sfzorin/morning30."}},
 			{"Что мы храним", []string{
@@ -61,7 +61,7 @@ var privacyTexts = map[string]privacyText{
 				"Если на iPhone или iPad доступен вход с Apple, изображение кнопки входа загружается с сервера Apple. При выборе этого способа мы получаем идентификатор пользователя для данного приложения и, если Apple её предоставляет, подтверждённую почту. Если вы скрываете свою почту, Apple предоставляет адрес-посредник. Мы храним токен в зашифрованном виде, чтобы отозвать доступ при удалении аккаунта.",
 				"Если вы занимаетесь без регистрации: анонимный гостевой аккаунт, привязанный к cookie на вашем устройстве.",
 				"Для всех: ваши настройки (голос, фигура, паузы, сложность, круги), ваши программы и свои упражнения, а также дни тренировок — чтобы показывать серию и продолжать программу.",
-				"Если вы заполнили «О себе» или прошли тест формы: возраст, рост, вес, что беспокоит (спина, колени, давление, стопы) и результаты теста. По ним мы подбираем программу и нагрузку. Взрослый пользователь также может разрешить передачу своих данных в чат с ИИ-тренером.",
+				"Если вы заполнили «О себе» или прошли тест формы: год и месяц рождения, рост, вес, что беспокоит (спина, колени, давление, стопы) и результаты теста. По ним мы считаем оценку формы с учётом веса, подбираем программу и нагрузку. Взрослый пользователь также может разрешить передачу своих данных в чат с ИИ-тренером.",
 				"Cookie сессии, чтобы вы оставались в аккаунте. Мы не продаём данные и не используем рекламу, аналитику или следящие cookie.",
 			}},
 			{"На вашем телефоне", []string{

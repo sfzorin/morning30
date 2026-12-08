@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dev helper for the "morning" doors app.
-# Usage: ./dev.sh gen | build | run | tidy | all
+# Usage: ./dev.sh gen | build | run | tidy | all | app-content
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,5 +22,7 @@ case "$cmd" in
   build) gen && go build ./... ;;
   run)   gen && go run . ;;
   all)   gen && go build ./... && echo "BUILD OK" ;;
+  # Everything the phone app carries inside itself, written from this code.
+  app-content) go run ./cmd/appcontent -out apps/flutter/assets/content -fixtures apps/flutter/test/fixtures ;;
   *) echo "unknown command: $cmd"; exit 1 ;;
 esac

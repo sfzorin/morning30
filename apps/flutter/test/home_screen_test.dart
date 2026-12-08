@@ -1,0 +1,97 @@
+// The home screen, drawn from the content inside the app and an empty store:
+// what a newcomer sees with no network at all.
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:morning30/app_model.dart';
+import 'package:morning30/content/content.dart';
+import 'package:morning30/data/store.dart';
+import 'package:morning30/main.dart';
+import 'package:morning30/ui/widgets.dart';
+
+Future<String> readContent(String path) => File('assets/content/$path').readAsString();
+
+Future<AppModel> startModel(WidgetTester tester, {required String lang, required DateTime now, Store? store}) async {
+  late AppModel model;
+  await tester.runAsync(() async {
+    model = await AppModel.start(
+      content: await Content.load(readContent),
+      store: store ?? Store.memory(),
+      deviceLanguages: [lang],
+      now: () => now,
+    );
+  });
+  return model;
+}
+
+void main() {
+  testWidgets('a newcomer sees day 1 of the morning workout, in their language', (tester) async {
+    tester.view.physicalSize = const Size(393, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final model = await startModel(tester, lang: 'ru-RU', now: DateTime(2026, 12, 7, 8));
+    await tester.pumpWidget(MorningApp(model: model));
+
+    for (final text in [
+      'Доброе утро!',
+      'Утренняя зарядка',
+      'День 1',
+      'Круги: 2',
+      '20 упражнений',
+      '≈ 14 мин',
+      'Начать',
+      'ГОТОВЫЕ ПРОГРАММЫ',
+      'Все программы',
+      'Планка за 30 дней',
+      '12–18 мин',
+      'Серия',
+      'Декабрь 2026',
+      'ЦИКЛ 1',
+      'лёгкий день',
+      '22 мин',
+    ]) {
+      expect(find.textContaining(text), findsWidgets, reason: text);
+    }
+    expect(find.text('0'), findsOneWidget); // the streak
+    expect(find.text('Сегодня выполнено!'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a finished workout moves the day, the streak and the calendar', (tester) async {
+    tester.view.physicalSize = const Size(393, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final model = await startModel(tester, lang: 'en', now: DateTime(2026, 12, 7, 8));
+    await tester.pumpWidget(MorningApp(model: model));
+    expect(find.text('Day 1'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+
+    model.complete(eventId: 'first', day: 1, startedAt: 0);
+    await tester.pump();
+    expect(find.text('Day 2'), findsOneWidget);
+    expect(find.text('Repeat'), findsOneWidget);
+    expect(find.text('Done for today!'), findsOneWidget);
+    expect(find.text('1'), findsNWidgets(3)); // the streak, the 1st of the month and day 1 of the cycle
+
+    // The calendar turns to the months around.
+    final buttons = find.byType(RoundButton); // settings, previous month, next month
+    await tester.tap(buttons.at(2));
+    await tester.pump();
+    expect(find.text('January 2027'), findsOneWidget);
+    await tester.tap(buttons.at(1));
+    await tester.tap(buttons.at(1));
+    await tester.pump();
+    expect(find.text('November 2026'), findsOneWidget);
+  });
+
+  testWidgets('right-to-left languages lay the screen out from the right', (tester) async {
+    tester.view.physicalSize = const Size(393, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final model = await startModel(tester, lang: 'ar', now: DateTime(2026, 12, 7, 8));
+    await tester.pumpWidget(MorningApp(model: model));
+    expect(Directionality.of(tester.element(find.byType(Column).first)), TextDirection.rtl);
+    expect(tester.takeException(), isNull);
+  });
+}

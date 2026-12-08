@@ -41,6 +41,14 @@ func (h *handler) allowed(w http.ResponseWriter, r *http.Request) bool {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if weblogin.App(r) {
+		// The app on the iPhone; its requests carry no Origin.
+		if h.provider == nil {
+			problem(w, r, http.StatusServiceUnavailable, "auth.apple_retry")
+			return false
+		}
+		return true
+	}
 	if !h.provider.Available(r.UserAgent()) || r.Header.Get("X-Morning30-Auth") != "ios" {
 		problem(w, r, http.StatusServiceUnavailable, "auth.apple_retry")
 		return false
@@ -115,6 +123,12 @@ func (h *handler) finish(w http.ResponseWriter, r *http.Request) {
 		problem(w, r, http.StatusServiceUnavailable, "auth.apple_retry")
 		return
 	}
+	if weblogin.App(r) {
+		if err := weblogin.AppSignIn(h.db, w, u, session); err != nil {
+			problem(w, r, http.StatusServiceUnavailable, "auth.apple_retry")
+		}
+		return
+	}
 	if err := weblogin.Complete(h.db, w, r, viewer, u, session, h.endSessions); err != nil {
 		problem(w, r, http.StatusServiceUnavailable, "auth.apple_retry")
 		return
@@ -125,6 +139,10 @@ func (h *handler) finish(w http.ResponseWriter, r *http.Request) {
 var errorPage = template.Must(template.New("apple-sign-in").Parse(`<!doctype html><html lang="{{.Lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>morning30</title></head><body><main><h1>morning30</h1><p>{{.Message}}</p><a href="/login">{{.Back}}</a></main></body></html>`))
 
 func problem(w http.ResponseWriter, r *http.Request, status int, key string) {
+	if weblogin.App(r) {
+		weblogin.AppProblem(w, status, key)
+		return
+	}
 	lang := i18n.FromAcceptLanguage(r.Header.Get("Accept-Language"))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
