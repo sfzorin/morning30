@@ -30,7 +30,7 @@ class FitnessTables {
     for (final row in rows as List) [for (final v in row as List) (v as num).toDouble()],
   ];
 
-  /// Push-ups, squats, plank seconds and pull-ups by age band.
+  /// Push-ups, chair stands, plank seconds and pull-ups by age band.
   final List<List<double>> men, women, boys, girls;
 
   /// The BMI at the four borders between the weight zones, by month of age
@@ -50,7 +50,8 @@ class FitnessResults {
 
   final int pushUps;
 
-  /// In one minute.
+  /// Chair stands in 30 seconds; the test was squats in one minute before
+  /// and the stored name stayed.
   final int squats;
   final int plankSec;
   final int pullUps;
@@ -274,6 +275,60 @@ class FitnessProfile {
   /// What the weight takes off the index: nothing in the green zone or while
   /// the weight cannot be judged.
   int weightPoints(FitnessTables t) => weightScale(t)?.points ?? 0;
+}
+
+/// The zones of one result against the typical one for the age and sex.
+abstract final class ResultZone {
+  static const low = 0;
+  static const below = 1;
+  static const norm = 2;
+  static const above = 3;
+}
+
+/// Where the zones above the lowest start, as parts of the typical result.
+const _resultBorders = [.5, .8, 1.25];
+
+/// Where one result stands among the zones.
+class ResultScale {
+  const ResultScale({required this.value, required this.zone, required this.bounds, required this.within});
+
+  final int value;
+
+  /// [ResultZone.low] .. [ResultZone.above].
+  final int zone;
+
+  /// The lowest result of each zone above the lowest.
+  final List<int> bounds;
+
+  /// 0..1 through the zone; the top zone ends at twice the typical result.
+  final double within;
+}
+
+ResultScale _scale(int v, double typical, double step) {
+  final bounds = <int>[];
+  var zone = 0;
+  for (final (i, part) in _resultBorders.indexed) {
+    // The epsilon keeps a whole-number border (.8 × 20) from rounding up past it.
+    final b = math.max(1, ((part * typical / step - 1e-9).ceil() * step).toInt());
+    bounds.add(b);
+    if (v >= b) zone = i + 1;
+  }
+  final lo = zone > 0 ? bounds[zone - 1] : 0;
+  final hi = zone < 3 ? bounds[zone] : math.max(2 * typical, bounds[2] + step).toInt();
+  final within = hi > lo ? ((v - lo) / (hi - lo)).clamp(0.0, 1.0) : .5;
+  return ResultScale(value: v, zone: zone, bounds: bounds, within: within);
+}
+
+/// Each exercise of a test among the zones, in the order push-ups, chair
+/// stands, plank, pull-ups; null for a skipped one, and for all of them
+/// while the age is not known.
+List<ResultScale?> resultScales(FitnessProfile p, FitnessResults r, FitnessTables t) {
+  if (!p.hasAge) return const [null, null, null, null];
+  final n = p._norm(t);
+  return [
+    for (final (i, v) in r.values.indexed)
+      if (v < 0) null else _scale(v, n[i], i == 2 ? 5 : 1),
+  ];
 }
 
 /// The index of four measured exercises from 0 to 100 for the person's age

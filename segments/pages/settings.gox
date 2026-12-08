@@ -322,7 +322,15 @@ elem (s settingsPage) Main() {
 					if vm == "" {
 						vm = "normal"
 					}
-					score := doors.NewSource(fitnessSummary(l, s.sess.UserID))
+					first := fitnessSummary(l, s.sess.UserID)
+					score := doors.NewSource(first)
+					// Before the first test the button starts it; after, it opens
+					// the result, which shows what the form is made of and has its
+					// own way into the test.
+					assess, assessLabel := path.Path{Page: path.Test, From: "settings"}, "fitness.retest"
+					if first.HasIndex || first.Text != "" {
+						assess, assessLabel = path.Path{Page: path.Fitness, From: "settings"}, "fitness.details"
+					}
 				}
 				~// Only what belongs to the person; workout settings live with each program.
 				<section id="profile" aria-labelledby="profile-heading">
@@ -333,16 +341,20 @@ elem (s settingsPage) Main() {
 						}))
 					</div>
 				</section>
+				~// The last index on its scale, which opens the whole result; or,
+				~// without an index, how many exercises were measured.
 				<section id="assessment" class="settings-card fit-assessment" aria-labelledby="assessment-heading">
-					<div>
+					<div class="fit-assess-head">
 						<h2 id="assessment-heading">~(i18n.T(l, "fitness.assessment"))</h2>
-						~(score.Bind(elem(summary string) {
-							~(if summary != "" {
-								~>doors.ALink{Model: path.Path{Page: path.Fitness, From: "settings"}} <a class="fit-score-link" aria-label=(i18n.T(l, "fitness.assessment") + " · " + summary)>~(summary)~(icon("next", false))</a>
-							})
-						}))
+						~>doors.ALink{Model: assess} <a class="btn primary small fit-test-start">~(i18n.T(l, assessLabel))</a>
 					</div>
-					~>doors.ALink{Model: path.Path{Page: path.Test, From: "settings"}} <a class="btn primary small fit-test-start">~(i18n.T(l, "fitness.retest"))</a>
+					~(score.Bind(elem(summary fitScore) {
+						~(if summary.HasIndex {
+							~>doors.ALink{Model: path.Path{Page: path.Fitness, From: "settings"}} <a class="fit-index-scale" aria-label=(i18n.T(l, "fitness.assessment") + " · " + strconv.Itoa(summary.Index) + " " + i18n.T(l, "fitness.of100"))>~(zoneScale(indexBar(summary.Index)))</a>
+						} else if summary.Text != "" {
+							~>doors.ALink{Model: path.Path{Page: path.Fitness, From: "settings"}} <a class="fit-score-link" aria-label=(i18n.T(l, "fitness.assessment") + " · " + summary.Text)>~(summary.Text)~(icon("next", false))</a>
+						})
+					}))
 				</section>
 				<div class="settings-card">
 					<div class="srow">

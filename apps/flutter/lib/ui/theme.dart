@@ -15,6 +15,10 @@ abstract final class Palette {
   static const accent2 = Color(0xFFF97316);
   static const ok = Color(0xFF34D399);
   static const danger = Color(0xFFF87171);
+
+  /// The yellow and the bright green of the zones of a fitness result.
+  static const warn = Color(0xFFFBBF24);
+  static const high = Color(0xFF10B981);
   static const line = Color(0xFF334155);
 
   /// Text on the orange buttons.

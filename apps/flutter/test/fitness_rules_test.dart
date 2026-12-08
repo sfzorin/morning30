@@ -41,6 +41,16 @@ void main() {
         expect(w.within, closeTo((want['within'] as num).toDouble(), 1e-9), reason: why);
         expect(w.points, want['points'], reason: why);
       }
+      final scales = resultScales(p, results, tables);
+      for (final (i, want) in (c['scales'] as List).indexed) {
+        final got = scales[i];
+        expect(got == null, want == null, reason: '$why exercise $i');
+        if (got != null && want is Map<String, dynamic>) {
+          expect(got.zone, want['zone'], reason: '$why exercise $i');
+          expect(got.bounds, (want['bounds'] as List).cast<int>(), reason: '$why exercise $i');
+          expect(got.within, closeTo((want['within'] as num).toDouble(), 1e-9), reason: '$why exercise $i');
+        }
+      }
       final total = index == null ? null : withWeight(index, p.weightPoints(tables));
       expect(total, c['total'], reason: why);
       if (total != null) expect(fitnessLevel(total), c['level'], reason: why);

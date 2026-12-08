@@ -656,13 +656,13 @@ class AppModel extends ChangeNotifier {
     return latest?.index ?? previous?.index;
   }
 
-  /// What settings say about the last test: its index and level, or how many
-  /// exercises it has; empty before the first test.
+  /// What settings say about the last test: its index, or how many exercises
+  /// it has; empty before the first test.
   String get fitnessSummary {
     final (latest, _) = fitness;
     if (latest == null) return '';
     if (latest.index == null) return _strings.tf('fitness.completed', [latest.results.count]);
-    return '${latest.index} · ${_strings.t('fitness.level_${latest.level}')}';
+    return '${latest.index} ${_strings.t('fitness.of100')}';
   }
 
   /// Keeps a finished self-test. Nothing is kept when every exercise was

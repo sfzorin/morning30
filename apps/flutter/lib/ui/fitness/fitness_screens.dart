@@ -1,8 +1,8 @@
 /// The self-test and its result. The test is the site's /test page
 /// (segments/pages/fitness.gox with assets/fitness-test.js): push-ups,
-/// squats in one minute, a plank hold and pull-ups, each entered on the
-/// spot. The result is the site's /fitness page: the index, the results,
-/// the weight among the WHO zones and the program to start with.
+/// chair stands in 30 seconds, a plank hold and pull-ups, each entered on
+/// the spot. The result is the site's /fitness page: the index, and each
+/// result and the weight on a scale of zones.
 library;
 
 import 'dart:async';
@@ -18,7 +18,6 @@ import '../../content/models.dart';
 import '../../i18n/strings.dart';
 import '../../workout/devices.dart';
 import '../../workout/session.dart' show Speaker;
-import '../home/home_screen.dart' show levelLabel;
 import '../icons.dart';
 import '../settings/settings_screen.dart';
 import '../theme.dart';
@@ -33,15 +32,20 @@ const _headHeight = 66.0;
 
 /// One exercise of the test.
 class _Step {
-  const _Step(this.exercise, this.hint, {required this.kind, required this.max});
+  const _Step(this.exercise, this.hint, {required this.kind, required this.max, this.title, this.seconds = 0});
 
-  /// The library exercise whose name and picture are shown.
+  /// The library exercise whose picture is shown, and its name unless
+  /// [title] gives another.
   final String exercise;
   final String hint;
+  final String? title;
 
-  /// count | minute | hold.
+  /// count | timed | hold.
   final String kind;
   final int max;
+
+  /// How long a timed step counts.
+  final int seconds;
 }
 
 Route<void> _route(Widget screen) => PageRouteBuilder<void>(pageBuilder: (context, _, _) => screen);
@@ -103,7 +107,8 @@ class _FitnessTestScreenState extends State<FitnessTestScreen> {
     final max = _model.content.fitness.max;
     _steps = [
       _Step('P01', 'fitness.push_hint', kind: 'count', max: max[0]),
-      _Step('L10', 'fitness.squat_hint', kind: 'minute', max: max[1]),
+      // Chair stands are not a library exercise: their own name, the squat's picture.
+      _Step('L10', 'fitness.squat_hint', kind: 'timed', max: max[1], title: 'fitness.r_squat', seconds: 30),
       _Step('C01', 'fitness.plank_hint', kind: 'hold', max: max[2]),
       _Step('PU06', 'fitness.pull_hint', kind: 'count', max: max[3]),
     ];
@@ -129,6 +134,7 @@ class _FitnessTestScreenState extends State<FitnessTestScreen> {
   }
 
   String _name(_Step step) {
+    if (step.title != null) return _s.t(step.title!);
     final name = _texts[step.exercise]?.name ?? '';
     return name.isEmpty ? step.exercise : name;
   }
@@ -176,7 +182,7 @@ class _FitnessTestScreenState extends State<FitnessTestScreen> {
   }
 
   void _tick() {
-    final limit = _step.kind == 'minute' ? 60 : _step.max;
+    final limit = _step.kind == 'timed' ? _step.seconds : _step.max;
     final seconds = _elapsed;
     if (seconds >= limit) {
       _stopMeasurement(limit);
@@ -184,7 +190,7 @@ class _FitnessTestScreenState extends State<FitnessTestScreen> {
       _say(_s.t('fitness.stop'));
       return;
     }
-    setState(() => _clock = _mss(_step.kind == 'minute' ? limit - seconds : seconds));
+    setState(() => _clock = _mss(_step.kind == 'timed' ? limit - seconds : seconds));
   }
 
   void _startClock() {
@@ -573,19 +579,7 @@ class FitnessResultScreen extends StatefulWidget {
 }
 
 class _FitnessResultScreenState extends State<FitnessResultScreen> {
-  String _planKey = '';
-  Program? _planProgram;
-
   AppModel get _model => widget.model;
-
-  void _loadPlan(String key) {
-    if (key == _planKey) return;
-    _planKey = key;
-    _planProgram = null;
-    _model.content.program(key).then((p) {
-      if (mounted && key == _planKey) setState(() => _planProgram = p);
-    });
-  }
 
   /// "About you" in settings: back to it when the result was opened from
   /// there, else a new settings screen.
@@ -605,13 +599,6 @@ class _FitnessResultScreenState extends State<FitnessResultScreen> {
     replace: true,
   );
 
-  Future<void> _start() async {
-    final nav = Navigator.of(context);
-    await _model.applyFitnessPlan();
-    nav.popUntil((route) => route.isFirst);
-    nav.push(_route(WorkoutScreen(model: _model, day: _model.currentDay, devices: widget.devices)));
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _model,
@@ -620,9 +607,6 @@ class _FitnessResultScreenState extends State<FitnessResultScreen> {
       final s = m.strings;
       final (latest, previous) = m.fitness;
       final weight = m.profile.weightScale(m.content.fitness);
-      final plan = m.fitnessPlan;
-      final ready = m.content.ready(plan.program);
-      _loadPlan(plan.program);
       final insets = MediaQuery.paddingOf(context).bottom;
       const big = EdgeInsets.symmetric(vertical: 15);
       String value(int v, {bool seconds = false}) {
@@ -633,32 +617,26 @@ class _FitnessResultScreenState extends State<FitnessResultScreen> {
       final children = <Widget>[];
       if (latest != null) {
         final r = latest.results;
+        final scales = resultScales(m.profile, r, m.content.fitness);
         if (latest.index != null) {
-          children.addAll([
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text('${latest.index}', style: ts(56, weight: FontWeight.w800, height: 1)),
-                  const SizedBox(width: 10),
-                  Text(s.t('fitness.of100'), style: ts(16, color: Palette.muted)),
-                  if (previous != null) ...[
-                    const SizedBox(width: 10),
-                    Text(s.tf('fitness.was', [previous.index!]), style: ts(16, color: Palette.muted)),
+          // The index on the same scale as in settings, then the scales it
+          // is made of.
+          children.add(
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+              decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(cardRadius)),
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(s.t('fitness.index_name'), style: ts(16, weight: FontWeight.w700)),
+                    FitnessIndexBar(index: latest.index!, big: true),
                   ],
-                ],
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 16),
-              child: Text(
-                s.t('fitness.level_${latest.level}'),
-                style: ts(16, weight: FontWeight.w700, color: Palette.accent),
-              ),
-            ),
-          ]);
+          );
         } else {
           children.addAll([
             Padding(
@@ -691,14 +669,17 @@ class _FitnessResultScreenState extends State<FitnessResultScreen> {
         children.add(
           _Card(
             children: [
-              _ResultRow(label: s.t('fitness.r_push'), value: value(r.pushUps)),
-              _ResultRow(label: s.t('fitness.r_squat'), value: value(r.squats)),
-              _ResultRow(label: s.t('fitness.r_plank'), value: value(r.plankSec, seconds: true)),
-              _ResultRow(label: s.t('fitness.r_pull'), value: value(r.pullUps)),
+              // Each result on its scale; without an age there is nothing to
+              // compare with, and a skipped exercise has no result.
+              for (final (i, key) in const ['fitness.r_push', 'fitness.r_squat', 'fitness.r_plank', 'fitness.r_pull'].indexed)
+                if (scales[i] case final scale?)
+                  _ScaleRow(label: s.t(key), bar: _resultBar(scale, seconds: i == 2))
+                else
+                  _ResultRow(label: s.t(key), value: value(r.values[i], seconds: i == 2)),
               // The weight counts in the index; without a height or a weight
               // the row leads to where they are entered.
               if (weight != null)
-                _WeightRow(label: s.t('fitness.weight_row'), scale: weight, strings: s)
+                _ScaleRow(label: s.t('fitness.weight_row'), bar: _weightBar(weight, s))
               else if (latest.index != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 13),
@@ -740,33 +721,6 @@ class _FitnessResultScreenState extends State<FitnessResultScreen> {
           child: AppButton(label: s.t('fitness.retest'), padding: big, onTap: _retest),
         ),
       );
-      if (ready != null) {
-        final program = _planProgram;
-        final meta = [
-          if (program != null && !program.fixedDifficulty) '${s.t('settings.difficulty')} ${levelLabel(s, plan.level)}',
-          s.tn('fmt.rounds', plan.rounds),
-          s.tf('fmt.min_range', [ready.firstMin, ready.peakMin]),
-        ].join(' · ');
-        children.addAll([
-          Container(
-            margin: const EdgeInsets.only(top: 14),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(cardRadius)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(ready.titleIn(m.lang), style: ts(16, weight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text(program == null ? '' : meta, style: ts(14, color: Palette.muted)),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 28),
-            child: AppButton(label: s.t('home.start'), colors: accentColors, padding: big, onTap: _start),
-          ),
-        ]);
-      }
       return ColoredBox(
         color: Palette.bg,
         child: Column(
@@ -837,123 +791,240 @@ class _ResultRow extends StatelessWidget {
   );
 }
 
-/// The weight and the five zones of the scale, with a mark where the person
-/// is and the kilograms of the borders under it.
-class _WeightRow extends StatelessWidget {
-  const _WeightRow({required this.label, required this.scale, required this.strings});
+
+/// One scale: its zones, the one the person is in and how far through it,
+/// the value written above the mark and the borders under it.
+class _Bar {
+  const _Bar({
+    required this.shares,
+    required this.colors,
+    required this.zone,
+    required this.within,
+    required this.value,
+    required this.borders,
+  });
+
+  final List<int> shares;
+  final List<Color> colors;
+  final int zone;
+  final double within;
+  final String value;
+  final List<String> borders;
+}
+
+/// The weight among the five WHO zones: the green one is the widest, the
+/// red ones show only how far a weight has gone.
+_Bar _weightBar(WeightScale w, Strings s) => _Bar(
+  shares: const [12, 14, 34, 20, 20],
+  colors: const [Palette.danger, Palette.warn, Palette.ok, Palette.warn, Palette.danger],
+  zone: w.zone - Zone.redLow,
+  within: w.within,
+  value: s.tf('fmt.kg', [w.kg]),
+  borders: [for (final (i, kg) in w.bounds.indexed) i == w.bounds.length - 1 ? s.tf('fmt.kg', [kg]) : '$kg'],
+);
+
+String _mss(int sec) => '${sec ~/ 60}:${'${sec % 60}'.padLeft(2, '0')}';
+
+/// An exercise result among its zones, from under half the typical result
+/// to above it.
+_Bar _resultBar(ResultScale r, {required bool seconds}) {
+  String text(int v) => seconds ? _mss(v) : '$v';
+  return _Bar(
+    shares: const [18, 20, 34, 28],
+    colors: const [Palette.danger, Palette.warn, Palette.ok, Palette.high],
+    zone: r.zone,
+    within: r.within,
+    value: text(r.value),
+    borders: [for (final b in r.bounds) text(b)],
+  );
+}
+
+/// The index among its levels, coloured as the zones of a result: low under
+/// 35, fair, good from 55, great from 75 ([fitnessLevel]).
+_Bar _indexBar(int index) {
+  const borders = [35, 55, 75];
+  var zone = 0, lo = 0, hi = 100;
+  for (final (i, b) in borders.indexed) {
+    if (index >= b) {
+      zone = i + 1;
+      lo = b;
+    } else if (hi == 100) {
+      hi = b;
+    }
+  }
+  return _Bar(
+    shares: const [35, 20, 20, 25],
+    colors: const [Palette.danger, Palette.warn, Palette.ok, Palette.high],
+    zone: zone,
+    within: (index - lo) / (hi - lo),
+    value: '$index',
+    borders: [for (final b in borders) '$b'],
+  );
+}
+
+/// The fitness index on its scale, the index written above the mark.
+class FitnessIndexBar extends StatelessWidget {
+  const FitnessIndexBar({super.key, required this.index, this.big = false});
+
+  final int index;
+
+  /// Large, as the index the results add up to.
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) => _ZoneBar(bar: _indexBar(index), big: big);
+}
+
+/// A result on its scale: the name, then the zones with the result above
+/// the mark and the borders under it.
+class _ScaleRow extends StatelessWidget {
+  const _ScaleRow({required this.label, required this.bar});
 
   final String label;
-  final WeightScale scale;
-  final Strings strings;
+  final _Bar bar;
 
-  /// How much of the scale each zone takes, lightest first: the green one is
-  /// the widest, the red ones show only how far a weight has gone.
-  static const _shares = [12, 14, 34, 20, 20];
-  static const _yellow = Color(0xFFFBBF24);
-  static const _colors = [Palette.danger, _yellow, Palette.ok, _yellow, Palette.danger];
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 6),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 96,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(label, style: ts(14, color: Palette.muted, height: 1.25)),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(child: _ZoneBar(bar: bar)),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The zones of a scale with the value above the mark and the borders under
+/// it. A border equal to the next one is left out: a zone no whole result
+/// falls in.
+class _ZoneBar extends StatelessWidget {
+  const _ZoneBar({required this.bar, this.big = false});
+
+  final _Bar bar;
+
+  /// The index the results add up to: its number large, its scale bold.
+  final bool big;
 
   @override
   Widget build(BuildContext context) {
-    final zone = scale.zone - Zone.redLow;
-    final start = _shares.take(zone).fold(0, (a, b) => a + b);
+    final total = bar.shares.fold(0, (a, b) => a + b);
+    final start = bar.shares.take(bar.zone).fold(0, (a, b) => a + b);
     // The mark keeps off the very edge of its zone, so the zone stays in sight.
-    final at = (start + scale.within.clamp(.06, .94) * _shares[zone]) / 100;
+    final at = (start + bar.within.clamp(.06, .94) * bar.shares[bar.zone]) / total;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 13),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(label, style: ts(14, color: Palette.muted)),
+    final color = bar.colors[bar.zone];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth;
+        double x(double part) => rtl ? w * (1 - part) : w * part;
+        final valueWidth = big ? 96.0 : 64.0;
+        final thick = big ? 12.0 : 8.0;
+        final dot = big ? 24.0 : 16.0;
+        final valueLeft = (x(at) - valueWidth / 2).clamp(0.0, math.max(0.0, w - valueWidth)).toDouble();
+        var border = 0;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: big ? 56 : 22,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: valueLeft,
+                    width: valueWidth,
+                    top: 0,
+                    child: Text(
+                      bar.value,
+                      textAlign: TextAlign.center,
+                      softWrap: false,
+                      overflow: TextOverflow.visible,
+                      style: big
+                          ? ts(44, weight: FontWeight.w800, color: color, height: 1.2)
+                          : ts(16, weight: FontWeight.w700, color: color),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Text(strings.tf('fmt.kg', [scale.kg]), style: ts(16)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ExcludeSemantics(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final w = box.maxWidth;
-                double x(double part) => rtl ? w * (1 - part) : w * part;
-                var border = 0;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+            ),
+            ExcludeSemantics(
+              child: SizedBox(
+                height: thick,
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    SizedBox(
-                      height: 8,
-                      child: Stack(
-                        clipBehavior: Clip.none,
+                    Positioned.fill(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Positioned.fill(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (var i = 0; i < 5; i++) ...[
-                                  if (i > 0) const SizedBox(width: 3),
-                                  Expanded(
-                                    flex: _shares[i],
-                                    child: DecoratedBox(
-                                      decoration: ShapeDecoration(
-                                        color: _colors[i].withValues(alpha: i == zone ? 1 : .3),
-                                        shape: const StadiumBorder(),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          Positioned(
-                            left: x(at) - 9,
-                            top: -5,
-                            child: Container(
-                              width: 18,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                color: Palette.fg,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Palette.card, width: 4),
+                          for (var i = 0; i < bar.shares.length; i++) ...[
+                            if (i > 0) SizedBox(width: big ? 4 : 3),
+                            Expanded(
+                              flex: bar.shares[i],
+                              child: DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: bar.colors[i].withValues(alpha: i == bar.zone ? 1 : .3),
+                                  shape: const StadiumBorder(),
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 7, bottom: 2),
-                      child: SizedBox(
-                        height: 16,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            for (final (i, kg) in scale.bounds.indexed)
-                              Positioned(
-                                left: x((border += _shares[i]) / 100),
-                                top: 0,
-                                child: FractionalTranslation(
-                                  translation: const Offset(-.5, 0),
-                                  child: Text(
-                                    i == scale.bounds.length - 1 ? strings.tf('fmt.kg', [kg]) : '$kg',
-                                    softWrap: false,
-                                    style: ts(12, color: Palette.muted),
-                                  ),
-                                ),
-                              ),
-                          ],
+                    Positioned(
+                      left: x(at) - dot / 2,
+                      top: (thick - dot) / 2,
+                      child: Container(
+                        width: dot,
+                        height: dot,
+                        decoration: BoxDecoration(
+                          color: Palette.fg,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Palette.card, width: big ? 4 : 3),
                         ),
                       ),
                     ),
                   ],
-                );
-              },
+                ),
+              ),
             ),
-          ),
-        ],
-      ),
+            ExcludeSemantics(
+              child: Padding(
+                padding: EdgeInsets.only(top: big ? 8 : 6, bottom: 2),
+                child: SizedBox(
+                  height: big ? 16 : 14,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      for (final (i, text) in bar.borders.indexed)
+                        if ((border += bar.shares[i]) > 0 &&
+                            (i == bar.borders.length - 1 || text != bar.borders[i + 1]))
+                          Positioned(
+                            left: x(border / total),
+                            top: 0,
+                            child: FractionalTranslation(
+                              translation: const Offset(-.5, 0),
+                              child: Text(text, softWrap: false, style: ts(big ? 12 : 11, color: Palette.muted)),
+                            ),
+                          ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

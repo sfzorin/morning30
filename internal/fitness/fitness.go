@@ -1,6 +1,6 @@
-// Package fitness turns a short self-test (push-ups, squats in a minute, plank,
-// pull-ups) into a fitness index from 0 to 100 and into a starting point for a
-// program: which ready program, how hard, how many rounds.
+// Package fitness turns a short self-test (push-ups, chair stands in 30
+// seconds, plank, pull-ups) into a fitness index from 0 to 100 and into a
+// starting point for a program: which ready program, how hard, how many rounds.
 //
 // Each test is compared with a typical result for the person's age and sex:
 // the typical result scores 50 points, twice that scores 100. The index is the
@@ -105,15 +105,21 @@ func (p Profile) HasAge() bool { return p.Age >= MinAge && p.Age <= MaxAge }
 
 // Results of one test. A negative value means the test was skipped.
 type Results struct {
-	PushUps  int `json:"pushUps"`
-	Squats   int `json:"squats"`   // in one minute
+	PushUps int `json:"pushUps"`
+	// Squats are chair stands in 30 seconds: sit down until the chair is
+	// touched, stand up straight, arms crossed. The test was squats in one
+	// minute before; the field, the column and the JSON key kept the name.
+	Squats   int `json:"squats"`
 	PlankSec int `json:"plankSec"` // seconds held
 	PullUps  int `json:"pullUps"`
 }
 
+// ChairSeconds is how long the chair stands are counted.
+const ChairSeconds = 30
+
 const (
 	MaxPushUps  = 200
-	MaxSquats   = 150
+	MaxSquats   = 60
 	MaxPlankSec = 1200
 	MaxPullUps  = 100
 )
@@ -150,13 +156,15 @@ func (r Results) Clamp() Results {
 // norm is the typical result in each test for one age band and sex.
 type norm struct{ push, squat, plank, pull float64 }
 
-// Adult bands: under 30, 30–39, 40–49, 50–59, 60 and over.
+// Adult bands: under 30, 30–39, 40–49, 50–59, 60 and over. The chair
+// stands follow the 30-second chair-stand test: about 18 at twenty, the
+// middle of the Senior Fitness Test range at sixty (Rikli & Jones).
 var (
-	menNorms   = []norm{{25, 40, 90, 8}, {20, 36, 80, 6}, {16, 32, 70, 5}, {12, 28, 60, 3}, {10, 24, 50, 2}}
-	womenNorms = []norm{{15, 35, 75, 2}, {13, 32, 70, 1}, {11, 28, 60, 1}, {9, 24, 50, 1}, {7, 20, 40, 1}}
+	menNorms   = []norm{{25, 19, 90, 8}, {20, 18, 80, 6}, {16, 17, 70, 5}, {12, 16, 60, 3}, {10, 15, 50, 2}}
+	womenNorms = []norm{{15, 18, 75, 2}, {13, 17, 70, 1}, {11, 16, 60, 1}, {9, 15, 50, 1}, {7, 14, 40, 1}}
 	// Children: 6–9, 10–13, 14–17.
-	boyNorms  = []norm{{8, 25, 30, 1}, {15, 32, 50, 3}, {22, 40, 70, 6}}
-	girlNorms = []norm{{6, 23, 30, 1}, {10, 30, 45, 1}, {14, 36, 60, 2}}
+	boyNorms  = []norm{{8, 16, 30, 1}, {15, 18, 50, 3}, {22, 19, 70, 6}}
+	girlNorms = []norm{{6, 15, 30, 1}, {10, 17, 45, 1}, {14, 18, 60, 2}}
 )
 
 func (p Profile) norm() norm {
@@ -203,6 +211,72 @@ func Index(p Profile, r Results) (index int, ok bool) {
 	sum := points(r.PushUps, n.push) + points(r.Squats, n.squat) +
 		points(r.PlankSec, n.plank) + points(r.PullUps, n.pull)
 	return int(math.Round(sum / 4)), true
+}
+
+// The zones of one result against the typical one for the age and sex.
+const (
+	ResultLow   = iota // under half the typical result
+	ResultBelow        // under 80% of it
+	ResultNorm         // up to 125% of it
+	ResultAbove
+)
+
+// resultBorders are where the zones above the lowest start, as parts of the
+// typical result.
+var resultBorders = [3]float64{.5, .8, 1.25}
+
+// Scale is where one result stands among the zones.
+type Scale struct {
+	Value  int
+	Zone   int     // ResultLow .. ResultAbove
+	Bounds [3]int  // the lowest result of each zone above ResultLow
+	Within float64 // 0..1 through the zone; the top zone ends at twice the typical result
+}
+
+// Scales places each exercise of a test among the zones, in the order
+// push-ups, chair stands, plank, pull-ups. ok[i] is false for a skipped
+// exercise and for all of them while the age is not known.
+func (p Profile) Scales(r Results) (s [4]Scale, ok [4]bool) {
+	if !p.HasAge() {
+		return s, ok
+	}
+	n := p.norm()
+	typical := [4]float64{n.push, n.squat, n.plank, n.pull}
+	for i, v := range [4]int{r.PushUps, r.Squats, r.PlankSec, r.PullUps} {
+		if v < 0 {
+			continue
+		}
+		step := 1.0
+		if i == 2 {
+			step = 5 // plank borders in whole five seconds
+		}
+		s[i], ok[i] = scale(v, typical[i], step), true
+	}
+	return s, ok
+}
+
+func scale(v int, typical, step float64) Scale {
+	s := Scale{Value: v}
+	for i, part := range resultBorders {
+		// The epsilon keeps a border that is a whole number (.8 × 20) from
+		// rounding up past it.
+		s.Bounds[i] = int(math.Max(1, math.Ceil(part*typical/step-1e-9)*step))
+		if v >= s.Bounds[i] {
+			s.Zone = i + 1
+		}
+	}
+	lo, hi := 0, int(math.Max(2*typical, float64(s.Bounds[2])+step))
+	if s.Zone > 0 {
+		lo = s.Bounds[s.Zone-1]
+	}
+	if s.Zone < 3 {
+		hi = s.Bounds[s.Zone]
+	}
+	s.Within = .5
+	if hi > lo {
+		s.Within = math.Max(0, math.Min(1, float64(v-lo)/float64(hi-lo)))
+	}
+	return s
 }
 
 // Level names for an index: "low", "fair", "good", "great".
@@ -398,7 +472,7 @@ func ParseConcerns(s string) []string {
 // Tables are the reference values this package scores with, for the phone
 // app, which carries a copy and must score the same.
 type Tables struct {
-	Men      [][4]float64 `json:"men"` // push-ups, squats, plank seconds, pull-ups; by adult age band
+	Men      [][4]float64 `json:"men"` // push-ups, chair stands, plank seconds, pull-ups; by adult age band
 	Women    [][4]float64 `json:"women"`
 	Boys     [][4]float64 `json:"boys"` // by child age band
 	Girls    [][4]float64 `json:"girls"`

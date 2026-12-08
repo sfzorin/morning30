@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:morning30/content/fitness.dart';
 import 'package:morning30/main.dart';
+import 'package:morning30/ui/fitness/fitness_screens.dart';
 import 'package:morning30/ui/workout/workout_screen.dart';
 
 import 'home_screen_test.dart' show startModel;
@@ -143,20 +144,21 @@ void main() {
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
 
-    // Squats: a minute counted down, then the count entered.
-    expect(find.text('Сколько успеете за минуту'), findsOneWidget);
+    // Chair stands: 30 seconds counted down, then the count entered.
+    expect(find.text('Вставания со стула'), findsOneWidget);
+    expect(voice.said.last, startsWith('Вставания со стула. Руки на груди.'));
     await tester.tap(find.text('Запустить таймер'));
     await tester.pump();
     expect(voice.said.last, 'Старт');
-    expect(find.text('1:00'), findsOneWidget);
+    expect(find.text('0:30'), findsOneWidget);
     expect(find.text('Готово'), findsNothing);
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('0:58'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 59));
+    expect(find.text('0:28'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 29));
     expect(beeps, 1);
     expect(voice.said.last, 'Стоп');
     expect(awake, [true, false]);
-    await tester.enterText(find.byType(EditableText), '30');
+    await tester.enterText(find.byType(EditableText), '15');
     await tester.pump();
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
@@ -186,58 +188,67 @@ void main() {
     final p = model.profile;
     final scale = p.weightScale(model.content.fitness)!;
     final index = withWeight(
-      fitnessIndex(p, const FitnessResults(21, 30, 63, 4), model.content.fitness)!,
+      fitnessIndex(p, const FitnessResults(21, 15, 63, 4), model.content.fitness)!,
       scale.points,
     );
+    final level = {'low': 'Начальная', 'fair': 'Средняя', 'good': 'Хорошая', 'great': 'Отличная'}[fitnessLevel(index)]!;
     expect(scale.zone, Zone.yellowHigh);
-    for (final text in [
-      'Ваша форма',
-      '$index',
-      'из 100',
-      'Средняя',
-      'Отжимания',
-      '21',
-      'Приседания за минуту',
-      '30',
-      '1:03',
-      'Подтягивания',
-      '4',
-      'Вес',
-      '84 кг',
-      '49',
-      '57',
-      '77',
-      '92 кг',
-      'Пройти тест',
-      'Утренняя зарядка',
-      'Начать',
-    ]) {
+    // The index, named, on the same scale as in settings, with no level written.
+    expect(find.text('Индекс формы'), findsOneWidget);
+    final total = find.byType(FitnessIndexBar);
+    expect(total, findsOneWidget);
+    expect(find.descendant(of: total, matching: find.text('$index')), findsOneWidget);
+    expect(find.text(level), findsNothing);
+    for (final text in ['Ваша форма', 'Отжимания', 'Вставания со стула', 'Планка', 'Подтягивания', 'Вес']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
-    expect(find.textContaining('2 круга'), findsOneWidget);
-    // The five zones of the weight scale are drawn, not only its mark.
+    // The results above their marks, the borders under the scales: a man of
+    // 42 is typical at 16 push-ups, 17 stands, 70 s of plank, 5 pull-ups.
+    for (final text in ['21', '8', '13', '20', '15', '9', '14', '22', '1:03', '0:35', '1:00', '1:30', '4', '3', '7',
+        '84 кг', '49', '57', '77', '92 кг', 'Пройти тест']) {
+      expect(find.text(text), findsWidgets, reason: text);
+    }
+    // Each result takes the colour of its zone: 21 push-ups is above the norm.
+    expect(tester.widget<Text>(find.text('21')).style!.color, const Color(0xFF10B981));
+    expect(tester.widget<Text>(find.text('1:03')).style!.color, const Color(0xFF34D399));
+    // Only the score, the results and the way to test again: no program offer.
+    expect(find.text('Начать'), findsNothing);
+    // The index's and the four results' scales of four zones and the weight's
+    // five are drawn, not only their marks.
     final zones = find.byWidgetPredicate(
       (w) =>
           w is DecoratedBox &&
           w.decoration is ShapeDecoration &&
           (w.decoration as ShapeDecoration).shape is StadiumBorder,
     );
-    final drawn = zones.evaluate().where((zone) => zone.size!.height == 8 && zone.size!.width > 20);
-    expect(drawn, hasLength(5));
+    final drawn = zones.evaluate().where((zone) => zone.size!.height == 8 && zone.size!.width > 10);
+    expect(drawn, hasLength(4 * 4 + 5));
+    // The index's scale is the bold one.
+    final bold = zones.evaluate().where((zone) => zone.size!.height == 12 && zone.size!.width > 10);
+    expect(bold, hasLength(4));
 
-    // Back on settings, the summary leads to the result.
+    // Back on settings, the index on its scale, with no level written, leads to the result.
     await tester.tap(find.bySemanticsLabel('Настройки'));
     await tester.pumpAndSettle();
-    expect(find.text('$index · Средняя'), findsOneWidget);
-
-    // "Start" switches to the recommended program and opens its workout.
-    await tester.tap(find.text('$index · Средняя'));
+    final summary = find.byType(FitnessIndexBar);
+    expect(summary, findsOneWidget);
+    expect(find.descendant(of: summary, matching: find.text('$index')), findsOneWidget);
+    expect(find.text(level), findsNothing);
+    expect(find.textContaining('· $level'), findsNothing);
+    await tester.tap(summary);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Начать'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(WorkoutScreen), findsOneWidget);
-    expect(model.currentSource, 'demo');
+    expect(find.text('Ваша форма'), findsOneWidget);
+
+    // After a test the button in settings opens the details, which lead to the test.
+    await tester.tap(find.bySemanticsLabel('Настройки'));
+    await tester.pumpAndSettle();
+    expect(find.text('Пройти тест'), findsNothing);
+    await tester.tap(find.text('Подробнее'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ваша форма'), findsOneWidget);
+    await tester.tap(find.text('Пройти тест'));
+    await tester.pumpAndSettle();
+    expect(find.text('Тест'), findsOneWidget);
   });
 
   testWidgets('a test with every exercise skipped keeps nothing', (tester) async {

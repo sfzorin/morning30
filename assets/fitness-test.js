@@ -1,4 +1,4 @@
-// The voice-guided fitness self-test: push-ups, squats in one minute, a plank
+// The voice-guided fitness self-test: push-ups, chair stands in 30 seconds, a plank
 // hold and pull-ups. Each result is entered on the spot; at the end the results
 // go to /api/fitness/test and the result screen (/fitness) opens.
 //
@@ -112,7 +112,7 @@
   }
   function tick() {
     var step = steps[idx];
-    var limit = step.kind === "minute" ? 60 : step.max;
+    var limit = step.kind === "timed" ? step.seconds : step.max;
     var seconds = elapsed();
     if (seconds >= limit) {
       stopMeasurement(limit);
@@ -120,7 +120,7 @@
       speak(L.stop);
       return;
     }
-    el.clock.textContent = clock(step.kind === "minute" ? limit - seconds : seconds);
+    el.clock.textContent = clock(step.kind === "timed" ? limit - seconds : seconds);
   }
   function startClock() {
     startedAt = Date.now();

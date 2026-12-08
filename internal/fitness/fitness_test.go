@@ -10,13 +10,13 @@ import (
 func TestIndexMatchesNorms(t *testing.T) {
 	man40 := Profile{Sex: "m", Age: 41}
 	// Exactly the typical results score 50; twice that caps at 100.
-	if got, ok := Index(man40, Results{16, 32, 70, 5}); !ok || got != 50 {
+	if got, ok := Index(man40, Results{16, 17, 70, 5}); !ok || got != 50 {
 		t.Fatalf("typical man 40-49 = %d %v, want 50", got, ok)
 	}
-	if got, _ := Index(man40, Results{40, 80, 200, 20}); got != 100 {
+	if got, _ := Index(man40, Results{40, 40, 200, 20}); got != 100 {
 		t.Fatalf("strong man = %d, want 100", got)
 	}
-	for _, partial := range []Results{{16, 32, 70, -1}, {-1, 150, -1, -1}, {-1, -1, -1, -1}} {
+	for _, partial := range []Results{{16, 17, 70, -1}, {-1, 60, -1, -1}, {-1, -1, -1, -1}} {
 		if _, ok := Index(man40, partial); ok {
 			t.Errorf("partial results %+v produced an index", partial)
 		}
@@ -30,15 +30,49 @@ func TestIndexMatchesNorms(t *testing.T) {
 		t.Errorf("four measured zeros = %d %v, want 0 true", got, ok)
 	}
 	// The same result means more for an older woman.
-	young, _ := Index(Profile{Sex: "m", Age: 25}, Results{12, 30, 60, 0})
-	older, _ := Index(Profile{Sex: "f", Age: 62}, Results{12, 30, 60, 0})
+	young, _ := Index(Profile{Sex: "m", Age: 25}, Results{12, 15, 60, 0})
+	older, _ := Index(Profile{Sex: "f", Age: 62}, Results{12, 15, 60, 0})
 	if older <= young {
 		t.Fatalf("older woman %d should score above young man %d", older, young)
 	}
 	// Children have their own norms.
-	kid, _ := Index(Profile{Child: true, Sex: "b", Age: 8}, Results{8, 25, 30, 1})
+	kid, _ := Index(Profile{Child: true, Sex: "b", Age: 8}, Results{8, 16, 30, 1})
 	if kid != 50 {
 		t.Fatalf("typical boy = %d, want 50", kid)
+	}
+}
+
+func TestScales(t *testing.T) {
+	man35 := Profile{Sex: "m", Age: 35} // typical: 20 push-ups, 18 stands, 80 s, 6 pull-ups
+	s, ok := man35.Scales(Results{PushUps: 18, Squats: 13, PlankSec: 130, PullUps: -1})
+	if ok != [4]bool{true, true, true, false} {
+		t.Fatalf("ok = %v", ok)
+	}
+	want := []struct {
+		bounds [3]int
+		zone   int
+	}{{[3]int{10, 16, 25}, ResultNorm}, {[3]int{9, 15, 23}, ResultBelow}, {[3]int{40, 65, 100}, ResultAbove}}
+	for i, w := range want {
+		if s[i].Bounds != w.bounds || s[i].Zone != w.zone {
+			t.Errorf("exercise %d: bounds %v zone %d, want %v %d", i, s[i].Bounds, s[i].Zone, w.bounds, w.zone)
+		}
+	}
+	// A border belongs to the zone it starts; the top zone runs to twice the typical result.
+	if got := scale(16, 20, 1); got.Zone != ResultNorm || got.Within != 0 {
+		t.Errorf("16 of 20 = %+v, want the start of the norm", got)
+	}
+	if got := scale(40, 20, 1); got.Zone != ResultAbove || got.Within != 1 {
+		t.Errorf("40 of 20 = %+v, want the end of the top zone", got)
+	}
+	if got := scale(0, 20, 1); got.Zone != ResultLow || got.Within != 0 {
+		t.Errorf("0 of 20 = %+v", got)
+	}
+	// One pull-up typical: no result falls in the yellow zone, nothing breaks.
+	if got := scale(1, 1, 1); got.Bounds != [3]int{1, 1, 2} || got.Zone != ResultNorm {
+		t.Errorf("1 of 1 = %+v", got)
+	}
+	if _, ok := (Profile{}).Scales(Results{1, 1, 1, 1}); ok != [4]bool{} {
+		t.Errorf("scales without an age: %v", ok)
 	}
 }
 

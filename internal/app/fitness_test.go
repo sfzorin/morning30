@@ -43,7 +43,7 @@ func TestFitnessHTTPPreservesMissingMeasurements(t *testing.T) {
 	if !has || hasPrev || latest.HasIndex || latest.Results != (fitness.Results{PushUps: -1, Squats: 0, PlankSec: -1, PullUps: -1}) {
 		t.Fatalf("partially filled form = %+v, has=%v hasPrevious=%v", latest, has, hasPrev)
 	}
-	post(`{"pushUps":16,"squats":32,"plankSec":70,"pullUps":5}`, 200, `{"index":null}`)
+	post(`{"pushUps":16,"squats":17,"plankSec":70,"pullUps":5}`, 200, `{"index":null}`)
 	if _, ok := LatestFitnessIndex(u.ID); ok {
 		t.Fatal("unknown age produced an index")
 	}
@@ -97,7 +97,7 @@ func TestLatestCompleteFitnessSurvivesPartialAttempts(t *testing.T) {
 	if index, ok := LatestFitnessIndex(u.ID); !ok || index != 34 || FitnessPlan(u.ID).Level != -2 {
 		t.Fatalf("recommendation lost last full index: %d, %v", index, ok)
 	}
-	add(db.FitnessTest{PushUps: 16, Squats: 32, PlankSec: 70, PullUps: 5, Score: 50})
+	add(db.FitnessTest{PushUps: 16, Squats: 17, PlankSec: 70, PullUps: 5, Score: 50})
 	latest, previous, _, hasPrevious = LatestFitness(u.ID)
 	if !latest.HasIndex || latest.Index != 50 || !hasPrevious || previous.Index != 34 {
 		t.Fatalf("comparison included an incomplete attempt: %+v, %+v", latest, previous)
@@ -120,7 +120,7 @@ func TestWeightCountsInTheIndex(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	test := fitness.Results{PushUps: 16, Squats: 32, PlankSec: 70, PullUps: 5} // 50 for a man of 41
+	test := fitness.Results{PushUps: 16, Squats: 17, PlankSec: 70, PullUps: 5} // 50 for a man of 41
 
 	profile(100) // red zone: 10 points
 	if index, saved, err := RecordFitnessTest(u.ID, test); err != nil || !saved || index == nil || *index != 40 {
@@ -166,7 +166,7 @@ func TestPendingScoreKeepsTheWeight(t *testing.T) {
 	if err := SaveFitnessProfile(u.ID, fitness.Profile{Sex: "m", Height: 175, Weight: 100}); err != nil {
 		t.Fatal(err)
 	}
-	if index, saved, _ := RecordFitnessTest(u.ID, fitness.Results{PushUps: 16, Squats: 32, PlankSec: 70, PullUps: 5}); index != nil || !saved {
+	if index, saved, _ := RecordFitnessTest(u.ID, fitness.Results{PushUps: 16, Squats: 17, PlankSec: 70, PullUps: 5}); index != nil || !saved {
 		t.Fatalf("a test without a year of birth = %v, %v", index, saved)
 	}
 	if err := SaveFitnessProfile(u.ID, fitness.Profile{BirthYear: time.Now().Year() - 41, Sex: "m", Height: 175, Weight: 100}); err != nil {

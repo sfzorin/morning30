@@ -317,6 +317,8 @@ h1, h2, h3 { margin: 0 0 .4em; }
   border-bottom: 1px solid var(--line);
 }
 .srow:last-child { border-bottom: none; }
+/* the last row on screen: rows after it may be hidden (the app-only reminder) */
+.srow:not(:has(~ :not(.hidden))) { border-bottom: none; }
 .srow > span:first-child { color: var(--muted); font-size: 14px; flex: 0 0 auto; }
 .srow.col { flex-direction: column; align-items: stretch; gap: 8px; }
 .srow .row-between { display: flex; justify-content: space-between; width: 100%; }
@@ -1314,35 +1316,47 @@ body:has(.player) {
   .fit-test .fit-count, .fit-test .fit-clock { grid-area: 3 / 2; justify-self: center; }
   .fit-test .fit-err { grid-column: 1 / -1; }
 }
-.fit-score { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
-.fit-index { font-size: 56px; font-weight: 800; line-height: 1; }
-.fit-of { color: var(--muted); }
+/* The index the results add up to: named, its number large, its scale bold. */
+.fit-total { padding: 14px 16px 12px; margin: 12px 0; }
+.fit-total h2 { margin: 0; font-size: 16px; }
+.fit-total .fit-val { height: 52px; }
+.fit-total .fit-val b { inset-inline-start: clamp(0px, calc(var(--at) - 48px), calc(100% - 96px)); width: 96px; font-size: 44px; font-weight: 800; line-height: 52px; }
+.fit-total .fit-zones { height: 12px; gap: 4px; margin-top: 4px; }
+.fit-total .fit-zone-mark { width: 24px; height: 24px; border-width: 4px; }
+.fit-total .fit-zone-kg { height: 16px; margin-top: 8px; font-size: 12px; }
 .fit-level { color: var(--accent); font-weight: 700; margin: 4px 0 16px; }
 .fit-res { color: var(--fg); }
-/* The weight among the WHO zones: red, yellow, green, yellow, red, and a mark where the person is. */
-.srow.fit-weight { flex-direction: column; align-items: stretch; gap: 0; }
-.fit-weight-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.fit-weight-top > span:first-child { color: var(--muted); font-size: 14px; }
-.fit-zones { position: relative; display: flex; gap: 3px; height: 8px; margin-top: 16px; }
+/* A result on its scale: the name, then the zones with the result above the
+   mark and the borders under it. The weight's zones: red, yellow, green,
+   yellow, red; an exercise's: red, yellow, green, bright green. */
+.srow.fit-line { align-items: center; gap: 14px; padding: 8px 0 6px; }
+.fit-line > span:first-child { flex: 0 0 96px; line-height: 1.25; padding-top: 6px; }
+.fit-scale { flex: 1 1 auto; min-width: 0; }
+.fit-val { position: relative; height: 22px; }
+.fit-val b { position: absolute; inset-inline-start: clamp(0px, calc(var(--at) - 32px), calc(100% - 64px)); width: 64px; text-align: center; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.fit-zones { position: relative; display: flex; gap: 3px; height: 8px; }
 .fit-zone { border-radius: 999px; opacity: .3; }
 .fit-zone.on { opacity: 1; }
 .fit-zone.red { background: var(--danger); }
 .fit-zone.yellow { background: #fbbf24; }
 .fit-zone.green { background: var(--ok); }
-.fit-zone-mark { position: absolute; top: 50%; inset-inline-start: var(--at); width: 18px; height: 18px; border-radius: 50%; background: var(--fg); border: 4px solid var(--card); transform: translate(-50%, -50%); }
-.fit-zone-kg { position: relative; height: 16px; margin: 7px 0 2px; color: var(--muted); font-size: 12px; }
+.fit-zone.high { background: #10b981; }
+.fit-zone-mark { position: absolute; top: 50%; inset-inline-start: var(--at); width: 16px; height: 16px; border-radius: 50%; background: var(--fg); border: 3px solid var(--card); transform: translate(-50%, -50%); }
+.fit-zone-kg { position: relative; height: 14px; margin: 6px 0 2px; color: var(--muted); font-size: 11px; }
 .fit-zone-kg span { position: absolute; inset-inline-start: var(--at); transform: translateX(-50%); white-space: nowrap; }
 [dir="rtl"] .fit-zone-mark { transform: translate(50%, -50%); }
 [dir="rtl"] .fit-zone-kg span { transform: translateX(50%); }
-.fit-plan { padding: 14px 16px; margin-top: 14px; }
-.fit-plan p { margin: 0; }
-.fit-plan-name { font-weight: 700; font-size: 16px; }
-.fit-plan-meta { color: var(--muted); font-size: 14px; margin-top: 4px !important; }
-.fit-assessment { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; }
-.fit-assessment > div { flex: 1 1 10em; min-width: 0; }
-.fit-assessment h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.fit-assessment { padding: 12px 16px; }
+.fit-assess-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.fit-assessment h2 { flex: 1 1 10em; min-width: 0; margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.fit-index-scale { display: block; margin-top: 10px; color: inherit; text-decoration: none; }
 .fit-score-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 14px; }
 .fit-score-link .ic { flex: none; width: 16px; height: 16px; }
+/* The colour of a zone or of a level of the index. */
+.c-red { color: var(--danger); }
+.c-yellow { color: #fbbf24; }
+.c-green { color: var(--ok); }
+.c-high { color: #10b981; }
 .fit-assessment .fit-test-start { min-height: 44px; align-self: center; }
 
 /* ---- AI coach ---- */

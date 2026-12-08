@@ -103,6 +103,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final s = m.strings;
       final insets = MediaQuery.paddingOf(context).bottom + MediaQuery.viewInsetsOf(context).bottom;
       final summary = m.fitnessSummary;
+      final latest = m.fitness.$1;
       Uri site(String page) => Uri.parse('https://morning30.com/$page?lang=${m.lang}');
       return ColoredBox(
         color: Palette.bg,
@@ -128,9 +129,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         _Assessment(
                           title: s.t('fitness.assessment'),
                           summary: summary,
-                          start: s.t('fitness.retest'),
+                          index: latest?.index,
+                          // Before the first test the button starts it; after, it opens
+                          // the result, which shows what the form is made of and has
+                          // its own way into the test.
+                          start: s.t(latest == null ? 'fitness.retest' : 'fitness.details'),
                           onSummary: () => FitnessResultScreen.open(context, m, devices: widget.devices),
-                          onStart: () => FitnessTestScreen.open(context, m, devices: widget.devices),
+                          onStart: latest == null
+                              ? () => FitnessTestScreen.open(context, m, devices: widget.devices)
+                              : () => FitnessResultScreen.open(context, m, devices: widget.devices),
                         ),
                         const SizedBox(height: 8),
                         _Card(
@@ -667,6 +674,7 @@ class _Assessment extends StatelessWidget {
   const _Assessment({
     required this.title,
     required this.summary,
+    required this.index,
     required this.start,
     required this.onSummary,
     required this.onStart,
@@ -674,18 +682,38 @@ class _Assessment extends StatelessWidget {
 
   final String title;
   final String summary;
+
+  /// The last index, drawn on its scale; null shows [summary] instead.
+  final int? index;
   final String start;
   final VoidCallback onSummary;
   final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
-    final about = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: ts(16, weight: FontWeight.w700)),
-        if (summary.isNotEmpty)
-          Pressable(
+    final heading = Text(title, style: ts(16, weight: FontWeight.w700));
+    final button = AppButton(
+      label: start,
+      onTap: onStart,
+      colors: accentColors,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+      size: 14,
+      minHeight: 44,
+    );
+    // The index on its scale, or how many exercises were measured; either
+    // opens the whole result.
+    final last = index != null
+        ? Pressable(
+            onTap: onSummary,
+            label: '$title · $summary',
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: FitnessIndexBar(index: index!),
+            ),
+          )
+        : summary.isEmpty
+        ? null
+        : Pressable(
             onTap: onSummary,
             label: '$title · $summary',
             child: ConstrainedBox(
@@ -701,47 +729,43 @@ class _Assessment extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-      ],
-    );
-    final button = AppButton(
-      label: start,
-      onTap: onStart,
-      colors: accentColors,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-      size: 14,
-      minHeight: 44,
-    );
+          );
     return Container(
       decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(cardRadius)),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final painter = TextPainter(
-            text: TextSpan(
-              text: start,
-              style: ts(14, weight: FontWeight.w600),
-            ),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-          )..layout();
-          final buttonWidth = painter.width + 32;
-          painter.dispose();
-          // The heading's part wants at least 10em of the row.
-          if (box.maxWidth - buttonWidth - 12 >= 160) {
-            return Row(
-              children: [
-                Expanded(child: about),
-                const SizedBox(width: 12),
-                button,
-              ],
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [about, const SizedBox(height: 8), button],
-          );
-        },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) {
+              final painter = TextPainter(
+                text: TextSpan(
+                  text: start,
+                  style: ts(14, weight: FontWeight.w600),
+                ),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+              )..layout();
+              final buttonWidth = painter.width + 32;
+              painter.dispose();
+              // The heading wants at least 10em of the row; else the button goes under it.
+              if (box.maxWidth - buttonWidth - 12 >= 160) {
+                return Row(
+                  children: [
+                    Expanded(child: heading),
+                    const SizedBox(width: 12),
+                    button,
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [heading, const SizedBox(height: 8), button],
+              );
+            },
+          ),
+          ?last,
+        ],
       ),
     );
   }

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('./fitness-test.js', import.meta.url), 'utf8');
 const steps = [
-  { id: 'push', kind: 'count', max: 200 }, { id: 'squat', kind: 'minute', max: 150 },
+  { id: 'push', kind: 'count', max: 200 }, { id: 'squat', kind: 'timed', max: 60, seconds: 30 },
   { id: 'plank', kind: 'hold', max: 1200 }, { id: 'pull', kind: 'count', max: 100 },
 ].map(step => ({ ...step, name: step.id }));
 
@@ -78,18 +78,18 @@ test('known squats can be typed immediately and measured plank seconds can be co
   assert.deepEqual(s.requests, [{ url: '/api/fitness/test', body: { pushUps: -1, squats: 23, plankSec: 64, pullUps: 0 } }]);
 });
 
-test('squat countdown can finish early or run to one minute and always returns to the count field', () => {
+test('chair-stand countdown can finish early or run to 30 seconds and always returns to the count field', () => {
   const s = screen();
   s.click('skip-step');
   s.click('timer');
   s.advance(15250);
-  assert.equal(s.node('.fit-clock').textContent, '0:45');
+  assert.equal(s.node('.fit-clock').textContent, '0:15');
   s.click('timer');
   assert.equal(s.input.value, '');
   assert.ok(s.node('.fit-main').disabled);
   s.type('12');
   s.click('timer');
-  s.advance(62000);
+  s.advance(32000);
   assert.equal(s.node('.fit-count').classList.hidden, false);
   assert.equal(s.node('.fit-timer').textContent, 'Start timer');
   assert.equal(s.input.value, '12');

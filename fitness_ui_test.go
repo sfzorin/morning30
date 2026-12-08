@@ -43,10 +43,17 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 	check := func(hasScore bool) {
 		t.Helper()
 		page := render("/settings")
-		for _, want := range []string{`id="profile"`, `name="birth_year"`, `name="birth_month"`, `name="height"`, `name="weight"`, `id="assessment"`, `href="/test?from=settings"`, i18n.T("ru", "fitness.retest")} {
+		for _, want := range []string{`id="profile"`, `name="birth_year"`, `name="birth_month"`, `name="height"`, `name="weight"`, `id="assessment"`} {
 			if !strings.Contains(page, want) {
 				t.Fatalf("settings missing %q", want)
 			}
+		}
+		// Before the first test the button starts it; after, it opens the
+		// result, which has the way into the test.
+		start := strings.Contains(page, `href="/test?from=settings"`) && strings.Contains(page, i18n.T("ru", "fitness.retest"))
+		details := strings.Contains(page, i18n.T("ru", "fitness.details"))
+		if start == hasScore || details != hasScore {
+			t.Fatalf("with a score %t the button should be the details, without it the test", hasScore)
 		}
 		if strings.Count(page, `name="figure"`) != 4 || strings.Contains(page, `href="/about`) || strings.Contains(page, i18n.T("ru", "fitness.test_tasks")) {
 			t.Fatal("profile should offer one figure selection, and the assessment should open directly")
@@ -70,11 +77,13 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 	}
 	check(true)
 	result := render("/fitness")
-	if !strings.Contains(result, `class="fit-index">34<`) {
+	// The index, named, on the same scale as in settings, with no level written.
+	if !strings.Contains(result, `class="settings-card fit-total"`) || !strings.Contains(result, "<h2>"+i18n.T("ru", "fitness.index_name")+"</h2>") || !strings.Contains(result, `class="c-red" style="--at:`) || !strings.Contains(result, ">34<") || strings.Contains(result, i18n.T("ru", "fitness.level_low")) {
 		t.Fatal("complete score missing from results")
 	}
 	// Without a height and a weight the weight row leads to where they are entered.
-	if !strings.Contains(result, i18n.T("ru", "fitness.set_body")) || strings.Contains(result, `class="fit-zones"`) {
+	// The index and the four exercises have their scales; the weight has none.
+	if !strings.Contains(result, i18n.T("ru", "fitness.set_body")) || strings.Count(result, `class="fit-zones"`) != 5 {
 		t.Fatal("the weight row should ask for the height and weight")
 	}
 	// With them, the scale shows the zone and the borders for the person's height, and the index counts the weight.
@@ -82,13 +91,19 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 		t.Fatal(err)
 	}
 	result = render("/fitness")
-	for _, want := range []string{`class="fit-index">24<`, `class="fit-zones"`, `class="fit-zone red on"`, ">49<", ">57<", ">77<", ">92 кг<", ">100 кг<"} {
+	for _, want := range []string{">24<", `class="fit-zones"`, `class="fit-zone red on"`, ">49<", ">57<", ">77<", ">92 кг<", ">100 кг<"} {
 		if !strings.Contains(result, want) {
 			t.Fatalf("result with weight is missing %q", want)
 		}
 	}
-	if strings.Count(result, `class="fit-zone `) != 5 || strings.Count(result, " on\"") != 1 || strings.Contains(result, i18n.T("ru", "fitness.set_body")) {
-		t.Fatal("the scale should have five zones with one of them lit")
+	// Four zones for the index and each exercise and five for the weight, one
+	// lit on each scale.
+	if strings.Count(result, `class="fit-zone `) != 5*4+5 || strings.Count(result, " on\"") != 6 || strings.Contains(result, i18n.T("ru", "fitness.set_body")) {
+		t.Fatal("each scale should have its zones with one of them lit")
+	}
+	// The page offers no program.
+	if strings.Contains(result, i18n.T("ru", "home.start")) {
+		t.Fatal("the program offer should be gone")
 	}
 	if err := app.SaveFitnessProfile(guest.ID, fitness.Profile{BirthYear: time.Now().Year() - 37, Sex: "m"}); err != nil {
 		t.Fatal(err)

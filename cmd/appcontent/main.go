@@ -736,13 +736,14 @@ func libraryCases() any {
 
 // fitnessCase is one person and one test, and how the server scores them.
 type fitnessCase struct {
-	Profile fitnessProfile `json:"profile"`
-	Results [4]int         `json:"results"`
-	Index   *int           `json:"index"` // the four exercises; null without an index
-	Level   string         `json:"level"`
-	Weight  *fitnessWeight `json:"weight"` // null when the weight cannot be judged
-	Total   *int           `json:"total"`  // the index with the weight counted in
-	Plan    fitness.Plan   `json:"plan"`
+	Profile fitnessProfile  `json:"profile"`
+	Results [4]int          `json:"results"`
+	Index   *int            `json:"index"` // the four exercises; null without an index
+	Level   string          `json:"level"`
+	Weight  *fitnessWeight  `json:"weight"` // null when the weight cannot be judged
+	Scales  []*fitnessScale `json:"scales"` // each exercise; null when skipped or without an age
+	Total   *int            `json:"total"`  // the index with the weight counted in
+	Plan    fitness.Plan    `json:"plan"`
 }
 
 type fitnessProfile struct {
@@ -762,6 +763,12 @@ type fitnessWeight struct {
 	Points int     `json:"points"`
 }
 
+type fitnessScale struct {
+	Zone   int     `json:"zone"`
+	Bounds [3]int  `json:"bounds"`
+	Within float64 `json:"within"`
+}
+
 type ageCase struct {
 	Year   int    `json:"year"`
 	Month  int    `json:"month"`
@@ -778,7 +785,7 @@ func fitnessCases() any {
 	type body struct{ height, weight int }
 	bodies := []body{{0, 0}, {175, 0}, {175, 100}, {175, 84}, {175, 72}, {175, 52}, {175, 44}, {175, 140},
 		{130, 33}, {130, 27}, {104, 19}, {150, 90}, {190, 45}, {120, 16}, {160, 60}}
-	results := [][4]int{{21, 30, 63, 4}, {9, 26, 35, 1}, {60, 70, 400, 25}, {0, 0, 0, 0}, {12, -1, 70, 3}}
+	results := [][4]int{{21, 15, 63, 4}, {9, 11, 35, 1}, {60, 40, 400, 25}, {0, 0, 0, 0}, {12, -1, 70, 3}, {16, 16, 65, 2}}
 	concerns := [][]string{{}, {fitness.Back}, {fitness.Knees}, {fitness.Pressure}, {fitness.Feet}, {fitness.Knees, fitness.Pressure}}
 	var cases []fitnessCase
 	n := 0
@@ -804,6 +811,13 @@ func fitnessCases() any {
 					}
 					if w, ok := p.WeightScale(); ok {
 						fc.Weight = &fitnessWeight{w.Zone, w.Bounds, w.Within, w.Points}
+					}
+					scales, measured := p.Scales(res)
+					fc.Scales = make([]*fitnessScale, 4)
+					for i, sc := range scales {
+						if measured[i] {
+							fc.Scales[i] = &fitnessScale{sc.Zone, sc.Bounds, sc.Within}
+						}
 					}
 					fc.Plan = fitness.Recommend(p, total, ok)
 					cases = append(cases, fc)
