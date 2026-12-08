@@ -17,6 +17,7 @@ import 'content/workout.dart';
 import 'data/progress.dart';
 import 'data/store.dart';
 import 'i18n/strings.dart';
+import 'reminders.dart';
 import 'sync/api.dart';
 import 'sync/sign_in.dart';
 import 'sync/sync.dart';
@@ -110,12 +111,14 @@ class AppModel extends ChangeNotifier {
     DateTime Function() now = DateTime.now,
     Sync? sync,
     SignInDevices signInDevices = const SignInDevices(),
+    Reminders reminders = const NoReminders(),
   }) async {
     final codes = content.languageCodes;
     final device = deviceLanguages.map((tag) => matchLanguage(tag, codes)).nonNulls.firstOrNull ?? 'en';
     final chosen = store.text('lang');
     final lang = chosen != null && codes.contains(chosen) ? chosen : device;
     final model = AppModel._(content, store, await content.strings(lang), now, device, sync, signInDevices);
+    model._reminders = reminders;
     await model._load();
     if (sync != null) {
       await sync.start();
@@ -502,6 +505,53 @@ class AppModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- the morning reminder ---------------------------------------------------
+
+  Reminders _reminders = const NoReminders();
+
+  /// The time of the morning reminder, "HH:MM", or "" when it is off. It is
+  /// kept on the phone only.
+  String get reminderTime {
+    final t = store.text('reminder_time') ?? '';
+    return parseTime(t) == null ? '' : t;
+  }
+
+  /// Turns the reminder on at [time], or off with "". A phone that does not
+  /// allow notifications leaves it off.
+  Future<void> setReminderTime(String time) async {
+    if (time.isNotEmpty && parseTime(time) == null) return;
+    store.put('reminder_time', time);
+    notifyListeners();
+    if (time.isNotEmpty && !await _reminders.allow()) {
+      store.put('reminder_time', '');
+      notifyListeners();
+    }
+    await planReminders();
+  }
+
+  /// Sets the coming week's reminders with what they will find: the next
+  /// day and how long it takes. Called whenever that may have changed.
+  Future<void> planReminders() async {
+    final day = currentDay;
+    final body = '${_strings.tf('fmt.day', [day])} · ≈ ${_strings.tf('fmt.min', [minutes(workout(day).estSec)])}';
+    final title = _strings.t('reminder.title');
+    await _reminders.plan([
+      for (final at in reminderMoments(reminderTime, _now(), doneToday: doneToday))
+        ReminderShot(at: at, title: title, body: body),
+    ], channel: _strings.t('settings.reminder'));
+  }
+
+  /// Takes over the reminder time of the old app, once.
+  Future<void> carryOverOldReminder() async {
+    if (store.text('reminder_time') != null || store.text('reminder_carried') == '1') return;
+    store.put('reminder_carried', '1');
+    final old = await _reminders.oldTime();
+    if (parseTime(old) != null) {
+      store.put('reminder_time', old);
+      notifyListeners();
+    }
+  }
+
   /// Starts every program again from day 1 and forgets the workout days.
   Future<void> resetProgress() async {
     store.resetProgress();
@@ -878,5 +928,7 @@ class AppModel extends ChangeNotifier {
       ),
     );
     notifyListeners();
+    // Today's reminder is no longer needed, and the next ones name a new day.
+    planReminders();
   }
 }

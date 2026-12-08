@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'icons.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -169,24 +170,44 @@ class _Menu<T extends Object> extends StatelessWidget {
                   );
                 }
                 final on = option.value == selected;
+                final label = Text(
+                  option.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(
+                    16,
+                    weight: on ? FontWeight.w700 : FontWeight.w400,
+                    color: on ? Palette.accent : Palette.fg,
+                  ),
+                );
                 return Pressable(
                   onTap: () => Navigator.of(context).pop(option.value),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        option.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ts(
-                          16,
-                          weight: on ? FontWeight.w700 : FontWeight.w400,
-                          color: on ? Palette.accent : Palette.fg,
+                  click: true,
+                  child: on
+                      // The chosen line: a soft plate with a check at its end.
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Palette.accent.withValues(alpha: .14),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 7),
+                              child: Row(
+                                children: [
+                                  Expanded(child: label),
+                                  const SizedBox(width: 8),
+                                  const AppIcon('check', size: 18, color: Palette.accent, stroke: 2.6),
+                                ],
+                              ),
+                            ),
+                          ),
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Align(alignment: AlignmentDirectional.centerStart, child: label),
                         ),
-                      ),
-                    ),
-                  ),
                 );
               },
             ),

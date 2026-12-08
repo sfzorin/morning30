@@ -126,76 +126,67 @@ class FigureTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
+    click: true,
     child: Semantics(
       selected: selected,
-      child: Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: Palette.card2,
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: selected ? Palette.accent : const Color(0x00000000), width: 2),
-        ),
-        child: Column(
-          children: [
-            AspectRatio(
-              aspectRatio: 1,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: ColoredBox(
-                  color: const Color(0xFFFFFFFF),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        'assets/content/characters/$figure-front.webp',
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
-                      ),
-                      if (selected)
-                        PositionedDirectional(
-                          top: 4,
-                          end: 4,
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            alignment: Alignment.center,
-                            decoration: const BoxDecoration(color: Palette.accent, shape: BoxShape.circle),
-                            child: ExcludeSemantics(
-                              child: Text(
-                                '✓',
-                                style: ts(12, weight: FontWeight.w800, color: Palette.onAccent),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(1, 6, 1, 4),
-                  child: ExactLines(
-                    size: 12,
-                    height: 1.2,
-                    child: Text(
-                      name,
-                      textAlign: TextAlign.center,
-                      style: ts(
-                        12,
-                        weight: FontWeight.w600,
-                        height: 1.2,
-                      ).copyWith(fontVariations: const [FontVariation('wght', 650)]),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.passthrough,
+        children: [
+          _tile(),
+          // The check sits on the corner of the tile, half outside it.
+          if (selected) const PositionedDirectional(top: -7, end: -7, child: CheckBadge()),
+        ],
       ),
+    ),
+  );
+
+  Widget _tile() => AnimatedContainer(
+    duration: const Duration(milliseconds: 180),
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: Palette.card2,
+      borderRadius: BorderRadius.circular(13),
+      border: Border.all(color: selected ? Palette.accent : const Color(0x00FB923C), width: 2),
+      boxShadow: [BoxShadow(color: Palette.accent.withValues(alpha: selected ? .3 : 0), blurRadius: 14)],
+    ),
+    child: Column(
+      children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: ColoredBox(
+              color: const Color(0xFFFFFFFF),
+              child: Image.asset(
+                'assets/content/characters/$figure-front.webp',
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(1, 6, 1, 4),
+              child: ExactLines(
+                size: 12,
+                height: 1.2,
+                child: Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: ts(
+                    12,
+                    weight: FontWeight.w600,
+                    height: 1.2,
+                  ).copyWith(fontVariations: const [FontVariation('wght', 650)]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

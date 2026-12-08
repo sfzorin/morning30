@@ -33,6 +33,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _monthOffset = 0;
+
+  /// The month calendar is folded into the streak row until asked for.
+  bool _calendarOpen = false;
   late String _shownOn = dateKey(widget.model.today);
   Timer? _dateTimer;
 
@@ -94,14 +97,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       children: [
                         _Hero(model: m, devices: widget.devices),
                         _ReadyPrograms(model: m),
-                        _StreakRow(streak: m.streak, label: s.t('home.streak')),
-                        _MonthCalendar(
+                        _StreakRow(
+                          streak: m.streak,
+                          label: s.t('home.streak'),
+                          calendarLabel: s.t('home.calendar'),
                           strings: s,
                           today: m.today,
                           activity: m.activity,
-                          offset: _monthOffset,
-                          onMove: (by) => setState(() => _monthOffset += by),
+                          open: _calendarOpen,
+                          onTap: () => setState(() {
+                            _calendarOpen = !_calendarOpen;
+                            _monthOffset = 0;
+                          }),
                         ),
+                        if (_calendarOpen)
+                          _MonthCalendar(
+                            strings: s,
+                            today: m.today,
+                            activity: m.activity,
+                            offset: _monthOffset,
+                            onMove: (by) => setState(() => _monthOffset += by),
+                          ),
                         _Cycle(strings: s, cycle: m.cycle, currentDay: m.currentDay, load: load),
                       ],
                     ),
@@ -337,6 +353,8 @@ class _ProgramCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
+    shrink: true,
+    depth: .97,
     child: Container(
       constraints: const BoxConstraints(minHeight: 76),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -385,6 +403,8 @@ class _AddCard extends StatelessWidget {
     final border = borderWidth(context, 1.5);
     return Pressable(
       onTap: onTap,
+      shrink: true,
+      depth: .97,
       child: CustomPaint(
         painter: _DashedFrame(color: Palette.line, width: border, radius: 14),
         child: alone
@@ -457,27 +477,116 @@ class _DashedFrame extends CustomPainter {
   bool shouldRepaint(_DashedFrame old) => old.color != color || old.width != width || old.radius != radius;
 }
 
+/// The streak, and beside it this week with a flame on each day of a
+/// workout. A tap unfolds the month calendar under it, and folds it again.
 class _StreakRow extends StatelessWidget {
-  const _StreakRow({required this.streak, required this.label});
+  const _StreakRow({
+    required this.streak,
+    required this.label,
+    required this.calendarLabel,
+    required this.strings,
+    required this.today,
+    required this.activity,
+    required this.open,
+    required this.onTap,
+  });
 
   final int streak;
   final String label;
+  final String calendarLabel;
+  final Strings strings;
+  final DateTime today;
+  final Set<String> activity;
+  final bool open;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 18),
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-    decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(cardRadius)),
-    child: Row(
-      children: [
-        const FlameMark(size: 30),
-        const SizedBox(width: 12),
-        Text('$streak', style: ts(30, weight: FontWeight.w800)),
-        const SizedBox(width: 12),
-        Text(label, style: ts(14, color: Palette.muted)),
-      ],
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    expanded: open,
+    label: calendarLabel,
+    child: Pressable(
+      onTap: onTap,
+      child: Container(
+        margin: EdgeInsets.only(bottom: open ? 10 : 18),
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 14, 14),
+        decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(cardRadius)),
+        child: Row(
+          children: [
+            const FlameMark(size: 30),
+            const SizedBox(width: 10),
+            // The flame says what the number is; the word is left to
+            // screen readers.
+            Semantics(label: label, child: Text('$streak', style: ts(30, weight: FontWeight.w800))),
+            if (!open) ...[
+              const Spacer(),
+              _Week(strings: strings, today: today, activity: activity),
+            ],
+          ],
+        ),
+      ),
     ),
   );
+}
+
+/// Monday to Sunday of this week: a flame for a day with a workout, the
+/// date otherwise, and a ring around today.
+class _Week extends StatelessWidget {
+  const _Week({required this.strings, required this.today, required this.activity});
+
+  final Strings strings;
+  final DateTime today;
+  final Set<String> activity;
+
+  @override
+  Widget build(BuildContext context) {
+    final monday = DateTime(today.year, today.month, today.day - (today.weekday - 1));
+    final todayKey = dateKey(today);
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 7; i++)
+            Builder(
+              builder: (context) {
+                final date = DateTime(monday.year, monday.month, monday.day + i);
+                final key = dateKey(date);
+                final isToday = key == todayKey;
+                final color = isToday
+                    ? Palette.fg
+                    : key.compareTo(todayKey) > 0
+                    ? const Color(0xFF64748B)
+                    : const Color(0xFFCBD5E1);
+                return Padding(
+                  padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 3),
+                  child: Column(
+                    children: [
+                      Text(strings.weekday(i), style: ts(10, color: Palette.muted)),
+                      const SizedBox(height: 3),
+                      Container(
+                        width: 27,
+                        height: 27,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: isToday ? Border.all(color: Palette.accent, width: 2) : null,
+                        ),
+                        child: activity.contains(key)
+                            ? const FlameMark(size: 14)
+                            : Text(
+                                '${date.day}',
+                                style: ts(12, weight: FontWeight.w600, height: 1, color: color),
+                              ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A month of the habit calendar: a flame under each day with a workout and
@@ -717,9 +826,17 @@ class _CycleCell extends StatelessWidget {
           children: [
             Positioned.fill(
               child: DecoratedBox(
+                // Today is ringed inside its own tile, so it keeps the size
+                // of the others, and glows a little.
                 decoration: BoxDecoration(
-                  color: done ? Palette.card.withValues(alpha: .45) : Palette.card,
+                  color: done
+                      ? Palette.card.withValues(alpha: .45)
+                      : current
+                      ? const Color(0xFF2A3650)
+                      : Palette.card,
                   borderRadius: BorderRadius.circular(12),
+                  border: current ? Border.all(color: Palette.accent, width: 2) : null,
+                  boxShadow: current ? [BoxShadow(color: Palette.accent.withValues(alpha: .3), blurRadius: 14)] : null,
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -737,22 +854,6 @@ class _CycleCell extends StatelessWidget {
                 ),
               ),
             ),
-            if (current)
-              // The ring sits just outside the tile, as an outline does.
-              Positioned(
-                left: -2,
-                top: -2,
-                right: -2,
-                bottom: -2,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Palette.accent, width: 2),
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

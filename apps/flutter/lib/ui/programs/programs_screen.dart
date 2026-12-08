@@ -401,14 +401,14 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
         padding: const EdgeInsets.only(top: 8, bottom: 16),
         child: Text(p.ready.aboutIn(lang), style: ts(15, height: 1.4)),
       ),
-      Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          _Pill('${s.tf('fmt.min_range', [first, peak])} ${s.t('landing.a_day')}'),
-          _Pill(s.t(jumps ? 'tag.jumps' : 'tag.nojumps')),
-          _Pill(s.t(equipment ? 'tag.equipment' : 'tag.noequipment')),
-        ],
+      // What the program is like, as words: pills would look like buttons.
+      Text(
+        [
+          '${s.tf('fmt.min_range', [first, peak])} ${s.t('landing.a_day')}',
+          s.t(jumps ? 'tag.jumps' : 'tag.nojumps'),
+          s.t(equipment ? 'tag.equipment' : 'tag.noequipment'),
+        ].join('  ·  '),
+        style: ts(14, color: Palette.muted),
       ),
       Padding(
         padding: const EdgeInsets.only(top: 16),
@@ -677,19 +677,6 @@ class _CatalogRow extends StatelessWidget {
   );
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: const ShapeDecoration(color: Palette.card, shape: StadiumBorder()),
-    child: Text(text, style: ts(13)),
-  );
-}
-
 /// "Start" and, beside it, the star that keeps the program for later. When
 /// the two do not fit one line, the second moves under the first.
 class _PreviewActions extends StatelessWidget {
@@ -738,7 +725,7 @@ class _PreviewActions extends StatelessWidget {
               ],
             ),
           )
-        : AppButton(label: star, icon: 'star', onTap: onStar);
+        : AppButton(label: star, icon: 'star', iconColor: Palette.accent, onTap: onStar);
     return LayoutBuilder(
       builder: (context, box) {
         final secondWidth = saved

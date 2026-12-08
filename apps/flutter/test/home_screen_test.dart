@@ -8,6 +8,7 @@ import 'package:morning30/app_model.dart';
 import 'package:morning30/content/content.dart';
 import 'package:morning30/data/store.dart';
 import 'package:morning30/main.dart';
+import 'package:morning30/ui/icons.dart';
 import 'package:morning30/ui/widgets.dart';
 
 Future<String> readContent(String path) => File('assets/content/$path').readAsString();
@@ -45,8 +46,6 @@ void main() {
       'Все программы',
       'Планка за 30 дней',
       '12–18 мин',
-      'Серия',
-      'Декабрь 2026',
       'ЦИКЛ 1',
       'лёгкий день',
       '22 мин',
@@ -54,7 +53,19 @@ void main() {
       expect(find.textContaining(text), findsWidgets, reason: text);
     }
     expect(find.text('0'), findsOneWidget); // the streak
+    expect(find.text('Серия'), findsNothing); // the flame says it
+    expect(find.bySemanticsLabel(RegExp('Серия')), findsWidgets);
     expect(find.text('Сегодня выполнено!'), findsNothing);
+    // The month is folded into the streak row, which shows this week.
+    expect(find.text('Декабрь 2026'), findsNothing);
+    expect(find.text('Пн'), findsOneWidget);
+    await tester.tap(find.byType(FlameMark).first);
+    await tester.pump();
+    expect(find.text('Декабрь 2026'), findsOneWidget);
+    expect(find.text('Пн'), findsOneWidget); // the month's own weekdays, not the week's
+    await tester.tap(find.byType(FlameMark).first);
+    await tester.pump();
+    expect(find.text('Декабрь 2026'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -72,9 +83,16 @@ void main() {
     expect(find.text('Day 2'), findsOneWidget);
     expect(find.text('Repeat'), findsOneWidget);
     expect(find.text('Done for today!'), findsOneWidget);
-    expect(find.text('1'), findsNWidgets(3)); // the streak, the 1st of the month and day 1 of the cycle
+    // The streak and day 1 of the cycle; today, a Monday, has its flame
+    // in the week instead of its date.
+    expect(find.text('1'), findsNWidgets(2));
+    expect(find.text('7'), findsOneWidget); // day 7 of the cycle only
+    expect(find.text('8'), findsNWidgets(2)); // tomorrow in the week, and day 8 of the cycle
 
-    // The calendar turns to the months around.
+    // The month opens under the streak with the 1st, and turns to the months around.
+    await tester.tap(find.byType(FlameMark).first);
+    await tester.pump();
+    expect(find.text('1'), findsNWidgets(3));
     final buttons = find.byType(RoundButton); // settings, previous month, next month
     await tester.tap(buttons.at(2));
     await tester.pump();

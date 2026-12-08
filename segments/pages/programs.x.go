@@ -718,58 +718,55 @@ func (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 			__e = __c.Any(rp.AboutIn(p.sess.Lang)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-		__e = __c.Init("div"); if __e != nil { return }
+		__e = __c.Init("p"); if __e != nil { return }
 		{
-//line programs.gox:247
-			__e = __c.Set("class", "pills"); if __e != nil { return }
+//line programs.gox:248
+			__e = __c.Set("class", "facts"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-			__e = __c.Init("span"); if __e != nil { return }
-			{
-//line programs.gox:248
-				__e = __c.Set("class", "pill"); if __e != nil { return }
-				__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:248
-				__e = __c.Many(i18n.Tf(l, "fmt.min_range", first, peak), " ", i18n.T(l, "landing.a_day")); if __e != nil { return }
-			}
-			__e = __c.Close(); if __e != nil { return }
-			__e = __c.Init("span"); if __e != nil { return }
-			{
 //line programs.gox:249
-				__e = __c.Set("class", "pill"); if __e != nil { return }
-				__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:249
-				if tags.Jumps {
-//line programs.gox:249
-					__e = __c.Any(i18n.T(l, "tag.jumps")); if __e != nil { return }
-				} else  {
-//line programs.gox:249
-					__e = __c.Any(i18n.T(l, "tag.nojumps")); if __e != nil { return }
-				}
-			}
-			__e = __c.Close(); if __e != nil { return }
+			__e = __c.Many(i18n.Tf(l, "fmt.min_range", first, peak), " ", i18n.T(l, "landing.a_day")); if __e != nil { return }
 			__e = __c.Init("span"); if __e != nil { return }
 			{
 //line programs.gox:250
-				__e = __c.Set("class", "pill"); if __e != nil { return }
+				__e = __c.Set("class", "dot"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 //line programs.gox:250
-				if tags.Equipment {
-//line programs.gox:250
-					__e = __c.Any(i18n.T(l, "tag.equipment")); if __e != nil { return }
-				} else  {
-//line programs.gox:250
-					__e = __c.Any(i18n.T(l, "tag.noequipment")); if __e != nil { return }
-				}
+				__e = __c.Any(" · "); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
+//line programs.gox:251
+			if tags.Jumps {
+//line programs.gox:251
+				__e = __c.Any(i18n.T(l, "tag.jumps")); if __e != nil { return }
+			} else  {
+//line programs.gox:251
+				__e = __c.Any(i18n.T(l, "tag.nojumps")); if __e != nil { return }
+			}
+			__e = __c.Init("span"); if __e != nil { return }
+			{
+//line programs.gox:252
+				__e = __c.Set("class", "dot"); if __e != nil { return }
+				__e = __c.Submit(); if __e != nil { return }
+//line programs.gox:252
+				__e = __c.Any(" · "); if __e != nil { return }
+			}
+			__e = __c.Close(); if __e != nil { return }
+//line programs.gox:253
+			if tags.Equipment {
+//line programs.gox:253
+				__e = __c.Any(i18n.T(l, "tag.equipment")); if __e != nil { return }
+			} else  {
+//line programs.gox:253
+				__e = __c.Any(i18n.T(l, "tag.noequipment")); if __e != nil { return }
+			}
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line programs.gox:252
+//line programs.gox:255
 			__e = __c.Set("class", "preview-actions"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:253
+//line programs.gox:256
 			__e = (doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 			if app.SelectReady(p.sess.UserID, rp.Key, p.sess.Lang) == nil {
 				p.path.Update(ctx, path.Path{Page: path.Home})
@@ -779,23 +776,23 @@ func (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 				ctx := __c.Context(); _ = ctx
 				__e = __c.Init("button"); if __e != nil { return }
 				{
-//line programs.gox:258
+//line programs.gox:261
 					__e = __c.Set("class", "btn primary"); if __e != nil { return }
-//line programs.gox:258
+//line programs.gox:261
 					__e = __c.Set("type", "button"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:258
+//line programs.gox:261
 					__e = __c.Any(i18n.T(l, "programs.start")); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 			return })); if __e != nil { return }
-//line programs.gox:259
+//line programs.gox:262
 			__e = __c.Any(starred.Bind(func(saved bool) gox.Elem {
 			return gox.Elem(func(__c gox.Cursor) (__e error) {
 				ctx := __c.Context(); _ = ctx
-//line programs.gox:260
+//line programs.gox:263
 				if !saved {
-//line programs.gox:261
+//line programs.gox:264
 					__e = (doors.AClick{On: func(ctx context.Context, _ doors.RequestPointer) bool {
 					if _, err := app.StarReady(p.sess.UserID, rp.Key, p.sess.Lang); err == nil {
 						starred.Update(ctx, true)
@@ -805,14 +802,14 @@ func (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("button"); if __e != nil { return }
 						{
-//line programs.gox:266
-							__e = __c.Set("class", "btn"); if __e != nil { return }
-//line programs.gox:266
+//line programs.gox:269
+							__e = __c.Set("class", "btn star-btn"); if __e != nil { return }
+//line programs.gox:269
 							__e = __c.Set("type", "button"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:266
+//line programs.gox:269
 							__e = __c.Any(icon("star", false)); if __e != nil { return }
-//line programs.gox:266
+//line programs.gox:269
 							__e = __c.Any(i18n.T(l, "programs.star")); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
@@ -820,38 +817,38 @@ func (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 				} else  {
 					__e = __c.Init("span"); if __e != nil { return }
 					{
-//line programs.gox:268
+//line programs.gox:271
 						__e = __c.Set("class", "pill on"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:268
+//line programs.gox:271
 						__e = __c.Any(icon("star", true)); if __e != nil { return }
-//line programs.gox:268
+//line programs.gox:271
 						__e = __c.Any(i18n.T(l, "programs.in_selected")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				}
 			return })
-//line programs.gox:270
+//line programs.gox:273
 		})); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("h2"); if __e != nil { return }
 		{
-//line programs.gox:272
+//line programs.gox:275
 			__e = __c.Set("class", "lib-grp"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:272
+//line programs.gox:275
 			__e = __c.Any(i18n.T(l, "landing.plan")); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("select"); if __e != nil { return }
 		{
 			__e = __c.Set("data-early-change", true); if __e != nil { return }
-//line programs.gox:273
+//line programs.gox:276
 			__e = __c.Set("class", "lang-select preview-day-select"); if __e != nil { return }
-//line programs.gox:273
+//line programs.gox:276
 			__e = __c.Set("aria-label", i18n.T(l, "home.day")); if __e != nil { return }
-//line programs.gox:274
+//line programs.gox:277
 			__e = __c.Modify(doors.AChange{On: func(ctx context.Context, req doors.RequestEvent[doors.ChangeEvent]) bool {
 			d, err := strconv.Atoi(req.Event().Value)
 			if err == nil && d >= 1 && d <= content.TotalDays {
@@ -860,20 +857,20 @@ func (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 			return false
 		}}); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:281
+//line programs.gox:284
 			for d := 1; d <= content.TotalDays; d++ {
 				__e = __c.Init("option"); if __e != nil { return }
 				{
-//line programs.gox:282
+//line programs.gox:285
 					__e = __c.Set("value", d); if __e != nil { return }
-//line programs.gox:282
+//line programs.gox:285
 					__e = __c.Set("selected", func() any { return d == preview.Day }()); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:282
+//line programs.gox:285
 					__e = __c.Any(i18n.Tf(l, "fmt.day", d)); if __e != nil { return }
-//line programs.gox:282
+//line programs.gox:285
 					if content.IsRecoveryDay(d) {
-//line programs.gox:282
+//line programs.gox:285
 						__e = __c.Many(" · ", i18n.T(l, "landing.light")); if __e != nil { return }
 					}
 				}
@@ -881,26 +878,26 @@ func (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 			}
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line programs.gox:285
+//line programs.gox:288
 		__e = __c.Any(day.Bind(func(d int) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
-//line programs.gox:286
+//line programs.gox:289
 			__e = __c.Any(courseDayPreview(l, preview.Workout(d), cat)); if __e != nil { return }
 		return })
-//line programs.gox:287
+//line programs.gox:290
 	})); if __e != nil { return }
 	return })
-//line programs.gox:288
+//line programs.gox:291
 }
 
 // Render just the chosen day's workout. A repeated main sequence is shown
 // once with its actual round count, like the editable day screen.
-//line programs.gox:292
+//line programs.gox:295
 func courseDayPreview(l i18n.Lang, w content.Workout, cat catalog.Catalog) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line programs.gox:294
+//line programs.gox:297
 		rounds := 0
 		for _, it := range w.Items {
 			if it.Slot == content.Main {
@@ -910,72 +907,72 @@ func courseDayPreview(l i18n.Lang, w content.Workout, cat catalog.Catalog) gox.E
 
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line programs.gox:301
+//line programs.gox:304
 			__e = __c.Set("class", "preview-day"); if __e != nil { return }
-//line programs.gox:301
+//line programs.gox:304
 			__e = __c.Set("data-day", w.Day); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Init("p"); if __e != nil { return }
 			{
-//line programs.gox:302
+//line programs.gox:305
 				__e = __c.Set("class", "m"); if __e != nil { return }
-//line programs.gox:302
+//line programs.gox:305
 				__e = __c.Set("role", "status"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:302
+//line programs.gox:305
 				__e = __c.Many(i18n.Tf(l, "fmt.day", w.Day), " · ≈ ", i18n.Tf(l, "fmt.min", (w.EstSec + 59) / 60)); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line programs.gox:303
+//line programs.gox:306
 			for _, phase := range []content.Slot{content.Warmup, content.Main, content.Cooldown} {
 				__e = __c.Init("section"); if __e != nil { return }
 				{
-//line programs.gox:304
+//line programs.gox:307
 					__e = __c.Set("class", "preview-phase"); if __e != nil { return }
-//line programs.gox:304
+//line programs.gox:307
 					__e = __c.Set("data-phase", string(phase)); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Init("h3"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:305
+//line programs.gox:308
 						__e = __c.Any(i18n.T(l, "workout." + string(phase))); if __e != nil { return }
-//line programs.gox:305
+//line programs.gox:308
 						if phase == content.Main {
-//line programs.gox:305
+//line programs.gox:308
 							__e = __c.Many(" · ", i18n.Tn(l, "fmt.rounds", rounds)); if __e != nil { return }
 						}
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("ol"); if __e != nil { return }
 					{
-//line programs.gox:306
+//line programs.gox:309
 						__e = __c.Set("class", "preview-exercises"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:307
+//line programs.gox:310
 						for _, it := range w.Items {
-//line programs.gox:308
+//line programs.gox:311
 							if it.Slot == phase && (phase != content.Main || it.Round == 1) {
 								__e = __c.Init("li"); if __e != nil { return }
 								{
-//line programs.gox:309
+//line programs.gox:312
 									__e = __c.Set("class", "preview-exercise"); if __e != nil { return }
 									__e = __c.Submit(); if __e != nil { return }
 									__e = __c.Init("span"); if __e != nil { return }
 									{
-//line programs.gox:310
+//line programs.gox:313
 										__e = __c.Set("class", "preview-exercise-name"); if __e != nil { return }
 										__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:310
+//line programs.gox:313
 										__e = __c.Any(cat.Name(l, it.ExerciseID)); if __e != nil { return }
 									}
 									__e = __c.Close(); if __e != nil { return }
 									__e = __c.Init("span"); if __e != nil { return }
 									{
-//line programs.gox:311
+//line programs.gox:314
 										__e = __c.Set("class", "preview-exercise-dose"); if __e != nil { return }
 										__e = __c.Submit(); if __e != nil { return }
-//line programs.gox:311
+//line programs.gox:314
 										__e = __c.Any(doseLabel(l, string(it.Unit), it.Value, it.PerSide)); if __e != nil { return }
 									}
 									__e = __c.Close(); if __e != nil { return }
@@ -991,7 +988,7 @@ func courseDayPreview(l i18n.Lang, w content.Workout, cat catalog.Catalog) gox.E
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line programs.gox:319
+//line programs.gox:322
 }
 
 func selRowClass(current bool) string {

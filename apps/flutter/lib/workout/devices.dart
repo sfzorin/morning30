@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -186,6 +187,11 @@ Future<void> playBeep() async {
   } catch (_) {
     // A phone that cannot play it still shows the time is up.
   }
+}
+
+/// A short vibration: a light tap, or a firm one for a new exercise.
+void buzzPhone({required bool strong}) {
+  (strong ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact()).catchError((_) {});
 }
 
 /// Keeps the screen from locking while a workout runs.

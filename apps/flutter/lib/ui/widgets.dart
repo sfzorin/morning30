@@ -12,14 +12,31 @@ import 'package:flutter/widgets.dart';
 import 'icons.dart';
 import 'theme.dart';
 
-/// Makes its child respond to a tap. With [shrink] the child dips a little
-/// while pressed, like the site's buttons. Without [onTap] it is inert.
+/// Makes its child respond to a tap, and shows the finger is on it: with
+/// [shrink] the child dips a little, like the site's buttons (to [depth] of
+/// its size); otherwise it fades for a moment. A [click] taps the phone
+/// lightly, for choices. Without [onTap] it is inert.
 class Pressable extends StatefulWidget {
-  const Pressable({super.key, required this.child, this.onTap, this.shrink = false, this.label});
+  const Pressable({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.shrink = false,
+    this.depth = .96,
+    this.click = false,
+    this.label,
+    this.decorate,
+  });
 
   final Widget child;
   final VoidCallback? onTap;
   final bool shrink;
+  final double depth;
+  final bool click;
+
+  /// Wraps the child in something that also answers the press, such as a
+  /// glow that goes out while the finger is down.
+  final Widget Function(Widget child, bool down)? decorate;
 
   /// Read by screen readers when the child has no text of its own.
   final String? label;
@@ -32,28 +49,41 @@ class _PressableState extends State<Pressable> {
   bool _down = false;
 
   void _set(bool down) {
-    if (widget.shrink && down != _down) setState(() => _down = down);
+    if (down != _down) setState(() => _down = down);
+  }
+
+  void _tap() {
+    if (widget.click) HapticFeedback.selectionClick();
+    widget.onTap?.call();
   }
 
   @override
   Widget build(BuildContext context) {
+    final live = widget.onTap != null;
     Widget child = widget.child;
+    if (widget.decorate case final decorate?) child = decorate(child, _down && live);
     if (widget.shrink) {
       child = AnimatedScale(
-        scale: _down ? .96 : 1,
+        scale: _down && live ? widget.depth : 1,
         duration: const Duration(milliseconds: 80),
         curve: Curves.ease,
+        child: child,
+      );
+    } else if (widget.decorate == null && live) {
+      child = AnimatedOpacity(
+        opacity: _down ? .6 : 1,
+        duration: Duration(milliseconds: _down ? 40 : 160),
         child: child,
       );
     }
     return Semantics(
       button: true,
-      enabled: widget.onTap != null,
+      enabled: live,
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        onTapDown: widget.onTap == null ? null : (_) => _set(true),
+        onTap: live ? _tap : null,
+        onTapDown: live ? (_) => _set(true) : null,
         onTapUp: (_) => _set(false),
         onTapCancel: () => _set(false),
         child: child,
@@ -65,23 +95,35 @@ class _PressableState extends State<Pressable> {
 /// A box filled with a gradient at a CSS angle (0 points up, 90 to the
 /// right), so its colours fall where the site's `linear-gradient` puts them.
 class GradientBox extends StatelessWidget {
-  const GradientBox({super.key, required this.angle, required this.colors, required this.radius, this.child});
+  const GradientBox({
+    super.key,
+    required this.angle,
+    required this.colors,
+    required this.radius,
+    this.child,
+    this.sheen = false,
+  });
 
   final double angle;
   final List<Color> colors;
   final double radius;
   final Widget? child;
 
+  /// A thin light along the top edge, as if lit from above.
+  final bool sheen;
+
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: _GradientPainter(angle, colors, radius), child: child);
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _GradientPainter(angle, colors, radius, sheen: sheen), child: child);
 }
 
 class _GradientPainter extends CustomPainter {
-  const _GradientPainter(this.angle, this.colors, this.radius);
+  const _GradientPainter(this.angle, this.colors, this.radius, {this.sheen = false});
 
   final double angle;
   final List<Color> colors;
   final double radius;
+  final bool sheen;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -92,11 +134,68 @@ class _GradientPainter extends CustomPainter {
     final paint = Paint()..shader = ui.Gradient.linear(center - dir * half, center + dir * half, colors);
     final r = Radius.circular(math.min(radius, size.shortestSide / 2));
     canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, r), paint);
+    if (sheen) {
+      final edge = RRect.fromRectAndRadius((Offset.zero & size).deflate(.75), r);
+      canvas.drawRRect(
+        edge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..shader = ui.Gradient.linear(Offset.zero, Offset(0, size.height * .5), const [
+            Color(0x66FFFFFF),
+            Color(0x00FFFFFF),
+          ]),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(_GradientPainter old) =>
-      old.angle != angle || old.radius != radius || !listEquals(old.colors, colors);
+      old.angle != angle || old.radius != radius || old.sheen != sheen || !listEquals(old.colors, colors);
+}
+
+/// The glow of a coloured button, in its own colour, which goes out while
+/// the button is pressed.
+Widget _glow(Widget child, List<Color> colors, bool down) => AnimatedContainer(
+  duration: const Duration(milliseconds: 120),
+  decoration: ShapeDecoration(
+    shape: const StadiumBorder(),
+    shadows: [
+      BoxShadow(
+        color: colors.last.withValues(alpha: down ? 0 : .32),
+        blurRadius: 22,
+        offset: const Offset(0, 7),
+      ),
+    ],
+  ),
+  child: child,
+);
+
+/// The surface of the grey buttons, round or pill-shaped: a little lighter
+/// at the top, with a thin rim, and lighter still while pressed.
+class Raised extends StatelessWidget {
+  const Raised({super.key, required this.child, this.down = false, this.circle = false});
+
+  final Widget child;
+  final bool down;
+  final bool circle;
+
+  @override
+  Widget build(BuildContext context) {
+    final rim = BorderSide(color: down ? const Color(0xFF3D4F6B) : Palette.line);
+    return AnimatedContainer(
+      duration: Duration(milliseconds: down ? 60 : 180),
+      decoration: ShapeDecoration(
+        shape: circle ? CircleBorder(side: rim) : StadiumBorder(side: rim),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: down ? const [Color(0xFF3A4C6E), Color(0xFF314260)] : const [Color(0xFF2E3C55), Color(0xFF243046)],
+        ),
+      ),
+      child: child,
+    );
+  }
 }
 
 /// The wide orange button of a screen's main action.
@@ -110,10 +209,12 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     shrink: true,
+    decorate: (child, down) => _glow(child, accentColors, down),
     child: GradientBox(
       angle: 135,
       colors: accentColors,
       radius: double.infinity,
+      sheen: true,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
@@ -149,6 +250,7 @@ class AppButton extends StatelessWidget {
     this.iconSize = 18,
     this.gap,
     this.faded = .3,
+    this.iconColor,
   });
 
   /// The smaller button of confirmations and forms.
@@ -169,7 +271,8 @@ class AppButton extends StatelessWidget {
        color = null,
        iconSize = 18,
        gap = null,
-       faded = .3;
+       faded = .3,
+       iconColor = null;
 
   final String label;
   final VoidCallback? onTap;
@@ -197,6 +300,9 @@ class AppButton extends StatelessWidget {
   /// The colour of the label of a plain button, when not the usual one.
   final Color? color;
 
+  /// The colour of the icon, when not the label's.
+  final Color? iconColor;
+
   /// The size of the icon and the space between it and the label.
   final double iconSize;
   final double? gap;
@@ -218,7 +324,7 @@ class AppButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AppIcon(icon!, size: iconSize, color: color),
+              AppIcon(icon!, size: iconSize, color: iconColor ?? color),
               SizedBox(width: gap ?? size * .4),
               Flexible(child: label),
             ],
@@ -235,6 +341,11 @@ class AppButton extends StatelessWidget {
       child: Pressable(
         onTap: enabled ? onTap : null,
         shrink: enabled,
+        decorate: colors != null
+            ? (child, down) => _glow(child, colors!, down)
+            : outline == null && fill == Palette.card2
+            ? (child, down) => Raised(down: down, child: child)
+            : null,
         child: outline != null
             ? DecoratedBox(
                 decoration: ShapeDecoration(
@@ -243,14 +354,82 @@ class AppButton extends StatelessWidget {
                 child: Padding(padding: const EdgeInsets.all(1), child: text),
               )
             : colors == null
-            ? DecoratedBox(
-                decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
-                child: text,
-              )
-            : GradientBox(angle: 135, colors: colors!, radius: double.infinity, child: text),
+            ? fill == Palette.card2
+                  // The surface comes from [Raised]; keep the rim's width.
+                  ? text
+                  : DecoratedBox(
+                      decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
+                      child: text,
+                    )
+            : GradientBox(angle: 135, colors: colors!, radius: double.infinity, sheen: true, child: text),
       ),
     );
   }
+}
+
+/// The orange disc with a drawn check that marks a chosen thing. A thin ring
+/// of [ring] keeps it apart from what it sits on.
+class CheckBadge extends StatelessWidget {
+  const CheckBadge({super.key, this.size = 22, this.ring = Palette.card2});
+
+  final double size;
+  final Color ring;
+
+  @override
+  Widget build(BuildContext context) => PopIn(
+    child: Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Palette.accent,
+        shape: BoxShape.circle,
+        border: Border.all(color: ring, width: 2.5),
+        boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 6, offset: Offset(0, 2))],
+      ),
+      child: AppIcon('check', size: size * .56, color: Palette.onAccent, stroke: 3.4),
+    ),
+  );
+}
+
+/// Grows its child in with a small spring when it first appears; at once
+/// when the phone asks for less motion.
+class PopIn extends StatelessWidget {
+  const PopIn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: .4, end: 1),
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutBack,
+      builder: (context, t, child) => Transform.scale(scale: t, child: child),
+      child: child,
+    );
+  }
+}
+
+/// The round button that closes a screen, drawn like the way back.
+class CloseCircle extends StatelessWidget {
+  const CloseCircle({super.key, required this.onTap, required this.label});
+
+  final VoidCallback onTap;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    onTap: onTap,
+    label: label,
+    shrink: true,
+    decorate: (child, down) => Raised(circle: true, down: down, child: child),
+    child: const SizedBox.square(
+      dimension: 44,
+      child: Center(child: AppIcon('close', size: 18, color: Palette.fg)),
+    ),
+  );
 }
 
 /// A round button holding one icon.
@@ -266,13 +445,9 @@ class RoundButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     label: label,
-    child: Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(color: Palette.card2, shape: BoxShape.circle),
-      child: icon,
-    ),
+    shrink: true,
+    decorate: (child, down) => Raised(circle: true, down: down, child: child),
+    child: SizedBox.square(dimension: size, child: Center(child: icon)),
   );
 }
 
@@ -358,18 +533,11 @@ class ScreenHead extends StatelessWidget {
               Pressable(
                 onTap: onBack,
                 label: backLabel,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: plain
-                      ? null
-                      : BoxDecoration(
-                          color: Palette.card2,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Palette.line),
-                        ),
-                  child: const AppIcon('back', size: 20, color: Palette.fg),
+                shrink: !plain,
+                decorate: plain ? null : (child, down) => Raised(circle: true, down: down, child: child),
+                child: const SizedBox.square(
+                  dimension: 44,
+                  child: Center(child: AppIcon('back', size: 20, color: Palette.fg)),
                 ),
               ),
               SizedBox(width: plain ? 6 : 12),
@@ -422,7 +590,8 @@ class GroupTitle extends StatelessWidget {
   );
 }
 
-/// One choice of a row of filters; the chosen one is filled.
+/// One choice of a row of filters; the chosen one is tinted and checked,
+/// like the other choices of the app.
 class AppChip extends StatelessWidget {
   const AppChip({super.key, required this.label, required this.on, required this.onTap});
 
@@ -433,21 +602,37 @@ class AppChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    click: true,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: EdgeInsetsDirectional.fromSTEB(on ? 9 : 12, 6, 12, 6),
       decoration: ShapeDecoration(
-        color: on ? Palette.accent : null,
+        color: Palette.accent.withValues(alpha: on ? .16 : 0),
         shape: StadiumBorder(side: BorderSide(color: on ? Palette.accent : Palette.line)),
       ),
-      child: Text(
-        label,
-        style: ts(14, weight: on ? FontWeight.w700 : FontWeight.w400, color: on ? Palette.onAccent : Palette.fg),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (on) ...[
+              const PopIn(child: AppIcon('check', size: 14, color: Palette.accent, stroke: 3.2)),
+              const SizedBox(width: 5),
+            ],
+            Text(
+              label,
+              style: ts(14, weight: on ? FontWeight.w600 : FontWeight.w400, color: on ? Palette.accent : Palette.fg),
+            ),
+          ],
+        ),
       ),
     ),
   );
 }
 
-/// A filter with a small switch before its name.
+/// A filter with a small switch before its name: a white knob that slides
+/// over to an orange track when it is on.
 class AppToggle extends StatelessWidget {
   const AppToggle({super.key, required this.label, required this.on, required this.onTap});
 
@@ -460,24 +645,33 @@ class AppToggle extends StatelessWidget {
     toggled: on,
     child: Pressable(
       onTap: onTap,
+      click: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 34,
-            height: 20,
-            decoration: ShapeDecoration(color: on ? Palette.accent : Palette.line, shape: const StadiumBorder()),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 36,
+            height: 22,
+            decoration: ShapeDecoration(
+              color: on ? Palette.accent : Palette.card2,
+              shape: StadiumBorder(side: BorderSide(color: on ? Palette.accent : Palette.line)),
+            ),
             child: Stack(
               children: [
                 AnimatedPositionedDirectional(
-                  duration: const Duration(milliseconds: 150),
-                  curve: Curves.ease,
-                  start: on ? 17 : 3,
-                  top: 3,
-                  width: 14,
-                  height: 14,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: on ? Palette.onAccent : Palette.muted, shape: BoxShape.circle),
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutBack,
+                  start: on ? 16 : 2,
+                  top: 2,
+                  width: 18,
+                  height: 18,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(0xFFFFFFFF),
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 3, offset: Offset(0, 1))],
+                    ),
                   ),
                 ),
               ],
@@ -642,7 +836,9 @@ class _AppTextFieldState extends State<AppTextField> {
                                 widget.placeholder!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: ts(16, color: const Color(0xFFA9A9A9)),
+                                // Pale enough to read as an example, not as
+                                // something already typed.
+                                style: ts(16, color: Palette.muted.withValues(alpha: .45)),
                               ),
                             )
                           : const SizedBox(),

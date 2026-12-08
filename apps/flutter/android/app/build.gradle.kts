@@ -6,10 +6,13 @@ plugins {
 
 android {
     namespace = "com.morning30.morning30"
-    compileSdk = flutter.compileSdkVersion
+    // The reminders plugin and androidx.core 1.19 compile against Android 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // The notifications plugin needs newer Java APIs on old Androids.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -47,4 +50,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

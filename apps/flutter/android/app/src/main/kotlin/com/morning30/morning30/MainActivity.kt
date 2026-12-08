@@ -12,6 +12,8 @@ class MainActivity : FlutterActivity() {
         // once (see AppModel.carryOverOldSignIn).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "morning30/migration").setMethodCallHandler { call, result ->
             when (call.method) {
+                // The old app's morning reminder time, "HH:MM" or "" (its Reminders.java).
+                "oldReminder" -> result.success(getSharedPreferences("reminder", MODE_PRIVATE).getString("time", "") ?: "")
                 "updated" -> {
                     val info = packageManager.getPackageInfo(packageName, 0)
                     result.success(info.firstInstallTime != info.lastUpdateTime)

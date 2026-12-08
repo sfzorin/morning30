@@ -40,19 +40,22 @@ String _hex(Color c) {
 
 /// A small outline icon on a 24×24 grid.
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.name, {super.key, this.size = 20, required this.color, this.filled = false});
+  const AppIcon(this.name, {super.key, this.size = 20, required this.color, this.filled = false, this.stroke = 2});
 
   final String name;
   final double size;
   final Color color;
   final bool filled;
 
+  /// The width of the lines on the 24×24 grid.
+  final double stroke;
+
   @override
   Widget build(BuildContext context) {
-    final stroke = _hex(color);
+    final ink = _hex(color);
     final picture = SvgPicture.string(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${filled ? stroke : 'none'}" '
-      'stroke="$stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${_shapes[name]}</svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${filled ? ink : 'none'}" '
+      'stroke="$ink" stroke-width="$stroke" stroke-linecap="round" stroke-linejoin="round">${_shapes[name]}</svg>',
       width: size,
       height: size,
       excludeFromSemantics: true,

@@ -43,6 +43,39 @@
   }
   function val(it) { return it && it.scale && !fixedDifficulty ? jsScale(it.value, it.unit, level) : (it ? it.value : 0); }
 
+  // A short buzz of the phone where it can: a light tap for each of the last
+  // seconds, a firm one when an exercise or its second side begins.
+  function buzz(strong) {
+    if (restoring || paused) return;
+    try { if (navigator.vibrate) navigator.vibrate(strong ? 40 : 15); } catch (e) {}
+  }
+
+  // The ring around a timed side's seconds: left runs from 1 down to 0 and
+  // the arc follows it smoothly over each second; null hides the ring.
+  var ringLeft = null;
+  function drawRing(left) {
+    if (!el.ring || !el.dial) return;
+    el.ring.classList.toggle("hidden", left == null);
+    el.dial.classList.toggle("ringed", left != null);
+    if (left == null) { ringLeft = null; el.dial.classList.remove("last"); return; }
+    // A fresh side fills the ring at once instead of winding it back.
+    var jump = ringLeft == null || left > ringLeft || reducedMotion;
+    ringLeft = left;
+    el.ringArc.style.transition = el.ringHead.style.transition = jump ? "none" : "";
+    el.ringArc.style.strokeDashoffset = String(100 * (1 - left));
+    el.ringHead.style.transform = "rotate(" + (360 * left) + "deg)";
+  }
+  // One of the last three seconds: the count turns warm and beats.
+  function lastSecond(on) {
+    if (!el.dial) return;
+    el.dial.classList.toggle("last", on);
+    if (!on || reducedMotion) return;
+    el.value.classList.remove("beat");
+    void el.value.offsetWidth; // restart the beat
+    el.value.classList.add("beat");
+    buzz(false);
+  }
+
   // Voice selection. Browsers otherwise default to an English voice even when
   // utterance.lang is "tr-TR", so we explicitly pick a voice whose lang matches
   // the target language (this is the Turkish-falls-back-to-English fix).
@@ -111,6 +144,11 @@
     restSkip: $(".rest-skip"),
     restBack: $(".rest-back"),
     restTitle: $(".rest-title"),
+    restImg: $(".rest-img"),
+    dial: $(".ex-dial"),
+    ring: $(".ex-ring"),
+    ringArc: $(".ring-arc"),
+    ringHead: $(".ring-head"),
     doneOverlay: $(".done-overlay"),
     applause: $(".applause"),
     doneTitle: $(".done-title"),
@@ -651,6 +689,7 @@
     setPhaseLabel(it);
     el.sideCue.classList.add("hidden");
     clearNarr();
+    if (remainingMs == null) buzz(true);
     if (side === 1 && !restoring) {
       sayNow(it.vStart);   // "Go" / "Старт"
       startNarr(it);       // first instruction ~3 s later
@@ -667,6 +706,8 @@
       var lastSide = side >= sides(it);
       countdown(D, function (r) {
         el.value.textContent = (r + (selfManagedSides && sides(it) === 2 && side === 1 ? D : 0)) + "″";
+        drawRing(Math.max(0, Math.min(1, state.remainingMs / state.sideDurationMs)));
+        lastSecond(r <= 3 && lastSide);
         tickReaction(it);
         if (!reactionOf(it) && !it.perSide && D >= 12 && r === halfAt && r > 5) flashHalf(); // mid-set, clear of the count
         if (r === 4) clearNarr();                // silence narration before the count
@@ -675,6 +716,7 @@
     } else {
       // reps / breaths: wait for the user to tap Done.
       clearTicker(); activeClock = null;
+      drawRing(null);
       el.value.classList.remove("timer", "prep");
       el.value.textContent = activeValueDisplay(it);
       el.done.classList.remove("hidden");
@@ -705,6 +747,7 @@
     state.nextIndex = i;
     state.nextSide = 2;
     el.done.classList.add("hidden");
+    drawRing(null);
     el.value.classList.add("timer", "prep");
     el.sideCue.textContent = cues.switch_side || t("side");
     el.sideCue.classList.remove("hidden");
@@ -770,6 +813,12 @@
     el.rest.classList.remove("hidden");
     el.restTitle.textContent = isReady ? t("ready") : t("rest");
     el.restNext.textContent = upItem ? t("next") + ": " + nextDisplay(upItem) : "";
+    drawRing(null);
+    if (el.restImg) {
+      var still = upItem && (upItem.svg || framesOf(upItem)[0]);
+      // The name is read out just below it, so the picture stays silent.
+      if (still) el.restImg.src = still; else el.restImg.removeAttribute("src");
+    }
     // Keep the counter, phase label and bar aligned with the exercise the rest
     // leads into — the upcoming phase lights up during its lead-in pause.
     if (upItem) {
@@ -789,7 +838,7 @@
     }
     countdown(seconds, function (r) {
       el.restCount.textContent = r;
-      if (r <= 3 && r >= 1) sayNow(String(r)); // digits land exactly on the second
+      if (r <= 3 && r >= 1) { sayNow(String(r)); buzz(false); } // digits land exactly on the second
     }, function () {
       var f = pendingStart; pendingStart = null;
       if (f) f();

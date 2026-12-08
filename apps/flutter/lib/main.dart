@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app_model.dart';
 import 'content/content.dart';
 import 'data/store.dart';
+import 'reminders.dart';
 import 'sync/api.dart';
 import 'sync/sign_in.dart';
 import 'sync/sync.dart';
@@ -34,10 +35,21 @@ Future<void> main() async {
       tokens: SecureTokenStore(),
     ),
     signInDevices: devices,
+    reminders: PhoneReminders(),
   );
   runApp(MorningApp(model: model));
+  // The reminders are set again whenever the app comes and goes, so they
+  // always name the day that is next.
+  AppLifecycleListener(
+    onResume: () {
+      model.syncNow();
+      model.planReminders();
+    },
+    onPause: model.planReminders,
+  );
+  await model.carryOverOldReminder();
+  await model.planReminders();
   // The app is ready before the network answers: the account follows.
-  AppLifecycleListener(onResume: model.syncNow);
   await model.carryOverOldSignIn();
   await model.syncNow();
 }

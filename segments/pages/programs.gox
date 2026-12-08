@@ -244,11 +244,14 @@ elem (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 		<h1>~(rp.TitleIn(p.sess.Lang))</h1>
 	</div>
 	<p class="lib-desc">~(rp.AboutIn(p.sess.Lang))</p>
-	<div class="pills">
-		<span class="pill">~(i18n.Tf(l, "fmt.min_range", first, peak), " ", i18n.T(l, "landing.a_day"))</span>
-		<span class="pill">~(if tags.Jumps { ~(i18n.T(l, "tag.jumps")) } else { ~(i18n.T(l, "tag.nojumps")) })</span>
-		<span class="pill">~(if tags.Equipment { ~(i18n.T(l, "tag.equipment")) } else { ~(i18n.T(l, "tag.noequipment")) })</span>
-	</div>
+	~// The program's facts are words, not buttons: one line, set apart by dots.
+	<p class="facts">
+		~(i18n.Tf(l, "fmt.min_range", first, peak), " ", i18n.T(l, "landing.a_day"))
+		<span class="dot">~(" · ")</span>
+		~(if tags.Jumps { ~(i18n.T(l, "tag.jumps")) } else { ~(i18n.T(l, "tag.nojumps")) })
+		<span class="dot">~(" · ")</span>
+		~(if tags.Equipment { ~(i18n.T(l, "tag.equipment")) } else { ~(i18n.T(l, "tag.noequipment")) })
+	</p>
 	<div class="preview-actions">
 		~>doors.AClick{On: func(ctx context.Context, r doors.RequestPointer) bool {
 			if app.SelectReady(p.sess.UserID, rp.Key, p.sess.Lang) == nil {
@@ -263,7 +266,7 @@ elem (p programsPage) preview(l i18n.Lang, st doors.Source[progState], s progSta
 						starred.Update(ctx, true)
 					}
 					return false
-				}} <button class="btn" type="button">~(icon("star", false)) ~(i18n.T(l, "programs.star"))</button>
+				}} <button class="btn star-btn" type="button">~(icon("star", false)) ~(i18n.T(l, "programs.star"))</button>
 			} else {
 				<span class="pill on">~(icon("star", true)) ~(i18n.T(l, "programs.in_selected"))</span>
 			})

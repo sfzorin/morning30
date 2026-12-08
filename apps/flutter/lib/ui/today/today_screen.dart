@@ -269,6 +269,7 @@ class _TodayScreenState extends State<TodayScreen> {
       rows.add(
         _ExerciseRow(
           name: name(it.exerciseId),
+          art: _model.content.library[it.exerciseId]?.art[_model.figure],
           dose: doseLabel(s, it.unit, it.value, it.perSide),
           open: open,
           line: afterRow,
@@ -398,10 +399,12 @@ class _Part extends StatelessWidget {
   );
 }
 
-/// An exercise with its dose; a tap opens or closes its menu.
+/// An exercise: its picture, its name and under it the dose. A tap on the
+/// row opens or closes its menu.
 class _ExerciseRow extends StatelessWidget {
   const _ExerciseRow({
     required this.name,
+    required this.art,
     required this.dose,
     required this.open,
     required this.line,
@@ -409,6 +412,7 @@ class _ExerciseRow extends StatelessWidget {
   });
 
   final String name;
+  final ArtFile? art;
   final String dose;
   final bool open;
 
@@ -425,54 +429,45 @@ class _ExerciseRow extends StatelessWidget {
         expanded: open,
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(vertical: 7),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: line
               ? const BoxDecoration(
                   border: Border(top: BorderSide(color: Palette.line)),
                 )
               : null,
-          child: LayoutBuilder(
-            builder: (context, box) => Row(
-              children: [
-                Expanded(
-                  child: ExactLines(
-                    size: 15,
-                    height: 1.35,
-                    child: Text(
-                      name,
-                      style: ts(15, weight: FontWeight.w600, height: 1.35, color: color),
-                    ),
-                  ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  color: const Color(0xFFFFFFFF),
+                  child: art == null
+                      ? null
+                      : Image.asset('$artFolder${art!.still}', fit: BoxFit.contain, excludeFromSemantics: true),
                 ),
-                const SizedBox(width: 10),
-                // The dose takes what it needs, up to about a third of the row.
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: box.maxWidth * .35),
-                  child: ExactLines(
-                    size: 15,
-                    height: 1.35,
-                    child: Text(
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: ts(15, weight: FontWeight.w600, height: 1.3, color: color)),
+                    const SizedBox(height: 2),
+                    Text(
                       dose,
-                      textAlign: TextAlign.end,
                       style: ts(
-                        15,
+                        14,
                         weight: FontWeight.w500,
-                        height: 1.35,
+                        height: 1.3,
                         color: Palette.muted,
                       ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 18,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppIcon('edit', size: 16, color: open ? Palette.accent : Palette.muted),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

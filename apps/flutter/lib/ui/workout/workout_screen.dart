@@ -31,6 +31,7 @@ class WorkoutDevices {
     this.keepAwake = keepScreenOn,
     this.cheer = playCheer,
     this.beep = playBeep,
+    this.buzz = buzzPhone,
     this.clock,
   });
 
@@ -41,6 +42,9 @@ class WorkoutDevices {
 
   /// The short tone that ends a timed exercise of the self-test.
   final void Function() beep;
+
+  /// The phone's vibration: light or firm.
+  final void Function({required bool strong}) buzz;
 
   /// The time in milliseconds; null means the phone's clock.
   final int Function()? clock;
@@ -87,6 +91,9 @@ class _Host implements SessionHost {
 
   @override
   void cheer() => devices.cheer();
+
+  @override
+  void buzz({required bool strong}) => devices.buzz(strong: strong);
 }
 
 /// The accent of a part of the workout: blue warm-up, orange main part,
@@ -224,7 +231,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with WidgetsBindingObserv
                 onQuit: _quit,
               ),
               if (s.voiceProblemVisible) _VoiceStatus(strings.t(s.voiceProblem)),
-              if (!s.fixedDifficulty) _LevelRow(session: s, strings: strings, short: short),
               Expanded(
                 child: s.stageVisible && item != null
                     ? _Stage(session: s, item: item, accent: accent, short: short, infoLabel: strings.t('info.how'))
@@ -270,6 +276,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> with WidgetsBindingObserv
               padding: sides.copyWith(top: 12, bottom: math.max(12, pad.bottom)),
               gap: size.height <= 520 ? 6 : 14,
               children: [
+                // The picture of what comes next stands where the exercise
+                // will show it, so the pose can be taken during the count.
+                if (s.upNext case final up?)
+                  _Picture(art: up.art, side: _pictureSide(context, short)),
                 Text(
                   strings.upper(s.restTitle),
                   textAlign: TextAlign.center,
@@ -284,26 +294,29 @@ class _WorkoutScreenState extends State<WorkoutScreen> with WidgetsBindingObserv
                   ).copyWith(fontFeatures: const [ui.FontFeature.tabularFigures()]),
                 ),
                 Text(s.restNext, textAlign: TextAlign.center, style: ts(18)),
+                // Easier or harder is chosen here, when the hands are free.
+                if (!s.fixedDifficulty) _LevelRow(session: s, strings: strings, short: short),
+                // The same two buttons as under the exercise, so nothing
+                // jumps when the count gives way to it.
                 Padding(
-                  padding: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.only(top: 4),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      AppButton(
-                        label: strings.t('workout.prev'),
-                        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
-                        size: 15,
-                        weight: FontWeight.w400,
-                        enabled: s.restBackEnabled,
-                        onTap: s.back,
+                      Expanded(
+                        child: AppButton(
+                          label: strings.t('workout.prev'),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                          enabled: s.restBackEnabled,
+                          onTap: s.back,
+                        ),
                       ),
                       const SizedBox(width: 10),
-                      AppButton(
-                        label: strings.t('workout.skip'),
-                        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
-                        size: 15,
-                        weight: FontWeight.w400,
-                        onTap: s.skipRest,
+                      Expanded(
+                        child: AppButton(
+                          label: strings.t('workout.skip'),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                          onTap: s.skipRest,
+                        ),
                       ),
                     ],
                   ),
@@ -415,15 +428,7 @@ class _Top extends StatelessWidget {
           height: 48,
           child: Row(
             children: [
-              Pressable(
-                onTap: onQuit,
-                label: quitLabel,
-                child: const SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Center(child: AppIcon('close', color: Palette.muted)),
-                ),
-              ),
+              CloseCircle(onTap: onQuit, label: quitLabel),
               const SizedBox(width: 10),
               Text(day, style: ts(16, weight: FontWeight.w700)),
               const SizedBox(width: 8),
@@ -597,16 +602,12 @@ class _LevelButton extends StatelessWidget {
     child: Pressable(
       onTap: enabled ? onTap : null,
       shrink: enabled,
+      click: true,
       label: label,
-      child: Container(
-        width: 38,
-        height: 38,
-        alignment: Alignment.center,
-        decoration: const ShapeDecoration(
-          color: Palette.card2,
-          shape: CircleBorder(side: BorderSide(color: Palette.line)),
-        ),
-        child: AppIcon(icon, color: Palette.fg),
+      decorate: (child, down) => Raised(circle: true, down: down, child: child),
+      child: SizedBox.square(
+        dimension: 40,
+        child: Center(child: AppIcon(icon, color: Palette.fg)),
       ),
     ),
   );
@@ -663,6 +664,37 @@ class _Stage extends StatelessWidget {
         ),
       ),
     );
+    Widget value = Text(
+      session.valueText,
+      textAlign: TextAlign.center,
+      style: ts(
+        landscape ? 24 : 40,
+        weight: FontWeight.w800,
+        color: session.valuePrep ? Palette.ok : accent,
+      ).copyWith(fontFeatures: const [ui.FontFeature.tabularFigures()]),
+    );
+    // A timed side: a ring around the seconds shows what is left at a glance.
+    if (session.timeLeft case final left?) {
+      // The last three seconds turn warm and beat with the phone's buzz.
+      final last = (session.remainingMs ?? 1 << 30) <= 3000;
+      if (last && !session.reducedMotion) {
+        value = TweenAnimationBuilder<double>(
+          key: ValueKey(session.valueText),
+          tween: Tween(begin: 1.14, end: 1),
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOut,
+          builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+          child: value,
+        );
+      }
+      value = _TimeRing(
+        left: left,
+        color: last ? Palette.accent : accent,
+        size: landscape ? 64 : 104,
+        still: session.reducedMotion,
+        child: value,
+      );
+    }
     final readout = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -671,15 +703,7 @@ class _Stage extends StatelessWidget {
             session.sideCue!,
             style: ts(17, weight: FontWeight.w600, color: Palette.ok),
           ),
-        Text(
-          session.valueText,
-          textAlign: TextAlign.center,
-          style: ts(
-            landscape ? 24 : 40,
-            weight: FontWeight.w800,
-            color: session.valuePrep ? Palette.ok : accent,
-          ).copyWith(fontFeatures: const [ui.FontFeature.tabularFigures()]),
-        ),
+        value,
       ],
     );
 
@@ -703,8 +727,8 @@ class _Stage extends StatelessWidget {
             ],
           );
         } else {
-          final side = [screen.width * .6, 230.0, screen.height * .34, box.maxWidth].reduce(math.min);
-          final gap = SizedBox(height: short ? 6 : 8);
+          final side = math.min(_pictureSide(context, short), box.maxWidth);
+          final gap = SizedBox(height: short ? 6 : 12);
           content = Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [picture(side), gap, name, gap, readout],
@@ -734,6 +758,102 @@ class _Stage extends StatelessWidget {
       },
     );
   }
+}
+
+/// The side of an exercise's picture on the stage and on the rest screen
+/// before it: as wide as the phone allows, leaving room for the rest.
+double _pictureSide(BuildContext context, bool short) {
+  final screen = MediaQuery.sizeOf(context);
+  return [screen.width - 72, 330.0, screen.height * (short ? .3 : .38)].reduce(math.min);
+}
+
+/// The still picture of the exercise coming next.
+class _Picture extends StatelessWidget {
+  const _Picture({required this.art, required this.side});
+
+  final ArtFile? art;
+  final double side;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: side,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: ExercisePicture(art: art, frame: 0),
+    ),
+  );
+}
+
+/// The seconds of a timed side inside a ring that empties as they run out.
+/// The ring moves on smoothly between the whole seconds the session counts.
+class _TimeRing extends StatelessWidget {
+  const _TimeRing({
+    required this.left,
+    required this.color,
+    required this.size,
+    required this.still,
+    required this.child,
+  });
+
+  final double left;
+  final Color color;
+  final double size;
+  final bool still;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: left),
+      duration: still ? Duration.zero : const Duration(seconds: 1),
+      builder: (context, value, child) => CustomPaint(
+        painter: _RingPainter(value: value, color: color, width: size >= 90 ? 7 : 5),
+        child: child,
+      ),
+      child: Center(child: child),
+    ),
+  );
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.value, required this.color, required this.width});
+
+  final double value;
+  final Color color;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(width / 2);
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = Palette.card2;
+    canvas.drawArc(rect, 0, 2 * math.pi, false, track);
+    if (value <= 0) return;
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round
+      ..color = color;
+    final sweep = 2 * math.pi * value;
+    canvas.drawArc(rect, -math.pi / 2, sweep, false, arc);
+    // A bright head where the arc ends: where "now" is.
+    final a = -math.pi / 2 + sweep;
+    final head = rect.center + Offset(math.cos(a), math.sin(a)) * (rect.width / 2);
+    canvas.drawCircle(
+      head,
+      width * .95,
+      Paint()
+        ..color = color.withValues(alpha: .7)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
+    canvas.drawCircle(head, width * .7, Paint()..color = const Color(0xFFFFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.value != value || old.color != color || old.width != width;
 }
 
 /// `grayscale(.9) brightness(.5)`: the stage of a workout that is on hold.

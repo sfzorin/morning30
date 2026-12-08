@@ -247,7 +247,7 @@ void main() {
       await tester.tap(find.text('Кардио без прыжков'));
       await tester.pumpAndSettle();
       expect(find.text('ПЛАН НА 30 ДНЕЙ'), findsOneWidget);
-      expect(find.text('без прыжков'), findsOneWidget);
+      expect(find.textContaining('  ·  без прыжков  ·  '), findsOneWidget); // its facts, as one line
       expect(find.text('Разминка'), findsOneWidget);
       expect(find.textContaining('Основная часть · 2 круга'), findsOneWidget);
       expect(find.textContaining('День 1 · ≈ 13 мин'), findsOneWidget);

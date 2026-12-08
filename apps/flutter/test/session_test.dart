@@ -52,6 +52,11 @@ class Host implements SessionHost {
 
   @override
   void cheer() => cheers++;
+
+  final buzzes = <bool>[];
+
+  @override
+  void buzz({required bool strong}) => buzzes.add(strong);
 }
 
 void main() {
@@ -116,6 +121,28 @@ void main() {
     expect(convertValue(Unit.seconds, Unit.reps, 8), 6);
     expect(convertValue(Unit.reps, Unit.seconds, 5), 15);
     expect(convertValue(Unit.reps, Unit.breaths, 12), 5);
+  });
+
+  test('the get-ready screen shows what comes next, the clock fills a ring, and the phone buzzes', () {
+    run((time, s, host, voice) {
+      // Three light taps for 3, 2, 1 of the get-ready count.
+      expect(s.upNext!.name, 'Круги плечами');
+      expect(s.timeLeft, isNull);
+      wait(time, 2);
+      expect(host.buzzes, [false, false, false]);
+      wait(time, 1);
+
+      // A firm one as the exercise begins; its clock is full and runs down.
+      expect(s.upNext, isNull);
+      expect(host.buzzes.last, isTrue);
+      expect(s.timeLeft, 1.0);
+      wait(time, 3);
+      expect(s.timeLeft, closeTo(12 / 15, 1e-9));
+      host.buzzes.clear();
+      wait(time, 11);
+      // Light taps for the last three seconds of the exercise.
+      expect(host.buzzes, [false, false, false]);
+    });
   });
 
   test('a workout opens with three seconds to get ready, then counts the first exercise down', () {

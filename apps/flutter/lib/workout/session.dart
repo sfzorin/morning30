@@ -38,6 +38,10 @@ abstract interface class SessionHost {
 
   /// Plays the cheering crowd.
   void cheer();
+
+  /// A short buzz of the phone: a light tap for each of the last seconds,
+  /// a firm one when an exercise or its second side begins.
+  void buzz({required bool strong});
 }
 
 /// Where a run stands. The names are the ones saved in a checkpoint.
@@ -174,6 +178,18 @@ class WorkoutSession extends ChangeNotifier {
   bool celebrated = false;
 
   PlayerItem? get current => index < items.length ? items[index] : null;
+
+  /// What the rest or "get ready" screen leads into, shown on it.
+  PlayerItem? get upNext => restVisible && nextIndex < items.length ? items[nextIndex] : null;
+
+  /// How much of a timed side is left, 1 down to 0; null when the step has
+  /// no clock running for it (repetitions, breaths, a rest).
+  double? get timeLeft {
+    final total = sideDurationMs, left = remainingMs;
+    if (phase != Phase.exercise || total == null || total <= 0 || left == null) return null;
+    if (current?.unit != Unit.seconds) return null;
+    return (left / total).clamp(0.0, 1.0);
+  }
   String get indexText => items.isEmpty ? '' : '${math.min(donePosition + 1, items.length)}/${items.length}';
   String get levelLabel {
     final s = level > 0 ? '+$level' : (level < 0 ? '−${-level}' : '0');
@@ -713,6 +729,7 @@ class WorkoutSession extends ChangeNotifier {
     _setPhaseLabel(it);
     sideCue = null;
     _clearNarr();
+    if (!_restoring && !_paused) host.buzz(strong: true);
     if (side == 1 && !_restoring) {
       _sayNow(it.voiceStart);
       _startNarr(it);
@@ -735,7 +752,10 @@ class WorkoutSession extends ChangeNotifier {
             _sayNow(_cue('halfway'));
           }
           if (r == 4) _clearNarr(); // quiet before the count
-          if (r <= 3 && r >= 1 && lastSide) _sayNow('$r');
+          if (r <= 3 && r >= 1 && lastSide) {
+            _sayNow('$r');
+            _tick();
+          }
         },
         () => _nextSide(it, side),
         remaining,
@@ -749,6 +769,11 @@ class WorkoutSession extends ChangeNotifier {
       doneButtonVisible = true;
       _checkpoint();
     }
+  }
+
+  /// A light buzz for one of the last seconds, felt with the phone on the floor.
+  void _tick() {
+    if (!_restoring && !_paused) host.buzz(strong: false);
   }
 
   void _nextSide(PlayerItem it, int side) {
@@ -841,7 +866,10 @@ class WorkoutSession extends ChangeNotifier {
       seconds,
       (r) {
         restCount = '$r';
-        if (r <= 3 && r >= 1) _sayNow('$r');
+        if (r <= 3 && r >= 1) {
+          _sayNow('$r');
+          _tick();
+        }
       },
       () {
         final f = _pendingStart;

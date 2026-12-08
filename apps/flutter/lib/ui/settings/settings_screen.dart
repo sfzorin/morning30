@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_model.dart';
+import '../../reminders.dart';
 import '../../content/fitness.dart';
 import '../auth/auth_screen.dart';
 import '../exercise/exercise_card.dart' show FigureTile;
@@ -145,6 +146,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     SelectOption(mode, s.t('voice.$mode')),
                                 ],
                                 onPick: m.setVoiceMode,
+                              ),
+                            ),
+                            _Row(
+                              label: s.t('settings.reminder'),
+                              child: SelectField<String>(
+                                name: s.t('settings.reminder'),
+                                label: m.reminderTime.isEmpty ? s.t('settings.reminder_off') : m.reminderTime,
+                                selected: m.reminderTime,
+                                options: [
+                                  SelectOption('', s.t('settings.reminder_off')),
+                                  for (final t in reminderTimes) SelectOption(t, t),
+                                ],
+                                onPick: m.setReminderTime,
                               ),
                             ),
                           ],
@@ -362,15 +376,7 @@ class _Head extends StatelessWidget {
                   style: ts(22, weight: FontWeight.w700),
                 ),
               ),
-              Pressable(
-                onTap: onClose,
-                label: closeLabel,
-                child: const SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Center(child: AppIcon('close', size: 20, color: Palette.muted)),
-                ),
-              ),
+              CloseCircle(onTap: onClose, label: closeLabel),
             ],
           ),
         ),
@@ -492,23 +498,25 @@ class _ProfileCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(text, style: ts(13, color: Palette.muted)),
     );
-    Widget field(String name, int value, String a11y) => AppTextField(
+    // An empty field shows, greyed, the kind of number it wants.
+    Widget field(String name, int value, String a11y, String example) => AppTextField(
       key: ValueKey('profile-$name'),
       initial: value == 0 ? '' : '$value',
       digits: true,
       maxLength: 4,
       label: a11y,
+      placeholder: example,
       onCommit: (text) => onNumber(name, text),
     );
-    final year = field('birth_year', p.birthYear, s.t('fitness.birth_year'));
-    final month = field('birth_month', p.birthMonth, s.t('fitness.birth_month'));
+    final year = field('birth_year', p.birthYear, s.t('fitness.birth_year'), '1985');
+    final month = field('birth_month', p.birthMonth, s.t('fitness.birth_month'), '05');
     final height = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [label(s.t('fitness.height')), field('height', p.height, s.t('fitness.height'))],
+      children: [label(s.t('fitness.height')), field('height', p.height, s.t('fitness.height'), '175')],
     );
     final weight = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [label(s.t('fitness.weight')), field('weight', p.weight, s.t('fitness.weight'))],
+      children: [label(s.t('fitness.weight')), field('weight', p.weight, s.t('fitness.weight'), '70')],
     );
     return Container(
       decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(cardRadius)),
@@ -627,16 +635,31 @@ class _Concern extends StatelessWidget {
     checked: on,
     child: Pressable(
       onTap: onTap,
-      child: Container(
+      click: true,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        padding: EdgeInsetsDirectional.fromSTEB(on ? 9 : 11, 5, 11, 5),
         decoration: ShapeDecoration(
+          color: Palette.accent.withValues(alpha: on ? .14 : 0),
           shape: StadiumBorder(side: BorderSide(color: on ? Palette.accent : Palette.line)),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [Text(label, style: ts(16, color: on ? Palette.accent : Palette.muted))],
+        // The chip widens for the check that comes in before the word.
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 34),
+              if (on) ...[
+                const PopIn(child: AppIcon('check', size: 16, color: Palette.accent, stroke: 3)),
+                const SizedBox(width: 5),
+              ],
+              Text(label, style: ts(16, color: on ? Palette.accent : Palette.muted)),
+            ],
+          ),
         ),
       ),
     ),
