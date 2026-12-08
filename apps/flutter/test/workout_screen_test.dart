@@ -54,7 +54,8 @@ void main() {
 
     await tester.tap(find.text('Начать'));
     await settle();
-    for (final text in ['День 1', 'Разминка', '1/20', 'ПРИГОТОВЬСЯ', 'Далее: Круги плечами · 15″', 'Сложность 0']) {
+    // The next exercise's name and dose stand where the exercise will show them.
+    for (final text in ['День 1', 'Разминка', '1/20', 'ПРИГОТОВЬСЯ', 'Круги плечами', '15″', 'Сложность 0']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(awake, [true]);
@@ -64,7 +65,7 @@ void main() {
     expect(find.text('ПРИГОТОВЬСЯ'), findsNothing);
     expect(voice.said.last, 'Старт');
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('13″'), findsOneWidget);
+    expect(find.text('13'), findsOneWidget);
 
     // The technique card.
     await tester.tap(find.text('Круги плечами'));
@@ -77,7 +78,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Закрыть'));
     await settle();
     expect(find.text('КАК ДЕЛАТЬ'), findsNothing);
-    expect(find.text('13″'), findsOneWidget);
+    expect(find.text('13'), findsOneWidget);
 
     // Leaving keeps the run; the home screen offers to continue it.
     await tester.tap(find.bySemanticsLabel('Выйти'));
@@ -124,6 +125,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the ring of a timed exercise is empty just as its seconds run out', (tester) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final model = await startModel(tester, lang: 'ru-RU', now: DateTime(2026, 12, 7, 8));
+    await tester.runAsync(() => model.playerItems(1));
+    await tester.pumpWidget(
+      MorningApp(
+        model: model,
+        devices: WorkoutDevices(speaker: (_) => Voice(), keepAwake: (_) {}, cheer: () {}, clock: clockOf(tester)),
+      ),
+    );
+    double ring() =>
+        (tester
+                    .widget<CustomPaint>(
+                      find.byWidgetPredicate((w) => w is CustomPaint && w.painter is TimeRingPainter),
+                    )
+                    .painter!
+                as TimeRingPainter)
+            .value;
+
+    await tester.tap(find.text('Начать'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3)); // "get ready"
+    await tester.pump();
+    // "Круги плечами", 15 seconds: the ring starts full and runs with the clock.
+    expect(find.text('15'), findsOneWidget);
+    expect(ring(), closeTo(1, .01));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(ring(), closeTo(14.5 / 15, .01));
+    for (var i = 0; i < 135; i++) {
+      await tester.pump(const Duration(milliseconds: 100)); // frame by frame, as on a phone
+    }
+    expect(find.text('1'), findsOneWidget);
+    expect(ring(), closeTo(1 / 15, .01));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(ring(), closeTo(.5 / 15, .01));
+    await tester.pump(const Duration(milliseconds: 490));
+    expect(ring(), lessThan(.002)); // empty as the count reaches zero
+  });
+
   testWidgets('going to the background puts the workout on hold', (tester) async {
     tester.view.physicalSize = const Size(402, 874);
     tester.view.devicePixelRatio = 1;
@@ -139,11 +181,11 @@ void main() {
     await tester.tap(find.text('Start'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 5));
-    expect(find.text('13″'), findsOneWidget);
+    expect(find.text('13'), findsOneWidget);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive); // a banner or the app switcher
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('12″'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump(const Duration(minutes: 5));
@@ -152,7 +194,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(find.text('Workout paused'), findsOneWidget);
-    expect(find.text('12″'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
     await tester.tap(find.text('Start again'));
     await tester.pump();
     expect(find.text('GET READY'), findsOneWidget);

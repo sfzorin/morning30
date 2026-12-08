@@ -159,10 +159,10 @@ void main() {
 
       expect(s.restVisible, isFalse);
       expect((s.stageVisible, s.controlsVisible, s.doneButtonVisible), (true, true, false));
-      expect((s.current!.name, s.valueText), ('Круги плечами', '15″'));
+      expect((s.current!.name, s.valueText), ('Круги плечами', '15'));
       expect(voice.said.last, 'Старт');
       wait(time, 5);
-      expect(s.valueText, '10″');
+      expect(s.valueText, '10');
       // Two tips on doing it right and one on what to avoid, spaced out.
       expect(voice.said.last, s.current!.correct.first);
       wait(time, 10);
@@ -176,7 +176,7 @@ void main() {
       expect(voice.said.sublist(voice.said.length - 2), ['Отдых', 'Следующее упражнение: Махи руками, 20 секунд']);
       wait(time, 9);
       expect(voice.said.sublist(voice.said.length - 4), ['3', '2', '1', 'Старт']);
-      expect((s.current!.name, s.valueText, s.donePosition), ('Махи руками', '20″', 1));
+      expect((s.current!.name, s.valueText, s.donePosition), ('Махи руками', '20', 1));
       wait(time, 10);
       expect(voice.said.last, 'Половина времени');
     });
@@ -203,7 +203,7 @@ void main() {
       s.back();
       expect((s.restTitle, s.restNext), ('Приготовься', 'Далее: Махи руками · 20″'));
       wait(time, 3);
-      expect((s.current!.name, s.valueText), ('Махи руками', '20″'));
+      expect((s.current!.name, s.valueText), ('Махи руками', '20'));
     });
   });
 
@@ -244,15 +244,22 @@ void main() {
       while (s.current!.id != 'CD02' || s.restVisible) {
         s.restVisible ? s.skipRest() : s.skip();
       }
-      expect((s.valueText, s.sideCue, s.slot), ('25″', null, Slot.cooldown));
+      expect((s.valueText, s.sideCue, s.slot), ('25', null, Slot.cooldown));
       voice.said.clear();
       wait(time, 25);
       expect(voice.said.where((t) => t.length == 1), isEmpty); // the first side ends without a count
-      expect((s.phase, s.sideCue, s.valueText, s.valuePrep), (Phase.sideChange, 'Смените сторону', '3″', true));
-      expect(voice.said.last, 'Смените сторону 3, 2, 1.');
+      expect((s.phase, s.sideCue, s.valueText, s.valuePrep), (Phase.sideChange, 'Смените сторону', '5', true));
+      expect(voice.said.last, 'Смените сторону');
       expect(s.indexText, '18/20');
-      wait(time, 3);
-      expect((s.phase, s.sideCue, s.valueText, s.valuePrep), (Phase.exercise, null, '25″', false));
+      // Five seconds to turn over; the last three are counted one a second.
+      wait(time, 2);
+      expect((voice.said.last, s.valueText), ('3', '3'));
+      wait(time, 1);
+      expect((voice.said.last, s.valueText), ('2', '2'));
+      wait(time, 1);
+      expect((voice.said.last, s.valueText), ('1', '1'));
+      wait(time, 1);
+      expect((s.phase, s.sideCue, s.valueText, s.valuePrep), (Phase.exercise, null, '25', false));
       wait(time, 25);
       expect(voice.said.sublist(voice.said.length - 3), ['3', '2', '1']);
       expect((s.restVisible, s.restNext), (true, 'Далее: Скручивание лёжа · 25″ на каждую сторону'));
@@ -262,7 +269,7 @@ void main() {
   test('the technique card stops the clock, and a replacement takes the place of the exercise', () {
     run((time, s, host, voice) {
       wait(time, 5);
-      expect(s.valueText, '13″');
+      expect(s.valueText, '13');
       s.openInfo();
       expect((s.infoOpen, s.paused), (true, true));
       final shown = s.frameIndex; // the movement keeps playing on the card
@@ -270,9 +277,9 @@ void main() {
       expect(s.frameIndex, isNot(shown));
       wait(time, 30);
       s.closeInfo();
-      expect((s.infoOpen, s.paused, s.valueText), (false, false, '13″'));
+      expect((s.infoOpen, s.paused, s.valueText), (false, false, '13'));
       wait(time, 1);
-      expect(s.valueText, '12″');
+      expect(s.valueText, '12');
 
       while (s.current!.id != 'L10' || s.restVisible) {
         s.restVisible ? s.skipRest() : s.skip();
@@ -288,29 +295,29 @@ void main() {
     final host = Host();
     run((time, s, h, voice) {
       wait(time, 8); // five seconds into shoulder circles
-      expect(s.valueText, '10″');
+      expect(s.valueText, '10');
       s.setVisible(false);
       expect((s.resumeNeeded, s.frozen, s.paused, h.awake), (true, true, true, false));
       wait(time, 600);
       s.setVisible(true);
-      expect((s.resumeNeeded, s.valueText), (true, '10″'));
+      expect((s.resumeNeeded, s.valueText), (true, '10'));
       s.done();
       s.skip();
       s.changeLevel(1);
-      expect(s.valueText, '10″'); // nothing moves while on hold
+      expect(s.valueText, '10'); // nothing moves while on hold
       s.resume();
       expect((s.resumeNeeded, s.frozen, h.awake, voice.said.last), (false, false, true, 'Старт'));
       wait(time, 4);
-      expect(s.valueText, '6″');
+      expect(s.valueText, '6');
     }, host: host);
     expect((host.saved!['phase'], host.saved!['index'], host.saved!['remainingMs']), (Phase.exercise, 0, 6000));
 
     // The app was closed; the same workout is opened again.
     run((time, s, h, voice) {
-      expect((s.resumeNeeded, s.frozen, s.current!.name, s.valueText), (true, true, 'Круги плечами', '6″'));
+      expect((s.resumeNeeded, s.frozen, s.current!.name, s.valueText), (true, true, 'Круги плечами', '6'));
       expect(voice.said, isEmpty);
       wait(time, 60);
-      expect(s.valueText, '6″');
+      expect(s.valueText, '6');
       s.resume();
       wait(time, 6);
       expect((s.restVisible, s.restTitle), (true, 'Отдых'));
@@ -332,7 +339,7 @@ void main() {
       while (s.index < 19 || s.restVisible) {
         s.restVisible ? s.skipRest() : s.skip();
       }
-      expect((s.current!.name, s.valueText), ('Поза ребёнка', '25″'));
+      expect((s.current!.name, s.valueText), ('Поза ребёнка', '25'));
       voice.said.clear();
       wait(time, 25);
       expect(s.finished, isTrue);

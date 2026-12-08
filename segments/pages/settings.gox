@@ -182,7 +182,7 @@ elem (s settingsPage) Main() {
 						<a class="row-link" (doors.ResourceBytes(b)) name="workout.json" download="workout.json"><span>~(i18n.T(l, "program.download"))</span></a>
 					</div>
 				</div>
-				~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="btn change-program">~(i18n.T(l, "program.change"))</a>
+				~(s.mine(l, curDay))
 				~(saveStatus.Bind(elem(key string) {
 					~(if key != "" {
 						<p class="err" role="alert">~(i18n.T(l, key))</p>
@@ -617,6 +617,62 @@ func levelLabel(l i18n.Lang, level int) string {
 }
 
 // setLevel persists the universal difficulty level immediately and updates the session.
+// mine lists the user's programs under the current one's settings: a tick
+// on the current one, a tap on another switches to it. The plus beside the
+// heading opens the catalog; it is always there, so nothing jumps.
+elem (s settingsPage) mine(l i18n.Lang, curDay int) {
+	~{
+		selected := app.SelectedPrograms(s.sess.UserID)
+		hasCurrent := false
+		for _, p := range selected {
+			hasCurrent = hasCurrent || p.Current
+		}
+	}
+	<div class="mine-head">
+		<h2 class="sgroup">~(i18n.T(l, "program.mine"))</h2>
+		~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="icon-btn mine-add" aria-label=(i18n.T(l, "home.add_program"))>~(icon("plus", false))</a>
+	</div>
+	<div class="settings-card mine">
+		~// A newcomer's morning workout is not among the selected ones yet,
+		~// but it is theirs all the same.
+		~(if !hasCurrent {
+			<div class="srow"><div class="mine-row on">
+				<span class="mine-name">~(app.ProgramTitle(s.sess.UserID, s.sess.Lang))</span>
+				<span class="row-value">~(i18n.Tf(l, "fmt.on_day", curDay))</span>
+				~(icon("check", false))
+			</div></div>
+		})
+		~(for _, p := range selected {
+			<div class="srow">
+				~(if p.Current {
+					<div class="mine-row on">
+						<span class="mine-name">~(p.Name)</span>
+						<span class="row-value">~(i18n.Tf(l, "fmt.on_day", p.Day))</span>
+						~(icon("check", false))
+					</div>
+				} else {
+					~>doors.AClick{On: s.switchTo(p.ID)} <button class="mine-row" type="button">
+						<span class="mine-name">~(p.Name)</span>
+						<span class="row-value">~(i18n.Tf(l, "fmt.on_day", p.Day))</span>
+						<span class="mine-tick"></span>
+					</button>
+				})
+			</div>
+		})
+	</div>
+}
+
+// switchTo makes another of the user's programs the current one and goes
+// home to its day.
+func (s settingsPage) switchTo(id int64) func(context.Context, doors.RequestPointer) bool {
+	return func(ctx context.Context, r doors.RequestPointer) bool {
+		if app.SelectByID(s.sess.UserID, id) == nil {
+			_ = r.After(doors.ActionLocationAssign{Model: path.Path{Page: path.Home}})
+		}
+		return false
+	}
+}
+
 func (s settingsPage) setLevel(levelSrc doors.Source[int]) func(context.Context, doors.RequestEvent[doors.ChangeEvent]) bool {
 	return func(ctx context.Context, r doors.RequestEvent[doors.ChangeEvent]) bool {
 		n := r.Event().Number

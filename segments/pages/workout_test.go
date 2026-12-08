@@ -168,7 +168,7 @@ func TestRestSettingsDriveTheWholeWorkoutAndPlayerForEveryProgram(t *testing.T) 
 				if payload.ProgramKey == oldKey {
 					t.Fatal("old combined timer checkpoints must not be interpreted as split work segments")
 				}
-				if program == "custom" && wk.EstSec != 92+4*rests.Main+rests.Cooldown {
+				if program == "custom" && wk.EstSec != 96+4*rests.Main+rests.Cooldown {
 					t.Fatalf("duration still contains an authored pause: %d", wk.EstSec)
 				}
 				if len(payload.Items) != len(wk.Items) {

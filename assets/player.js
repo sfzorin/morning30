@@ -29,7 +29,7 @@
   var voicePrefix = (payload.lang || "en").toLowerCase(); // e.g. "tr"
   var fixedDifficulty = !!payload.fixedDifficulty;
   var selfManagedSides = !!payload.selfManagedSides;
-  var sideChangeSeconds = payload.sideChangeSeconds || 3;
+  var sideChangeSeconds = payload.sideChangeSeconds || 5;
   var level = fixedDifficulty ? 0 : (payload.level || 0); // difficulty −3..+3
 
   // jsScale mirrors the server's ScaleValue: ±10% per level on reps/seconds,
@@ -50,25 +50,35 @@
     try { if (navigator.vibrate) navigator.vibrate(strong ? 40 : 15); } catch (e) {}
   }
 
-  // The ring around a timed side's seconds: left runs from 1 down to 0 and
-  // the arc follows it smoothly over each second; null hides the ring.
+  // The ring around a timed side's seconds: left runs from 1 down to 0; null
+  // hides the ring. The clock counts whole seconds, so at each one the arc sets
+  // off for where the next will find it: it moves on smoothly and is empty
+  // just as the count reaches zero. A paused clock holds it where time stands.
   var ringLeft = null;
-  function drawRing(left) {
-    if (!el.ring || !el.dial) return;
-    el.ring.classList.toggle("hidden", left == null);
-    el.dial.classList.toggle("ringed", left != null);
-    if (left == null) { ringLeft = null; el.dial.classList.remove("last"); return; }
-    // A fresh side fills the ring at once instead of winding it back.
-    var jump = ringLeft == null || left > ringLeft || reducedMotion;
-    ringLeft = left;
-    el.ringArc.style.transition = el.ringHead.style.transition = jump ? "none" : "";
+  function ringAt(left) {
     el.ringArc.style.strokeDashoffset = String(100 * (1 - left));
     el.ringHead.style.transform = "rotate(" + (360 * left) + "deg)";
   }
-  // One of the last three seconds: the count turns warm and beats.
+  function drawRing(left, totalMs) {
+    if (!el.ring || !el.dial) return;
+    el.ring.classList.toggle("hidden", left == null);
+    el.dial.classList.toggle("ringed", left != null);
+    if (left == null) { ringLeft = null; return; }
+    // A fresh side fills the ring at once instead of winding it back.
+    if (ringLeft == null || left > ringLeft || reducedMotion) {
+      el.ringArc.style.transition = el.ringHead.style.transition = "none";
+      ringAt(left);
+      if (el.ringArc.getBoundingClientRect) el.ringArc.getBoundingClientRect(); // take the full ring first
+    }
+    ringLeft = left;
+    var ahead = running() && !reducedMotion && totalMs > 0 ? Math.max(0, left - 1000 / totalMs) : left;
+    el.ringArc.style.transition = el.ringHead.style.transition = reducedMotion ? "none" : "";
+    ringAt(ahead);
+  }
+  // One of the last three seconds: the count beats with the phone's buzz;
+  // its colour stays.
   function lastSecond(on) {
     if (!el.dial) return;
-    el.dial.classList.toggle("last", on);
     if (!on || reducedMotion) return;
     el.value.classList.remove("beat");
     void el.value.offsetWidth; // restart the beat
@@ -115,6 +125,7 @@
     visual: $(".ex-visual"),
     name: $(".ex-name"),
     value: $(".ex-value"),
+    each: $(".ex-each"),
     sideCue: $(".side-change-cue"),
     stage: $(".stage"),
     infoOverlay: $(".info-overlay"),
@@ -144,6 +155,7 @@
     restSkip: $(".rest-skip"),
     restBack: $(".rest-back"),
     restTitle: $(".rest-title"),
+    restName: $(".rest-name"),
     restImg: $(".rest-img"),
     dial: $(".ex-dial"),
     ring: $(".ex-ring"),
@@ -705,8 +717,8 @@
       var halfAt = Math.round(D * 0.5);
       var lastSide = side >= sides(it);
       countdown(D, function (r) {
-        el.value.textContent = (r + (selfManagedSides && sides(it) === 2 && side === 1 ? D : 0)) + "″";
-        drawRing(Math.max(0, Math.min(1, state.remainingMs / state.sideDurationMs)));
+        showValue(String(r + (selfManagedSides && sides(it) === 2 && side === 1 ? D : 0)));
+        drawRing(Math.max(0, Math.min(1, state.remainingMs / state.sideDurationMs)), state.sideDurationMs);
         lastSecond(r <= 3 && lastSide);
         tickReaction(it);
         if (!reactionOf(it) && !it.perSide && D >= 12 && r === halfAt && r > 5) flashHalf(); // mid-set, clear of the count
@@ -718,7 +730,7 @@
       clearTicker(); activeClock = null;
       drawRing(null);
       el.value.classList.remove("timer", "prep");
-      el.value.textContent = activeValueDisplay(it);
+      showValue(activeValueDisplay(it));
       el.done.classList.remove("hidden");
       checkpoint();
     }
@@ -733,10 +745,17 @@
     }
   }
 
-  function sideChangeSpeech(remainingMs, announce) {
-    var count = Math.ceil(remainingMs / 1000), digits = [];
-    for (var n = count; n > 0; n--) digits.push(n);
-    return (announce ? (cues.switch_side || t("side")) + " " : "") + digits.join(", ") + ".";
+  // "Switch sides", when there is time for it before the count: the last
+  // three seconds are spoken one by one, each on its own second.
+  function sayGetSwitched(remainingMs) {
+    if (remainingMs > 3000) sayNow(cues.switch_side || t("side"));
+  }
+  // The count on the stage: the number large, "on each side" small under it.
+  function showValue(text) {
+    var each = t("per_side"), tail = " " + each;
+    var split = each && text.length > tail.length && text.slice(-tail.length) === tail;
+    el.value.textContent = split ? text.slice(0, -tail.length) : text;
+    if (el.each) el.each.textContent = split ? each : "";
   }
   function beginSideChange(remainingMs) {
     var it = showItem(i);
@@ -751,10 +770,11 @@
     el.value.classList.add("timer", "prep");
     el.sideCue.textContent = cues.switch_side || t("side");
     el.sideCue.classList.remove("hidden");
-    if (remainingMs == null && !paused) sayNow(sideChangeSpeech(sideChangeSeconds * 1000, true));
-    // One queued phrase contains the instruction and all three numbers. The
-    // visual clock must not cancel it by speaking its first tick separately.
-    countdown(sideChangeSeconds, function (r) { el.value.textContent = r + "″"; }, function () {
+    if (remainingMs == null && !paused) sayGetSwitched(sideChangeSeconds * 1000);
+    countdown(sideChangeSeconds, function (r) {
+      showValue(String(r));
+      if (r <= 3 && r >= 1) { sayNow(String(r)); buzz(false); }
+    }, function () {
       runSide(it, 2);
     }, remainingMs);
   }
@@ -790,9 +810,6 @@
     var w = cues.reps || t("reps");
     return it.perSide ? w + " " + t("per_side") : w;
   }
-  function nextDisplay(it) { // on-screen "Name · ×12 per side" / "Name · 30″ per side"
-    return it.name + " · " + valueDisplay(it);
-  }
 
   // doRest shows the rest/get-ready overlay and counts down. The big number
   // counts the seconds and the final 3 are spoken (3-2-1, exactly on the tick).
@@ -812,7 +829,10 @@
     el.done.classList.add("hidden"); // Done lives on its own row, outside .controls
     el.rest.classList.remove("hidden");
     el.restTitle.textContent = isReady ? t("ready") : t("rest");
-    el.restNext.textContent = upItem ? t("next") + ": " + nextDisplay(upItem) : "";
+    // What comes next stands where it will: its name under its picture, and
+    // its dose under the name.
+    if (el.restName) el.restName.textContent = upItem ? upItem.name : "";
+    el.restNext.textContent = upItem ? valueDisplay(upItem) : "";
     drawRing(null);
     if (el.restImg) {
       var still = upItem && (upItem.svg || framesOf(upItem)[0]);
@@ -1148,8 +1168,10 @@
     // the new level applies from the next set on.
     var it = items[i];
     if (it && vis(el.stage) && it.unit !== "seconds") {
-      el.value.textContent = activeValueDisplay(it);
+      showValue(activeValueDisplay(it));
     }
+    var up = vis(el.rest) && items[state.nextIndex];
+    if (up) el.restNext.textContent = valueDisplay(up);
     checkpoint();
   }
   if (el.diffUp) el.diffUp.addEventListener("click", function () { changeLevel(1); });
@@ -1219,7 +1241,7 @@
     if (!paused) {
       var wasSideChange = state.phase === "side-change";
       restorePhase();
-      if (wasSideChange && state.phase === "side-change") sayNow(sideChangeSpeech(state.remainingMs, false));
+      if (wasSideChange && state.phase === "side-change") sayGetSwitched(state.remainingMs);
     }
     root.classList.toggle("frozen", paused);
   }
@@ -1356,7 +1378,7 @@
       if (resumed.unit !== "seconds" || state.remainingMs > 3000) sayNow(cues.go);
       if (resumed.unit !== "seconds" || state.remainingMs > 7000) startNarr(resumed);
     } else if (state.phase === "side-change" && resumedPhase === "side-change") {
-      sayNow(sideChangeSpeech(state.remainingMs, false));
+      sayGetSwitched(state.remainingMs);
     } else if (state.remainingMs > 3000) {
       sayNow(state.phase === "rest" ? (cues.rest || t("rest")) : t("ready"));
     }

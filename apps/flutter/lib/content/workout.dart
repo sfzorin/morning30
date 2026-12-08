@@ -19,7 +19,7 @@ const levelMax = 3;
 int restMin(String slot) => slot == Slot.main ? mainRestMin : 0;
 
 /// The fixed countdown between the two sides of a timed exercise.
-const sideChangeSeconds = 3;
+const sideChangeSeconds = 5;
 
 /// Applies the difficulty level: ten percent per step. Breaths never scale.
 int scaleValue(String unit, int value, int level) {

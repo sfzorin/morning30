@@ -639,26 +639,20 @@ class _Concern extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         constraints: const BoxConstraints(minHeight: 44),
-        padding: EdgeInsetsDirectional.fromSTEB(on ? 9 : 11, 5, 11, 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        // Chosen, the plate fills orange, like a chosen filter.
         decoration: ShapeDecoration(
-          color: Palette.accent.withValues(alpha: on ? .14 : 0),
-          shape: StadiumBorder(side: BorderSide(color: on ? Palette.accent : Palette.line)),
+          color: on ? Palette.accent2 : const Color(0x00000000),
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(chipRadius)),
+            side: BorderSide(color: on ? Palette.accent2 : Palette.line),
+          ),
         ),
-        // The chip widens for the check that comes in before the word.
-        child: AnimatedSize(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 34),
-              if (on) ...[
-                const PopIn(child: AppIcon('check', size: 16, color: Palette.accent, stroke: 3)),
-                const SizedBox(width: 5),
-              ],
-              Text(label, style: ts(16, color: on ? Palette.accent : Palette.muted)),
-            ],
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            label,
+            style: ts(16, weight: on ? FontWeight.w700 : FontWeight.w400, color: on ? Palette.onAccent : Palette.muted),
           ),
         ),
       ),

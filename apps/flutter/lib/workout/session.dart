@@ -150,6 +150,11 @@ class WorkoutSession extends ChangeNotifier {
   String restTitle = '';
   String restCount = '';
   String restNext = '';
+
+  /// What the rest leads into, its name and its dose apart, so the screen
+  /// can set them where the exercise will show its own.
+  String restName = '';
+  String restDose = '';
   bool restBackEnabled = false;
   bool infoOpen = false;
 
@@ -190,6 +195,7 @@ class WorkoutSession extends ChangeNotifier {
     if (current?.unit != Unit.seconds) return null;
     return (left / total).clamp(0.0, 1.0);
   }
+
   String get indexText => items.isEmpty ? '' : '${math.min(donePosition + 1, items.length)}/${items.length}';
   String get levelLabel {
     final s = level > 0 ? '+$level' : (level < 0 ? '−${-level}' : '0');
@@ -227,6 +233,9 @@ class WorkoutSession extends ChangeNotifier {
   late int startedAt;
 
   bool get paused => _paused;
+
+  /// The countdown is ticking: the next whole second comes in a second.
+  bool get clockRunning => _running && _ticker != null;
 
   bool get _running => !_disposed && !finished && !_paused && _visible;
   bool get _voiceOn => voiceMode != 'off';
@@ -746,7 +755,7 @@ class WorkoutSession extends ChangeNotifier {
       _countdown(
         d,
         (r) {
-          valueText = '${r + (selfManagedSides && _sides(it) == 2 && side == 1 ? d : 0)}″';
+          valueText = '${r + (selfManagedSides && _sides(it) == 2 && side == 1 ? d : 0)}';
           _tickReaction(it);
           if (_reactionOf(it) == null && !it.perSide && d >= 12 && r == halfAt && r > 5 && _talkative) {
             _sayNow(_cue('halfway'));
@@ -785,9 +794,10 @@ class WorkoutSession extends ChangeNotifier {
     }
   }
 
-  String _sideChangeSpeech(int remaining, bool announce) {
-    final digits = [for (var n = (remaining / 1000).ceil(); n > 0; n--) n].join(', ');
-    return '${announce ? '${_cue('switch_side')} ' : ''}$digits.';
+  /// "Switch sides", when there is time for it before the count: the last
+  /// three seconds are spoken one by one, each on its own second.
+  void _sayGetSwitched(int remaining) {
+    if (remaining > 3000) _sayNow(_cue('switch_side'));
   }
 
   void _beginSideChange([int? remaining]) {
@@ -802,10 +812,29 @@ class WorkoutSession extends ChangeNotifier {
     doneButtonVisible = false;
     valuePrep = true;
     sideCue = _cue('switch_side');
-    // One phrase holds the instruction and all three numbers, so the clock
-    // on screen does not cut it off by speaking its own first second.
-    if (remaining == null && !_paused) _sayNow(_sideChangeSpeech(sideChangeSeconds * 1000, true));
-    _countdown(sideChangeSeconds, (r) => valueText = '$r″', () => _runSide(it, 2), remaining);
+    if (remaining == null && !_paused) _sayGetSwitched(sideChangeSeconds * 1000);
+    _countdown(
+      sideChangeSeconds,
+      (r) {
+        valueText = '$r';
+        if (r <= 3 && r >= 1) {
+          _sayNow('$r');
+          _tick();
+        }
+      },
+      () => _runSide(it, 2),
+      remaining,
+    );
+  }
+
+  /// The count with "on each side" split off, so the number can stand
+  /// large and the words small under it.
+  (String, String) get valueParts {
+    final each = _t('per_side');
+    if (each.isNotEmpty && valueText.endsWith(' $each')) {
+      return (valueText.substring(0, valueText.length - each.length - 1), each);
+    }
+    return (valueText, '');
   }
 
   String _activeValueDisplay(PlayerItem it) =>
@@ -850,6 +879,8 @@ class WorkoutSession extends ChangeNotifier {
     restVisible = true;
     restTitle = isReady ? _t('get_ready') : _t('rest');
     restNext = '${_t('next')}: ${up.name} · ${_valueDisplay(up, up.perSide)}';
+    restName = up.name;
+    restDose = _valueDisplay(up, up.perSide);
     _setPhaseLabel(up);
     _renderProgress(upIndex, up.slot);
     _pendingStart = onDone;
@@ -996,6 +1027,7 @@ class WorkoutSession extends ChangeNotifier {
     level = next;
     final it = current;
     if (it != null && stageVisible && it.unit != Unit.seconds) valueText = _activeValueDisplay(it);
+    if (upNext case final up?) restDose = _valueDisplay(up, up.perSide);
     _checkpoint();
     _changed();
   }
@@ -1033,7 +1065,7 @@ class WorkoutSession extends ChangeNotifier {
       if (!_paused) {
         final wasSideChange = phase == Phase.sideChange;
         _restorePhase();
-        if (wasSideChange && phase == Phase.sideChange) _sayNow(_sideChangeSpeech(remainingMs!, false));
+        if (wasSideChange && phase == Phase.sideChange) _sayGetSwitched(remainingMs!);
       }
       frozen = _paused;
     }
@@ -1083,7 +1115,7 @@ class WorkoutSession extends ChangeNotifier {
       if (it.unit != Unit.seconds || remainingMs! > 3000) _sayNow(_cue('go'));
       if (it.unit != Unit.seconds || remainingMs! > 7000) _startNarr(it);
     } else if (phase == Phase.sideChange && resumedPhase == Phase.sideChange) {
-      _sayNow(_sideChangeSpeech(remainingMs!, false));
+      _sayGetSwitched(remainingMs!);
     } else if (!finished && remainingMs! > 3000) {
       _sayNow(phase == Phase.rest ? _cue('rest') : _t('get_ready'));
     }

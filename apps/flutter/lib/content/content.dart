@@ -76,7 +76,6 @@ class Content {
   Content._(this._read, Map<String, dynamic> manifest, List<dynamic> exercises, this.fitness)
     : languages = [for (final l in manifest['languages'] as List) Language.fromJson(l as Map<String, dynamic>)],
       defaultProgram = manifest['defaultProgram'] as String,
-      popular = (manifest['popular'] as List).cast<String>(),
       categories = (manifest['categories'] as List).cast<String>(),
       programs = [for (final p in manifest['programs'] as List) ReadyProgram.fromJson(p as Map<String, dynamic>)],
       libraryGroups = (manifest['libraryGroups'] as List).cast<String>(),
@@ -93,8 +92,6 @@ class Content {
   final List<Language> languages;
   final String defaultProgram;
 
-  /// The programs offered on a newcomer's home screen.
-  final List<String> popular;
   final List<String> categories;
   final List<ReadyProgram> programs;
   final Map<String, ExerciseDef> library;

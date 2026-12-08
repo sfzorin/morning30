@@ -123,7 +123,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(find.byType(EditableText), findsNothing);
-      expect(find.text('Моя зарядка'), findsOneWidget);
+      expect(find.text('Моя зарядка'), findsNWidgets(2)); // the head and its row under «Мои программы»
       expect(m.programTitle, 'Моя зарядка');
 
       // Leaving the field as it was closes it too.
@@ -133,16 +133,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(EditableText), findsNothing);
 
-      // Another program is started from the catalog; that leads home.
-      await tester.tap(find.text('Сменить программу'));
+      // The plus beside «Мои программы» opens the catalog; starting a
+      // program there leads home.
+      expect(find.text('МОИ ПРОГРАММЫ'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Добавить программу'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Зарядка 50+'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Начать'));
       await tester.pumpAndSettle();
       expect(find.text('ТРЕНИРОВКА'), findsNothing);
-      expect(find.text('ПЕРЕКЛЮЧИТЬСЯ'), findsOneWidget);
+      expect(find.text('МОИ ПРОГРАММЫ'), findsNothing);
       expect((m.level, m.rounds), (0, 2));
+
+      // Back on the program screen both programs are listed, the current one
+      // first in weight; a tap on the other switches to it and goes home.
+      await tester.tap(find.textContaining('Зарядка 50+', findRichText: true).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Зарядка 50+'), findsNWidgets(2));
+      await tester.tap(find.text('Моя зарядка'));
+      await tester.pumpAndSettle();
+      expect(find.text('ТРЕНИРОВКА'), findsNothing);
+      expect(m.programTitle, 'Моя зарядка');
+      expect((m.level, m.rounds), (3, 3));
     });
 
     testWidgets('hands the program over as a file', (tester) async {

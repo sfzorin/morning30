@@ -212,10 +212,18 @@ void main() {
       return model;
     }
 
+    /// The way to the catalog: the program's name on the day card, then the
+    /// plus beside «Мои программы».
+    Future<void> openCatalog(WidgetTester tester, AppModel m) async {
+      await tester.tap(find.textContaining(m.programTitle, findRichText: true).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Добавить программу'));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('the catalog filters, stars and opens a preview that starts the program', (tester) async {
       final m = await open(tester);
-      await tester.tap(find.text('Все программы'));
-      await tester.pumpAndSettle();
+      await openCatalog(tester, m);
 
       // The section of the current program is open; nothing is selected yet.
       expect(find.text('Программы'), findsOneWidget);
@@ -269,14 +277,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(m.currentSource, 'nojumpcardio');
       expect(find.textContaining('Кардио без прыжков', findRichText: true), findsOneWidget);
-      expect(find.text('ПЕРЕКЛЮЧИТЬСЯ'), findsOneWidget);
-      expect(find.text('Ходьба дома'), findsOneWidget);
-      expect(find.text('Добавить программу'), findsOneWidget);
+      expect(find.text('Ходьба дома'), findsNothing);
 
-      // A card on the home screen switches straight away.
+      // The program screen lists both; a row switches and goes home.
+      await tester.tap(find.textContaining('Кардио без прыжков', findRichText: true).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ходьба дома'));
       await tester.pumpAndSettle();
       expect(m.currentSource, 'homewalking');
+      expect(find.text('МОИ ПРОГРАММЫ'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -284,8 +293,7 @@ void main() {
       final m = await open(tester);
       await m.selectReady('plank30');
       await tester.pump();
-      await tester.tap(find.text('Добавить программу'));
-      await tester.pumpAndSettle();
+      await openCatalog(tester, m);
       expect(find.text('Сила'), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel('Переименовать'));
@@ -315,16 +323,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a popular program opens from the home screen and leads back to it', (tester) async {
-      await open(tester);
-      await tester.tap(find.text('Пресс за 30 дней'));
-      await tester.pumpAndSettle();
-      expect(find.text('ПЛАН НА 30 ДНЕЙ'), findsOneWidget);
-      expect(find.text('Программы'), findsNothing);
+    testWidgets('the plus opens the ready programs and leads back to the program', (tester) async {
+      final m = await open(tester);
+      await openCatalog(tester, m);
+      expect(find.text('Программы'), findsOneWidget);
+      expect(find.text('Зарядка 50+'), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Главная'));
+      await tester.tap(find.bySemanticsLabel('Назад'));
       await tester.pumpAndSettle();
-      expect(find.text('ГОТОВЫЕ ПРОГРАММЫ'), findsOneWidget);
+      expect(find.text('МОИ ПРОГРАММЫ'), findsOneWidget);
       expect(find.byType(ScreenHead), findsNothing);
       expect(tester.takeException(), isNull);
     });

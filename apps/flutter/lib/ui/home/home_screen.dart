@@ -14,7 +14,6 @@ import '../../data/progress.dart';
 import '../../i18n/strings.dart';
 import '../icons.dart';
 import '../program/program_screen.dart';
-import '../programs/programs_screen.dart';
 import '../settings/settings_screen.dart';
 import '../theme.dart';
 import '../today/today_screen.dart';
@@ -96,7 +95,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _Hero(model: m, devices: widget.devices),
-                        _ReadyPrograms(model: m),
                         _StreakRow(
                           streak: m.streak,
                           label: s.t('home.streak'),
@@ -253,230 +251,6 @@ String levelLabel(Strings s, int level) {
   return '${level > 0 ? '+' : ''}${level * 10}%';
 }
 
-/// Quick switching between programs. A newcomer sees the popular ready
-/// programs and the way to all of them; someone with programs of their own
-/// sees their other selected programs and a way to add one.
-class _ReadyPrograms extends StatelessWidget {
-  const _ReadyPrograms({required this.model});
-
-  final AppModel model;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = model.strings;
-    final List<Widget> cards;
-    Widget? head;
-    if (model.newcomer) {
-      head = Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Expanded(child: SectionTitle(s.upper(s.t('home.programs_ready')))),
-          const SizedBox(width: 10),
-          Pressable(
-            onTap: () => ProgramsScreen.open(context, model),
-            child: Text(
-              s.t('home.all_programs'),
-              style: ts(14, weight: FontWeight.w600, color: Palette.accent),
-            ),
-          ),
-        ],
-      );
-      cards = [
-        for (final key in model.content.popular)
-          if (model.content.ready(key) case final p?)
-            _ProgramCard(
-              title: p.titleIn(model.lang),
-              meta: s.tf('fmt.min_range', [p.firstMin, p.peakMin]),
-              current: key == model.currentSource,
-              onTap: () => ProgramsScreen.open(context, model, course: key),
-            ),
-      ];
-    } else {
-      final others = [
-        for (final p in model.selected)
-          if (!p.current) p,
-      ];
-      if (others.isNotEmpty) head = SectionTitle(s.upper(s.t('home.switch')));
-      cards = [
-        for (final p in others)
-          _ProgramCard(
-            title: p.name,
-            meta: s.tf('fmt.on_day', [p.day]),
-            current: false,
-            onTap: () => model.selectById(p.id),
-          ),
-        _AddCard(
-          label: s.t('home.add_program'),
-          alone: others.isEmpty,
-          onTap: () => ProgramsScreen.open(context, model),
-        ),
-      ];
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (head != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: head),
-          if (cards.length == 1)
-            Align(alignment: AlignmentDirectional.centerStart, child: cards.single)
-          else
-            for (var i = 0; i < cards.length; i += 2)
-              Padding(
-                padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: cards[i]),
-                      const SizedBox(width: 10),
-                      Expanded(child: i + 1 < cards.length ? cards[i + 1] : const SizedBox()),
-                    ],
-                  ),
-                ),
-              ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProgramCard extends StatelessWidget {
-  const _ProgramCard({required this.title, required this.meta, required this.current, required this.onTap});
-
-  final String title;
-  final String meta;
-  final bool current;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    onTap: onTap,
-    shrink: true,
-    depth: .97,
-    child: Container(
-      constraints: const BoxConstraints(minHeight: 76),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: current ? Palette.card2 : Palette.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: current ? Palette.accent : const Color(0x00000000), width: 2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          ExactLines(
-            size: 15,
-            height: 1.25,
-            child: Text(title, style: ts(15, weight: FontWeight.w700, height: 1.25)),
-          ),
-          const SizedBox(height: 4),
-          Text(meta, style: ts(13, color: Palette.muted)),
-        ],
-      ),
-    ),
-  );
-}
-
-/// The dashed card that leads to the catalog. [alone], with no other card
-/// beside it, it shrinks to one compact line.
-class _AddCard extends StatelessWidget {
-  const _AddCard({required this.label, required this.alone, required this.onTap});
-
-  final String label;
-  final bool alone;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    const icon = AppIcon('plus', size: 22, color: Palette.accent);
-    final text = ExactLines(
-      size: 15,
-      height: 1.25,
-      child: Text(
-        label,
-        style: ts(15, weight: FontWeight.w700, height: 1.25, color: Palette.accent),
-      ),
-    );
-    final border = borderWidth(context, 1.5);
-    return Pressable(
-      onTap: onTap,
-      shrink: true,
-      depth: .97,
-      child: CustomPaint(
-        painter: _DashedFrame(color: Palette.line, width: border, radius: 14),
-        child: alone
-            ? Container(
-                constraints: const BoxConstraints(minHeight: 44),
-                padding: EdgeInsets.symmetric(horizontal: 12 + border, vertical: 8 + border),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    icon,
-                    const SizedBox(width: 8),
-                    Flexible(child: text),
-                  ],
-                ),
-              )
-            : Container(
-                constraints: const BoxConstraints(minHeight: 76),
-                padding: EdgeInsets.symmetric(horizontal: 14 + border, vertical: 12 + border),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [icon, const SizedBox(height: 6), text],
-                ),
-              ),
-      ),
-    );
-  }
-}
-
-/// A dashed outline with round corners, as the stylesheet's dashed border.
-class _DashedFrame extends CustomPainter {
-  const _DashedFrame({required this.color, required this.width, required this.radius});
-
-  final Color color;
-  final double width;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final box = (Offset.zero & size).deflate(width / 2);
-    final r = radius - width / 2;
-    final corner = Radius.circular(r);
-    // Drawn clockwise from the start of the top edge.
-    final frame = Path()
-      ..moveTo(box.left + r, box.top)
-      ..lineTo(box.right - r, box.top)
-      ..arcToPoint(Offset(box.right, box.top + r), radius: corner)
-      ..lineTo(box.right, box.bottom - r)
-      ..arcToPoint(Offset(box.right - r, box.bottom), radius: corner)
-      ..lineTo(box.left + r, box.bottom)
-      ..arcToPoint(Offset(box.left, box.bottom - r), radius: corner)
-      ..lineTo(box.left, box.top + r)
-      ..arcToPoint(Offset(box.left + r, box.top), radius: corner);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..color = color;
-    for (final metric in frame.computeMetrics()) {
-      // Dashes and gaps three times as long as the line is thick, evened
-      // out so that a whole number of them goes round, as Safari draws them.
-      final count = (metric.length / (width * 6)).round();
-      final step = metric.length / count;
-      for (var i = 0; i < count; i++) {
-        canvas.drawPath(metric.extractPath((i + .5) * step, (i + 1) * step), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedFrame old) => old.color != color || old.width != width || old.radius != radius;
-}
-
 /// The streak, and beside it this week with a flame on each day of a
 /// workout. A tap unfolds the month calendar under it, and folds it again.
 class _StreakRow extends StatelessWidget {
@@ -517,11 +291,11 @@ class _StreakRow extends StatelessWidget {
             const SizedBox(width: 10),
             // The flame says what the number is; the word is left to
             // screen readers.
-            Semantics(label: label, child: Text('$streak', style: ts(30, weight: FontWeight.w800))),
-            if (!open) ...[
-              const Spacer(),
-              _Week(strings: strings, today: today, activity: activity),
-            ],
+            Semantics(
+              label: label,
+              child: Text('$streak', style: ts(30, weight: FontWeight.w800)),
+            ),
+            if (!open) ...[const Spacer(), _Week(strings: strings, today: today, activity: activity)],
           ],
         ),
       ),

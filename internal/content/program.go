@@ -147,7 +147,7 @@ const (
 
 // SideChangeSeconds is the fixed preparation countdown between timed sides.
 // It does not consume either side's exercise time or change rest preferences.
-const SideChangeSeconds = 3
+const SideChangeSeconds = 5
 
 // Rests holds the user's rest (seconds) for each phase. These settings are the
 // only source of rest between exercises; prescriptions cannot override them.

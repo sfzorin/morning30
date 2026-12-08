@@ -113,8 +113,10 @@ class GradientBox extends StatelessWidget {
   final bool sheen;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _GradientPainter(angle, colors, radius, sheen: sheen), child: child);
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _GradientPainter(angle, colors, radius, sheen: sheen),
+    child: child,
+  );
 }
 
 class _GradientPainter extends CustomPainter {
@@ -154,25 +156,25 @@ class _GradientPainter extends CustomPainter {
       old.angle != angle || old.radius != radius || old.sheen != sheen || !listEquals(old.colors, colors);
 }
 
-/// The glow of a coloured button, in its own colour, which goes out while
-/// the button is pressed.
-Widget _glow(Widget child, List<Color> colors, bool down) => AnimatedContainer(
-  duration: const Duration(milliseconds: 120),
-  decoration: ShapeDecoration(
-    shape: const StadiumBorder(),
-    shadows: [
-      BoxShadow(
-        color: colors.last.withValues(alpha: down ? 0 : .32),
-        blurRadius: 22,
-        offset: const Offset(0, 7),
-      ),
-    ],
-  ),
+/// The corners of every button and filter: firm, not round. Buttons are
+/// filled flat, with no sheen or glow.
+const buttonRadius = 12.0;
+const chipRadius = 8.0;
+const buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(buttonRadius)));
+
+/// The grey of a button, and of one being pressed.
+const buttonGrey = Color(0xFF2A3850);
+const buttonGreyDown = Color(0xFF34445F);
+
+/// A coloured button's flat fill, a shade darker while pressed.
+Widget _solid(Widget child, Color color, bool down) => AnimatedContainer(
+  duration: Duration(milliseconds: down ? 60 : 180),
+  decoration: ShapeDecoration(color: down ? Color.lerp(color, const Color(0xFF000000), .1) : color, shape: buttonShape),
   child: child,
 );
 
-/// The surface of the grey buttons, round or pill-shaped: a little lighter
-/// at the top, with a thin rim, and lighter still while pressed.
+/// The surface of the grey buttons. A round one is a little lighter at the
+/// top with a thin rim; the others are filled flat. Both lighten while pressed.
 class Raised extends StatelessWidget {
   const Raised({super.key, required this.child, this.down = false, this.circle = false});
 
@@ -182,11 +184,18 @@ class Raised extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!circle) {
+      return AnimatedContainer(
+        duration: Duration(milliseconds: down ? 60 : 180),
+        decoration: ShapeDecoration(color: down ? buttonGreyDown : buttonGrey, shape: buttonShape),
+        child: child,
+      );
+    }
     final rim = BorderSide(color: down ? const Color(0xFF3D4F6B) : Palette.line);
     return AnimatedContainer(
       duration: Duration(milliseconds: down ? 60 : 180),
       decoration: ShapeDecoration(
-        shape: circle ? CircleBorder(side: rim) : StadiumBorder(side: rim),
+        shape: CircleBorder(side: rim),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -209,27 +218,21 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     shrink: true,
-    decorate: (child, down) => _glow(child, accentColors, down),
-    child: GradientBox(
-      angle: 135,
-      colors: accentColors,
-      radius: double.infinity,
-      sheen: true,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: ts(20, weight: FontWeight.w600, color: Palette.onAccent),
-        ),
+    decorate: (child, down) => _solid(child, accentColors.last, down),
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: ts(20, weight: FontWeight.w800, color: Palette.onAccent),
       ),
     ),
   );
 }
 
-/// A pill button with a text label, the site's `.btn`: grey by default,
-/// filled with a gradient when [colors] are given, or only outlined in the
+/// A button with a text label, the site's `.btn`: grey by default, filled
+/// with the last of [colors] when they are given, or only outlined in the
 /// [outline] colour. An [icon] stands before the label.
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -277,7 +280,7 @@ class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
 
-  /// The two colours of a primary button, drawn at 135 degrees.
+  /// The colours of a primary button; it is filled with the last one.
   final List<Color>? colors;
 
   /// The colour of the border and the label of a button with no fill.
@@ -316,7 +319,8 @@ class AppButton extends StatelessWidget {
     final label = Text(
       this.label,
       textAlign: TextAlign.center,
-      style: ts(size, weight: weight, color: color),
+      // An orange label stands bolder on its fill.
+      style: ts(size, weight: colors == null ? weight : FontWeight.w800, color: color),
     );
     final Widget content = icon == null
         ? label
@@ -342,14 +346,17 @@ class AppButton extends StatelessWidget {
         onTap: enabled ? onTap : null,
         shrink: enabled,
         decorate: colors != null
-            ? (child, down) => _glow(child, colors!, down)
+            ? (child, down) => _solid(child, colors!.last, down)
             : outline == null && fill == Palette.card2
             ? (child, down) => Raised(down: down, child: child)
             : null,
         child: outline != null
             ? DecoratedBox(
                 decoration: ShapeDecoration(
-                  shape: StadiumBorder(side: BorderSide(color: outline!)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: const BorderRadius.all(Radius.circular(buttonRadius)),
+                    side: BorderSide(color: outline!),
+                  ),
                 ),
                 child: Padding(padding: const EdgeInsets.all(1), child: text),
               )
@@ -358,10 +365,10 @@ class AppButton extends StatelessWidget {
                   // The surface comes from [Raised]; keep the rim's width.
                   ? text
                   : DecoratedBox(
-                      decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
+                      decoration: ShapeDecoration(color: fill, shape: buttonShape),
                       child: text,
                     )
-            : GradientBox(angle: 135, colors: colors!, radius: double.infinity, sheen: true, child: text),
+            : text,
       ),
     );
   }
@@ -447,7 +454,10 @@ class RoundButton extends StatelessWidget {
     label: label,
     shrink: true,
     decorate: (child, down) => Raised(circle: true, down: down, child: child),
-    child: SizedBox.square(dimension: size, child: Center(child: icon)),
+    child: SizedBox.square(
+      dimension: size,
+      child: Center(child: icon),
+    ),
   );
 }
 
@@ -590,8 +600,7 @@ class GroupTitle extends StatelessWidget {
   );
 }
 
-/// One choice of a row of filters; the chosen one is tinted and checked,
-/// like the other choices of the app.
+/// One choice of a row of filters: a dark plate, filled orange when chosen.
 class AppChip extends StatelessWidget {
   const AppChip({super.key, required this.label, required this.on, required this.onTap});
 
@@ -605,27 +614,14 @@ class AppChip extends StatelessWidget {
     click: true,
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 180),
-      padding: EdgeInsetsDirectional.fromSTEB(on ? 9 : 12, 6, 12, 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: ShapeDecoration(
-        color: Palette.accent.withValues(alpha: on ? .16 : 0),
-        shape: StadiumBorder(side: BorderSide(color: on ? Palette.accent : Palette.line)),
+        color: on ? Palette.accent2 : Palette.card,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(chipRadius))),
       ),
-      child: AnimatedSize(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (on) ...[
-              const PopIn(child: AppIcon('check', size: 14, color: Palette.accent, stroke: 3.2)),
-              const SizedBox(width: 5),
-            ],
-            Text(
-              label,
-              style: ts(14, weight: on ? FontWeight.w600 : FontWeight.w400, color: on ? Palette.accent : Palette.fg),
-            ),
-          ],
-        ),
+      child: Text(
+        label,
+        style: ts(14, weight: on ? FontWeight.w700 : FontWeight.w400, color: on ? Palette.onAccent : Palette.fg),
       ),
     ),
   );

@@ -105,7 +105,7 @@ List<Color> slotColors(String? slot) => switch (slot) {
 };
 
 const _overlay = Color(0xF80F172A); // the page colour, 97% opaque
-const _headHeight = 66.0;
+const _headHeight = 76.0;
 
 class _WorkoutScreenState extends State<WorkoutScreen> with WidgetsBindingObserver {
   WorkoutSession? _session;
@@ -231,19 +231,42 @@ class _WorkoutScreenState extends State<WorkoutScreen> with WidgetsBindingObserv
                 onQuit: _quit,
               ),
               if (s.voiceProblemVisible) _VoiceStatus(strings.t(s.voiceProblem)),
+              // The rest and the exercise after it share one frame: the
+              // picture, the name, the count, the row above the buttons and
+              // the buttons stand in the same places on both.
               Expanded(
-                child: s.stageVisible && item != null
-                    ? _Stage(session: s, item: item, accent: accent, short: short, infoLabel: strings.t('info.how'))
-                    : const SizedBox(),
+                child: switch ((s.restVisible, s.upNext)) {
+                  (true, final up?) => _Rest(session: s, item: up, accent: accent, short: short),
+                  _ when s.stageVisible && item != null => _Stage(
+                    session: s,
+                    item: item,
+                    accent: accent,
+                    short: short,
+                    infoLabel: strings.t('info.how'),
+                  ),
+                  _ => const SizedBox(),
+                },
               ),
-              if (s.doneButtonVisible)
-                AppButton(
-                  label: strings.t('workout.done'),
-                  colors: colors,
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: short ? 14 : 16),
-                  onTap: s.done,
+              if (s.restVisible || s.controlsVisible) ...[
+                // Done for repetitions, easier/harder during a rest.
+                SizedBox(
+                  height: 52,
+                  child: Center(
+                    child: s.restVisible
+                        ? (s.fixedDifficulty ? null : _LevelRow(session: s, strings: strings))
+                        : s.doneButtonVisible
+                        ? SizedBox(
+                            width: double.infinity,
+                            child: AppButton(
+                              label: strings.t('workout.done'),
+                              colors: colors,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+                              onTap: s.done,
+                            ),
+                          )
+                        : null,
+                  ),
                 ),
-              if (s.controlsVisible)
                 Padding(
                   padding: short ? const EdgeInsets.only(top: 8, bottom: 4) : const EdgeInsets.only(top: 12, bottom: 8),
                   child: Row(
@@ -252,6 +275,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with WidgetsBindingObserv
                         child: AppButton(
                           label: strings.t('workout.prev'),
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                          enabled: !s.restVisible || s.restBackEnabled,
                           onTap: s.back,
                         ),
                       ),
@@ -260,70 +284,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> with WidgetsBindingObserv
                         child: AppButton(
                           label: strings.t('workout.skip'),
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                          onTap: s.skip,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (s.restVisible)
-          Positioned.fill(
-            top: top + _headHeight,
-            child: _Sheet(
-              padding: sides.copyWith(top: 12, bottom: math.max(12, pad.bottom)),
-              gap: size.height <= 520 ? 6 : 14,
-              children: [
-                // The picture of what comes next stands where the exercise
-                // will show it, so the pose can be taken during the count.
-                if (s.upNext case final up?)
-                  _Picture(art: up.art, side: _pictureSide(context, short)),
-                Text(
-                  strings.upper(s.restTitle),
-                  textAlign: TextAlign.center,
-                  style: ts(20, color: Palette.muted, spacing: 1),
-                ),
-                Text(
-                  s.restCount,
-                  style: ts(
-                    size.height <= 520 ? 48 : 88,
-                    weight: FontWeight.w800,
-                    color: accent,
-                  ).copyWith(fontFeatures: const [ui.FontFeature.tabularFigures()]),
-                ),
-                Text(s.restNext, textAlign: TextAlign.center, style: ts(18)),
-                // Easier or harder is chosen here, when the hands are free.
-                if (!s.fixedDifficulty) _LevelRow(session: s, strings: strings, short: short),
-                // The same two buttons as under the exercise, so nothing
-                // jumps when the count gives way to it.
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: strings.t('workout.prev'),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                          enabled: s.restBackEnabled,
-                          onTap: s.back,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: AppButton(
-                          label: strings.t('workout.skip'),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                          onTap: s.skipRest,
+                          onTap: s.restVisible ? s.skipRest : s.skip,
                         ),
                       ),
                     ],
                   ),
                 ),
               ],
-            ),
+            ],
           ),
+        ),
         if (s.finished)
           Positioned.fill(
             top: top + _headHeight,
@@ -470,7 +440,8 @@ class _Top extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 2),
+        // Room enough that the close circle does not sit on the bar.
+        const SizedBox(height: 12),
         AnimatedOpacity(
           opacity: session.frozen ? .4 : 1,
           duration: const Duration(milliseconds: 200),
@@ -549,15 +520,14 @@ class _VoiceStatus extends StatelessWidget {
 
 /// Easier or harder for the rest of this workout.
 class _LevelRow extends StatelessWidget {
-  const _LevelRow({required this.session, required this.strings, required this.short});
+  const _LevelRow({required this.session, required this.strings});
 
   final WorkoutSession session;
   final Strings strings;
-  final bool short;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: short ? const EdgeInsets.only(top: 2) : const EdgeInsets.only(top: 4, bottom: 2),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -631,8 +601,7 @@ class _Stage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = MediaQuery.sizeOf(context);
-    final landscape = screen.width > screen.height && screen.height <= 520;
+    final landscape = _landscape(context);
 
     Widget picture(double side) => Pressable(
       onTap: session.openInfo,
@@ -655,27 +624,44 @@ class _Stage extends StatelessWidget {
     );
     final name = Pressable(
       onTap: session.openInfo,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Text(
-          item.name,
-          textAlign: TextAlign.center,
-          style: ts(landscape ? 18 : 23, weight: FontWeight.w800, height: 1.15),
-        ),
-      ),
+      child: _Name(item.name, landscape: landscape),
     );
-    Widget value = Text(
-      session.valueText,
-      textAlign: TextAlign.center,
-      style: ts(
-        landscape ? 24 : 40,
-        weight: FontWeight.w800,
-        color: session.valuePrep ? Palette.ok : accent,
-      ).copyWith(fontFeatures: const [ui.FontFeature.tabularFigures()]),
-    );
+    final count = session.valuePrep ? Palette.ok : accent;
+    Widget value;
+    // Repetitions: the number large, "on each side" small under it.
+    final (big, each) = session.valueParts;
+    if (session.timeLeft == null && each.isNotEmpty || big.startsWith('×')) {
+      value = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            big,
+            textAlign: TextAlign.center,
+            style: ts(landscape ? 28 : 60, weight: FontWeight.w800, height: 1.15, color: count),
+          ),
+          if (each.isNotEmpty)
+            Text(
+              each,
+              textAlign: TextAlign.center,
+              style: ts(17, color: Palette.muted),
+            ),
+        ],
+      );
+    } else {
+      value = Text(
+        session.valueText,
+        textAlign: TextAlign.center,
+        style: ts(
+          landscape ? 24 : 60,
+          weight: FontWeight.w800,
+          height: 1.1,
+          color: count,
+        ).copyWith(fontFeatures: const [ui.FontFeature.tabularFigures()]),
+      );
+    }
     // A timed side: a ring around the seconds shows what is left at a glance.
     if (session.timeLeft case final left?) {
-      // The last three seconds turn warm and beat with the phone's buzz.
+      // The last three seconds beat with the phone's buzz; the colour stays.
       final last = (session.remainingMs ?? 1 << 30) <= 3000;
       if (last && !session.reducedMotion) {
         value = TweenAnimationBuilder<double>(
@@ -689,8 +675,10 @@ class _Stage extends StatelessWidget {
       }
       value = _TimeRing(
         left: left,
-        color: last ? Palette.accent : accent,
-        size: landscape ? 64 : 104,
+        totalMs: session.sideDurationMs!,
+        running: session.clockRunning,
+        color: accent,
+        size: landscape ? 64 : _ringSize,
         still: session.reducedMotion,
         child: value,
       );
@@ -707,14 +695,132 @@ class _Stage extends StatelessWidget {
       ],
     );
 
-    return LayoutBuilder(
-      builder: (context, box) {
-        final Widget content;
-        if (landscape) {
-          // A phone on its side: the picture beside the name and the count.
+    Widget stage = _Frame(short: short, picture: picture, name: name, middle: readout);
+    if (session.frozen) {
+      stage = Stack(
+        alignment: Alignment.center,
+        children: [
+          Opacity(
+            opacity: .8,
+            child: ColorFiltered(colorFilter: _frost, child: stage),
+          ),
+          const _PauseMark(),
+        ],
+      );
+    }
+    return stage;
+  }
+}
+
+/// The rest or "get ready" before an exercise, laid out as the exercise will
+/// be: its picture and its name in their places, its dose under the name,
+/// and the count where the clock or the count will stand.
+class _Rest extends StatelessWidget {
+  const _Rest({required this.session, required this.item, required this.accent, required this.short});
+
+  final WorkoutSession session;
+  final PlayerItem item;
+  final Color accent;
+  final bool short;
+
+  @override
+  Widget build(BuildContext context) {
+    final landscape = _landscape(context);
+    final caption = Text(
+      session.strings.upper(session.restTitle),
+      textAlign: TextAlign.center,
+      style: ts(15, color: Palette.muted, spacing: 1.2),
+    );
+    final count = Text(
+      session.restCount,
+      style: ts(
+        landscape ? 24 : 60,
+        weight: FontWeight.w800,
+        height: 1.1,
+        color: accent,
+      ).copyWith(fontFeatures: const [ui.FontFeature.tabularFigures()]),
+    );
+    return _Frame(
+      short: short,
+      picture: (side) => SizedBox.square(
+        dimension: side,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: ExercisePicture(art: item.art, frame: 0),
+        ),
+      ),
+      name: _Name(session.restName, landscape: landscape),
+      dose: Text(
+        session.restDose,
+        textAlign: TextAlign.center,
+        style: ts(17, color: Palette.muted),
+      ),
+      // No ring for a rest: only its seconds, set where the exercise's
+      // seconds will stand in their ring, and its name above them.
+      middle: landscape
+          ? Column(mainAxisSize: MainAxisSize.min, children: [caption, count])
+          : SizedBox.square(
+              dimension: _ringSize,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned(top: 14, left: 0, right: 0, child: caption),
+                  count,
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// The clock's ring, upright, and the room the rest's seconds take; it shrinks to fit.
+const _ringSize = 160.0;
+
+bool _landscape(BuildContext context) {
+  final screen = MediaQuery.sizeOf(context);
+  return screen.width > screen.height && screen.height <= 520;
+}
+
+/// An exercise's name, under its picture.
+class _Name extends StatelessWidget {
+  const _Name(this.text, {required this.landscape});
+
+  final String text;
+  final bool landscape;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 10),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: ts(landscape ? 18 : 23, weight: FontWeight.w800, height: 1.15),
+    ),
+  );
+}
+
+/// The places shared by the exercise and the rest before it. The picture
+/// stands at the top at one size, whatever is under it, so it does not move
+/// when the count gives way to the exercise; under it the name, then a line
+/// for the dose (used by the rest), and the count centred in what is left.
+class _Frame extends StatelessWidget {
+  const _Frame({required this.short, required this.picture, required this.name, required this.middle, this.dose});
+
+  final bool short;
+  final Widget Function(double side) picture;
+  final Widget name;
+  final Widget? dose;
+  final Widget middle;
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context);
+    if (_landscape(context)) {
+      // A phone on its side: the picture beside the name and the count.
+      return LayoutBuilder(
+        builder: (context, box) {
           final column = math.min(box.maxWidth * .25, 100.0);
-          content = Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          return Row(
             children: [
               SizedBox(
                 width: column,
@@ -722,73 +828,56 @@ class _Stage extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [name, const SizedBox(height: 2), readout]),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [name, ?dose, const SizedBox(height: 2), middle],
+                ),
               ),
             ],
           );
-        } else {
-          final side = math.min(_pictureSide(context, short), box.maxWidth);
-          final gap = SizedBox(height: short ? 6 : 12);
-          content = Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [picture(side), gap, name, gap, readout],
-          );
-        }
-        // Centred when it fits, scrolled from the top when it does not.
-        Widget stage = SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: box.maxHeight, minWidth: box.maxWidth),
-            child: Center(child: content),
-          ),
+        },
+      );
+    }
+    final top = short ? 8.0 : 16.0;
+    const doseLine = 24.0;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // What the picture leaves: the name on up to two lines, the dose line
+        // and room for the ring or the count.
+        final below = 12 + 54 + doseLine + (short ? 110 : 130);
+        final side = [screen.width - 72, 330.0, box.maxHeight - top - below].reduce(math.min).clamp(80.0, 330.0);
+        return Column(
+          children: [
+            SizedBox(height: top),
+            picture(side),
+            const SizedBox(height: 12),
+            name,
+            SizedBox(
+              height: doseLine,
+              child: Center(child: dose),
+            ),
+            // The ring and the count give way on a small screen.
+            Expanded(
+              child: Center(
+                child: FittedBox(fit: BoxFit.scaleDown, child: middle),
+              ),
+            ),
+          ],
         );
-        if (session.frozen) {
-          stage = Stack(
-            alignment: Alignment.center,
-            children: [
-              Opacity(
-                opacity: .8,
-                child: ColorFiltered(colorFilter: _frost, child: stage),
-              ),
-              const _PauseMark(),
-            ],
-          );
-        }
-        return stage;
       },
     );
   }
 }
 
-/// The side of an exercise's picture on the stage and on the rest screen
-/// before it: as wide as the phone allows, leaving room for the rest.
-double _pictureSide(BuildContext context, bool short) {
-  final screen = MediaQuery.sizeOf(context);
-  return [screen.width - 72, 330.0, screen.height * (short ? .3 : .38)].reduce(math.min);
-}
-
-/// The still picture of the exercise coming next.
-class _Picture extends StatelessWidget {
-  const _Picture({required this.art, required this.side});
-
-  final ArtFile? art;
-  final double side;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: side,
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: ExercisePicture(art: art, frame: 0),
-    ),
-  );
-}
-
 /// The seconds of a timed side inside a ring that empties as they run out.
-/// The ring moves on smoothly between the whole seconds the session counts.
+/// The session counts whole seconds; at each one the ring sets off for where
+/// the next will find it, so it moves on smoothly and is empty just as the
+/// count reaches zero. A paused clock holds the ring where the time stands.
 class _TimeRing extends StatelessWidget {
   const _TimeRing({
     required this.left,
+    required this.totalMs,
+    required this.running,
     required this.color,
     required this.size,
     required this.still,
@@ -796,28 +885,35 @@ class _TimeRing extends StatelessWidget {
   });
 
   final double left;
+  final int totalMs;
+  final bool running;
   final Color color;
   final double size;
   final bool still;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: TweenAnimationBuilder<double>(
-      tween: Tween(end: left),
-      duration: still ? Duration.zero : const Duration(seconds: 1),
-      builder: (context, value, child) => CustomPaint(
-        painter: _RingPainter(value: value, color: color, width: size >= 90 ? 7 : 5),
-        child: child,
+  Widget build(BuildContext context) {
+    final ahead = running && !still && totalMs > 0 ? math.max(0.0, left - 1000 / totalMs) : left;
+    return SizedBox.square(
+      dimension: size,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: left, end: ahead),
+        duration: still ? Duration.zero : const Duration(seconds: 1),
+        builder: (context, value, child) => CustomPaint(
+          painter: TimeRingPainter(value: value, color: color, width: size >= 140 ? 9 : (size >= 90 ? 7 : 5)),
+          child: child,
+        ),
+        child: Center(child: child),
       ),
-      child: Center(child: child),
-    ),
-  );
+    );
+  }
 }
 
-class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.value, required this.color, required this.width});
+/// Public for the tests, which read where the ring stands.
+@visibleForTesting
+class TimeRingPainter extends CustomPainter {
+  const TimeRingPainter({required this.value, required this.color, required this.width});
 
   final double value;
   final Color color;
@@ -853,7 +949,7 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.value != value || old.color != color || old.width != width;
+  bool shouldRepaint(TimeRingPainter old) => old.value != value || old.color != color || old.width != width;
 }
 
 /// `grayscale(.9) brightness(.5)`: the stage of a workout that is on hold.

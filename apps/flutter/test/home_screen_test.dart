@@ -42,16 +42,17 @@ void main() {
       '20 упражнений',
       '≈ 14 мин',
       'Начать',
-      'ГОТОВЫЕ ПРОГРАММЫ',
-      'Все программы',
-      'Планка за 30 дней',
-      '12–18 мин',
       'ЦИКЛ 1',
       'лёгкий день',
       '22 мин',
     ]) {
       expect(find.textContaining(text), findsWidgets, reason: text);
     }
+    // Programs live on the program screen; the home screen is the day's workout.
+    expect(find.text('ГОТОВЫЕ ПРОГРАММЫ'), findsNothing);
+    expect(find.text('МОИ ПРОГРАММЫ'), findsNothing);
+    expect(find.text('Добавить программу'), findsNothing);
+    expect(find.text('Планка за 30 дней'), findsNothing);
     expect(find.text('0'), findsOneWidget); // the streak
     expect(find.text('Серия'), findsNothing); // the flame says it
     expect(find.bySemanticsLabel(RegExp('Серия')), findsWidgets);

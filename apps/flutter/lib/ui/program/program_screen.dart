@@ -56,6 +56,12 @@ class _ProgramScreenState extends State<ProgramScreen> {
     await widget.share(await _model.programFile(), origin);
   }
 
+  /// Switches to another of the user's programs and goes home to its day.
+  Future<void> _switchTo(int id) async {
+    await _model.selectById(id);
+    if (mounted) await Navigator.of(context).maybePop();
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _model,
@@ -167,9 +173,25 @@ class _ProgramScreenState extends State<ProgramScreen> {
                             _LinkRow(key: _downloadRow, label: s.t('program.download'), onTap: _download),
                           ],
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 22),
-                          child: AppButton(label: s.t('program.change'), onTap: () => ProgramsScreen.open(context, m)),
+                        _MineTitle(
+                          text: s.upper(s.t('program.mine')),
+                          addLabel: s.t('home.add_program'),
+                          onAdd: () => ProgramsScreen.open(context, m),
+                        ),
+                        _Card(
+                          children: [
+                            // A newcomer's morning workout is not among the
+                            // selected ones yet, but it is theirs all the same.
+                            if (!m.selected.any((p) => p.current))
+                              _ProgramRow(name: m.programTitle, day: s.tf('fmt.on_day', [m.currentDay]), current: true),
+                            for (final p in m.selected)
+                              _ProgramRow(
+                                name: p.name,
+                                day: s.tf('fmt.on_day', [p.day]),
+                                current: p.current,
+                                onTap: p.current ? null : () => _switchTo(p.id),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -270,6 +292,67 @@ class _Head extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    ),
+  );
+}
+
+/// The heading of the user's programs, with the plus that adds one from the
+/// catalog. It is always there, so the list never moves under the finger.
+class _MineTitle extends StatelessWidget {
+  const _MineTitle({required this.text, required this.addLabel, required this.onAdd});
+
+  final String text;
+  final String addLabel;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 0, 6),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            style: ts(12, weight: FontWeight.w700, spacing: .5, color: Palette.muted),
+          ),
+        ),
+        RoundButton(
+          size: 36,
+          label: addLabel,
+          onTap: onAdd,
+          icon: const AppIcon('plus', size: 18, color: Palette.accent),
+        ),
+      ],
+    ),
+  );
+}
+
+/// One of the user's programs: its name, the day it is on, and a tick on the
+/// current one. A tap on another switches to it.
+class _ProgramRow extends StatelessWidget {
+  const _ProgramRow({required this.name, required this.day, required this.current, this.onTap});
+
+  final String name;
+  final String day;
+  final bool current;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(name, style: ts(15, weight: current ? FontWeight.w700 : FontWeight.w400)),
+          ),
+          const SizedBox(width: 10),
+          Text(day, style: ts(14, color: Palette.muted)),
+          const SizedBox(width: 10),
+          SizedBox(width: 18, child: current ? const AppIcon('check', size: 18, color: Palette.accent) : null),
+        ],
       ),
     ),
   );

@@ -238,10 +238,10 @@ func TestTimedSideChangesAddPreparationWithoutConsumingWorkTime(t *testing.T) {
 	for _, selfManaged := range []bool{false, true} {
 		p.SelfManagedSides = selfManaged
 		w := p.Workout(1, 0, Rests{Main: 5})
-		// 20s warmup + 3s switch; two rounds of 40s + 3s switch,
+		// 20s warmup + 5s switch; two rounds of 40s + 5s switch,
 		// 48s counted reps and 24s breaths; 5s cooldown; six 5s rests.
-		if w.EstSec != 288 {
-			t.Fatalf("selfManaged=%v: duration=%d, want 288", selfManaged, w.EstSec)
+		if w.EstSec != 294 {
+			t.Fatalf("selfManaged=%v: duration=%d, want 294", selfManaged, w.EstSec)
 		}
 		if w.Items[0].Value != 10 || w.Items[1].Value != 20 || w.Items[4].Value != 20 {
 			t.Fatal("preparation reduced the timed exercise dose")
@@ -255,7 +255,7 @@ func TestSideChangePreparationOnlyAppliesToTimedBilateralWork(t *testing.T) {
 		perSide bool
 		want    int
 	}{
-		{Seconds, true, 23}, {Seconds, false, 10},
+		{Seconds, true, 25}, {Seconds, false, 10},
 		{Reps, true, 60}, {Reps, false, 30},
 		{Breaths, true, 80}, {Breaths, false, 40},
 	} {

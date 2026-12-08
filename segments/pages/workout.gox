@@ -313,7 +313,7 @@ elem (w workoutPage) Main() {
 		}
 	}
 	<title>~(i18n.T(l, "app.name"))</title>
-	<div class="player">
+	<div class="player workout">
 		<div class="player-top">
 			<a class="quit" href="/" aria-label=(i18n.T(l, "workout.quit"))>~(icon("close", false))</a>
 			<div class="player-heading">
@@ -327,21 +327,25 @@ elem (w workoutPage) Main() {
 		<div class="stage">
 			<button class="ex-visual" type="button" aria-label=(i18n.T(l, "info.how"))><img class="ex-svg" alt=""></button>
 			<button class="ex-name" type="button"></button>
+			~// The line the rest gives to the dose of what comes next; kept here
+			~// so the exercise's name stands where the rest showed it.
+			<div class="ex-dose" aria-hidden="true"></div>
 			<div class="ex-readout">
 				<div class="side-change-cue hidden" role="status"></div>
 				~// A timed side: a ring around the seconds empties as they run out,
 				~// a bright dot where it ends.
 				<div class="ex-dial">
 					<svg class="ex-ring hidden" viewBox="0 0 104 104" aria-hidden="true" focusable="false">
-						<circle class="ring-track" cx="52" cy="52" r="48.5"></circle>
-						<circle class="ring-arc" cx="52" cy="52" r="48.5" pathLength="100"></circle>
+						<circle class="ring-track" cx="52" cy="52" r="49"></circle>
+						<circle class="ring-arc" cx="52" cy="52" r="49" pathLength="100"></circle>
 						<g class="ring-head">
-							<circle class="ring-glow" cx="100.5" cy="52" r="6.6"></circle>
-							<circle class="ring-dot" cx="100.5" cy="52" r="4.9"></circle>
+							<circle class="ring-glow" cx="101" cy="52" r="5.6"></circle>
+							<circle class="ring-dot" cx="101" cy="52" r="4.1"></circle>
 						</g>
 					</svg>
 					<div class="ex-value"></div>
 				</div>
+				<div class="ex-each"></div>
 			</div>
 		</div>
 
@@ -354,12 +358,18 @@ elem (w workoutPage) Main() {
 		</div>
 
 		<div class="rest-overlay hidden">
-			~// The picture of what comes next stands where the exercise will
-			~// show it, so the pose can be taken during the count.
+			~// Laid out as the exercise will be: its picture, its name and its
+			~// dose in their places, and the count where its seconds will stand,
+			~// so nothing moves when the count gives way to it.
 			<div class="rest-visual"><img class="rest-img" alt=""></div>
-			<div class="rest-title"></div>
-			<div class="rest-count"></div>
+			<div class="rest-name"></div>
 			<div class="rest-next"></div>
+			<div class="rest-mid">
+				<div class="rest-box">
+					<div class="rest-title"></div>
+					<div class="rest-count"></div>
+				</div>
+			</div>
 			~// Easier or harder is chosen here, when the hands are free; it
 			~// applies to all remaining sets of this workout.
 			<div class="lvl-row">

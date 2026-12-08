@@ -58,7 +58,6 @@ elem (h homePage) Main() {
 		greeting += "!"
 
 		monthOffset := doors.NewSource(0)
-		selected := app.SelectedPrograms(h.sess.UserID)
 		resumeData := map[string]any{"userId": h.sess.UserID, "position": pos, "programKey": app.WorkoutProgramKey(h.sess.UserID), "streak": streak, "restartAt": app.CycleRestartAt(h.sess.UserID)}
 	}
 	<title>~(i18n.T(l, "app.name"))</title>
@@ -92,8 +91,6 @@ elem (h homePage) Main() {
 			<a class="btn primary big resume-workout hidden" href="/">~(i18n.T(l, "home.continue"))</a>
 			<p class="home-save-status hidden" role="status" data-pending=(i18n.T(l, "done.save_pending")) data-saved=(i18n.T(l, "done.saved"))></p>
 		</section>
-
-		~(h.programs(selected))
 
 		~// The streak, and beside it this week with a flame on each workout
 		~// day. A tap unfolds the month calendar under it, and folds it again.
@@ -136,82 +133,6 @@ elem (h homePage) Main() {
 			~>doors.ALink{Model: path.Path{Page: path.Coach}} <a class="coach-fab" aria-label=(i18n.T(l, "coach.title"))>~(icon("sparkles", false))</a>
 		})
 	</main>
-}
-
-// programs offers quick switching. A newcomer who has not picked anything sees
-// popular ready programs and the link to all of them; once the user has
-// programs of their own, only their other selected programs are shown (and
-// nothing when there are none), so the home screen stays quiet.
-elem (h homePage) programs(selected []app.SelectedView) {
-	~{
-		l := i18n.Lang(h.sess.Lang)
-		var others []app.SelectedView
-		for _, p := range selected {
-			if !p.Current {
-				others = append(others, p)
-			}
-		}
-		newcomer := len(selected) == 0 && !app.HasCustomProgram(h.sess.UserID)
-		current := app.CurrentSource(h.sess.UserID)
-	}
-	~(if newcomer {
-		<section class="courses">
-			<div class="courses-head">
-				<h3>~(i18n.T(l, "home.programs_ready"))</h3>
-				~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="all-link">~(i18n.T(l, "home.all_programs"))</a>
-			</div>
-			<div class="course-list">
-				~(for _, key := range content.PopularKeys() {
-					~{
-						p, _ := content.ReadyByKey(key)
-						first, peak := content.MinutesSpan(p.Build())
-					}
-					~>doors.ALink{Model: path.Path{Page: path.Programs, From: "home", Course: key}} <a class=(courseClass(key == current))>
-						<span class="course-title">~(p.TitleIn(h.sess.Lang))</span>
-						<span class="course-meta">~(i18n.Tf(l, "fmt.min_range", first, peak))</span>
-					</a>
-				})
-			</div>
-		</section>
-	} else {
-		~// The other selected programs, plus a way to add one right here.
-		<section class="courses">
-			~(if len(others) > 0 {
-				<div class="courses-head">
-					<h3>~(i18n.T(l, "home.switch"))</h3>
-				</div>
-			})
-			<div class="course-list">
-				~(for _, p := range others {
-					~>doors.AClick{On: h.pickSelected(p.ID)} <button class="course-card" type="button">
-						<span class="course-title">~(p.Name)</span>
-						<span class="course-meta">~(i18n.Tf(l, "fmt.on_day", p.Day))</span>
-					</button>
-				})
-				~>doors.ALink{Model: path.Path{Page: path.Programs}} <a class="course-card add-card">
-					~(icon("plus", false))
-					<span class="course-title">~(i18n.T(l, "home.add_program"))</span>
-				</a>
-			</div>
-		</section>
-	})
-}
-
-func courseClass(on bool) string {
-	if on {
-		return "course-card on"
-	}
-	return "course-card"
-}
-
-// pickSelected switches to one of the user's selected programs.
-func (h homePage) pickSelected(id int64) func(context.Context, doors.RequestPointer) bool {
-	return func(ctx context.Context, r doors.RequestPointer) bool {
-		if app.SelectByID(h.sess.UserID, id) == nil {
-			_ = r.After(doors.ActionLocationReload{})
-		}
-		return false
-	}
 }
 
 // week renders Monday to Sunday of this week: a flame for a day with a

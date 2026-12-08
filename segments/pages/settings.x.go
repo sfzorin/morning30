@@ -685,18 +685,7 @@ func (s settingsPage) Main() gox.Elem {
 					}
 					__e = __c.Close(); if __e != nil { return }
 //line settings.gox:185
-					__e = (doors.ALink{Model: path.Path{Page: path.Programs}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
-						ctx := __c.Context(); _ = ctx
-						__e = __c.Init("a"); if __e != nil { return }
-						{
-//line settings.gox:185
-							__e = __c.Set("class", "btn change-program"); if __e != nil { return }
-							__e = __c.Submit(); if __e != nil { return }
-//line settings.gox:185
-							__e = __c.Any(i18n.T(l, "program.change")); if __e != nil { return }
-						}
-						__e = __c.Close(); if __e != nil { return }
-					return })); if __e != nil { return }
+					__e = __c.Any(s.mine(l, curDay)); if __e != nil { return }
 //line settings.gox:186
 					__e = __c.Any(saveStatus.Bind(func(key string) gox.Elem {
 					return gox.Elem(func(__c gox.Cursor) (__e error) {
@@ -2257,6 +2246,189 @@ func levelLabel(l i18n.Lang, level int) string {
 }
 
 // setLevel persists the universal difficulty level immediately and updates the session.
+// mine lists the user's programs under the current one's settings: a tick
+// on the current one, a tap on another switches to it. The plus beside the
+// heading opens the catalog; it is always there, so nothing jumps.
+//line settings.gox:623
+func (s settingsPage) mine(l i18n.Lang, curDay int) gox.Elem {
+	return gox.Elem(func(__c gox.Cursor) (__e error) {
+		ctx := __c.Context(); _ = ctx
+//line settings.gox:625
+		selected := app.SelectedPrograms(s.sess.UserID)
+		hasCurrent := false
+		for _, p := range selected {
+			hasCurrent = hasCurrent || p.Current
+		}
+
+		__e = __c.Init("div"); if __e != nil { return }
+		{
+//line settings.gox:631
+			__e = __c.Set("class", "mine-head"); if __e != nil { return }
+			__e = __c.Submit(); if __e != nil { return }
+			__e = __c.Init("h2"); if __e != nil { return }
+			{
+//line settings.gox:632
+				__e = __c.Set("class", "sgroup"); if __e != nil { return }
+				__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:632
+				__e = __c.Any(i18n.T(l, "program.mine")); if __e != nil { return }
+			}
+			__e = __c.Close(); if __e != nil { return }
+//line settings.gox:633
+			__e = (doors.ALink{Model: path.Path{Page: path.Programs}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+				ctx := __c.Context(); _ = ctx
+				__e = __c.Init("a"); if __e != nil { return }
+				{
+//line settings.gox:633
+					__e = __c.Set("class", "icon-btn mine-add"); if __e != nil { return }
+//line settings.gox:633
+					__e = __c.Set("aria-label", i18n.T(l, "home.add_program")); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:633
+					__e = __c.Any(icon("plus", false)); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+			return })); if __e != nil { return }
+		}
+		__e = __c.Close(); if __e != nil { return }
+		__e = __c.Init("div"); if __e != nil { return }
+		{
+//line settings.gox:635
+			__e = __c.Set("class", "settings-card mine"); if __e != nil { return }
+			__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:638
+			if !hasCurrent {
+				__e = __c.Init("div"); if __e != nil { return }
+				{
+//line settings.gox:639
+					__e = __c.Set("class", "srow"); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+					__e = __c.Init("div"); if __e != nil { return }
+					{
+//line settings.gox:639
+						__e = __c.Set("class", "mine-row on"); if __e != nil { return }
+						__e = __c.Submit(); if __e != nil { return }
+						__e = __c.Init("span"); if __e != nil { return }
+						{
+//line settings.gox:640
+							__e = __c.Set("class", "mine-name"); if __e != nil { return }
+							__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:640
+							__e = __c.Any(app.ProgramTitle(s.sess.UserID, s.sess.Lang)); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+						__e = __c.Init("span"); if __e != nil { return }
+						{
+//line settings.gox:641
+							__e = __c.Set("class", "row-value"); if __e != nil { return }
+							__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:641
+							__e = __c.Any(i18n.Tf(l, "fmt.on_day", curDay)); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+//line settings.gox:642
+						__e = __c.Any(icon("check", false)); if __e != nil { return }
+					}
+					__e = __c.Close(); if __e != nil { return }
+				}
+				__e = __c.Close(); if __e != nil { return }
+			}
+//line settings.gox:645
+			for _, p := range selected {
+				__e = __c.Init("div"); if __e != nil { return }
+				{
+//line settings.gox:646
+					__e = __c.Set("class", "srow"); if __e != nil { return }
+					__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:647
+					if p.Current {
+						__e = __c.Init("div"); if __e != nil { return }
+						{
+//line settings.gox:648
+							__e = __c.Set("class", "mine-row on"); if __e != nil { return }
+							__e = __c.Submit(); if __e != nil { return }
+							__e = __c.Init("span"); if __e != nil { return }
+							{
+//line settings.gox:649
+								__e = __c.Set("class", "mine-name"); if __e != nil { return }
+								__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:649
+								__e = __c.Any(p.Name); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
+							__e = __c.Init("span"); if __e != nil { return }
+							{
+//line settings.gox:650
+								__e = __c.Set("class", "row-value"); if __e != nil { return }
+								__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:650
+								__e = __c.Any(i18n.Tf(l, "fmt.on_day", p.Day)); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
+//line settings.gox:651
+							__e = __c.Any(icon("check", false)); if __e != nil { return }
+						}
+						__e = __c.Close(); if __e != nil { return }
+					} else  {
+//line settings.gox:654
+						__e = (doors.AClick{On: s.switchTo(p.ID)}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+							ctx := __c.Context(); _ = ctx
+							__e = __c.Init("button"); if __e != nil { return }
+							{
+//line settings.gox:654
+								__e = __c.Set("class", "mine-row"); if __e != nil { return }
+//line settings.gox:654
+								__e = __c.Set("type", "button"); if __e != nil { return }
+								__e = __c.Submit(); if __e != nil { return }
+								__e = __c.Init("span"); if __e != nil { return }
+								{
+//line settings.gox:655
+									__e = __c.Set("class", "mine-name"); if __e != nil { return }
+									__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:655
+									__e = __c.Any(p.Name); if __e != nil { return }
+								}
+								__e = __c.Close(); if __e != nil { return }
+								__e = __c.Init("span"); if __e != nil { return }
+								{
+//line settings.gox:656
+									__e = __c.Set("class", "row-value"); if __e != nil { return }
+									__e = __c.Submit(); if __e != nil { return }
+//line settings.gox:656
+									__e = __c.Any(i18n.Tf(l, "fmt.on_day", p.Day)); if __e != nil { return }
+								}
+								__e = __c.Close(); if __e != nil { return }
+								__e = __c.Init("span"); if __e != nil { return }
+								{
+//line settings.gox:657
+									__e = __c.Set("class", "mine-tick"); if __e != nil { return }
+									__e = __c.Submit(); if __e != nil { return }
+								}
+								__e = __c.Close(); if __e != nil { return }
+							}
+							__e = __c.Close(); if __e != nil { return }
+						return })); if __e != nil { return }
+					}
+				}
+				__e = __c.Close(); if __e != nil { return }
+			}
+		}
+		__e = __c.Close(); if __e != nil { return }
+	return })
+//line settings.gox:663
+}
+
+// switchTo makes another of the user's programs the current one and goes
+// home to its day.
+func (s settingsPage) switchTo(id int64) func(context.Context, doors.RequestPointer) bool {
+	return func(ctx context.Context, r doors.RequestPointer) bool {
+		if app.SelectByID(s.sess.UserID, id) == nil {
+			_ = r.After(doors.ActionLocationAssign{Model: path.Path{Page: path.Home}})
+		}
+		return false
+	}
+}
+
 func (s settingsPage) setLevel(levelSrc doors.Source[int]) func(context.Context, doors.RequestEvent[doors.ChangeEvent]) bool {
 	return func(ctx context.Context, r doors.RequestEvent[doors.ChangeEvent]) bool {
 		n := r.Event().Number

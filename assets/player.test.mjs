@@ -201,7 +201,7 @@ test('reaction cadence accelerates within active work and reaches one second bef
   assert.ok(events.every(event => event.at < 30000 && event.visible &&
     event.arrow === (event.text === 'Left' ? 'left' : 'right') && event.pendingBefore === 0));
   assert.ok(hidden(p.get('.reaction-cue')));
-  assert.equal(p.get('.ex-value').textContent, '3″');
+  assert.equal(p.get('.ex-value').textContent, '3');
   p.advance(3);
   assert.equal(directionEvents(p).length, events.length);
   assert.deepEqual(p.spoken.slice(-3), ['3', '2', '1']);
@@ -267,7 +267,7 @@ test('reaction acceleration survives page recreation using saved active work rem
   assert.equal(directionEvents(resumed).length, 0);
   resumed.advance(.001);
   assert.equal(directionEvents(resumed).length, 1);
-  assert.equal(resumed.get('.ex-value').textContent, '16″');
+  assert.equal(resumed.get('.ex-value').textContent, '16');
 });
 
 test('each reaction round starts at three seconds and retains the existing rest duration', () => {
@@ -277,7 +277,7 @@ test('each reaction round starts at three seconds and retains the existing rest 
   const count = directionEvents(p).length;
   assert.equal(p.get('.rest-count').textContent, 7);
   p.advance(7);
-  assert.equal(p.get('.ex-value').textContent, '30″');
+  assert.equal(p.get('.ex-value').textContent, '30');
   p.advance(2.999);
   assert.equal(directionEvents(p).length, count);
   p.advance(.001);
@@ -297,13 +297,13 @@ test('reaction cues share continuous work time and balance randomized directions
   assert.equal(p.get('.reaction-word').textContent, 'Left');
   assert.equal(p.get('.reaction-arrow')['data-dir'], 'left');
   assert.ok(!hidden(p.get('.reaction-cue')));
-  assert.equal(p.get('.ex-value').textContent, '27″');
+  assert.equal(p.get('.ex-value').textContent, '27');
   p.advance(9);
   assert.deepEqual(directionsSaid(p).slice(0, 4), ['Left', 'Left', 'Right', 'Right']);
-  assert.equal(p.get('.ex-value').textContent, '18″');
+  assert.equal(p.get('.ex-value').textContent, '18');
   assert.ok(!p.spoken.includes('Keep moving') && !p.spoken.includes('Do not cross feet') && !p.spoken.includes('Half'));
   p.advance(15);
-  assert.equal(p.get('.ex-value').textContent, '3″');
+  assert.equal(p.get('.ex-value').textContent, '3');
   assert.ok(hidden(p.get('.reaction-cue')));
   const count = directionsSaid(p).length;
   p.advance(3);
@@ -353,7 +353,7 @@ test('reaction cues pause through app backgrounding and technique cards without 
   assert.equal(directionsSaid(p).length, 2);
   p.advance(1);
   assert.equal(directionsSaid(p).length, 3);
-  assert.equal(p.get('.ex-value').textContent, '21″');
+  assert.equal(p.get('.ex-value').textContent, '21');
   p.cleanup();
   assert.ok(hidden(p.get('.reaction-cue')));
   p.advance(60);
@@ -400,7 +400,7 @@ test('reloading a reaction drill preserves work remaining and waits for a fresh 
   first.hide();
   first.cleanup();
   const resumed = player([reactionItem()], { voiceMode: 'normal', cues: reactionCues }, { persistence, random: () => 0 });
-  assert.equal(resumed.get('.ex-value').textContent, '27″');
+  assert.equal(resumed.get('.ex-value').textContent, '27');
   assert.ok(hidden(resumed.get('.reaction-cue')));
   resumed.advance(60);
   assert.equal(directionsSaid(resumed).length, 0);
@@ -409,7 +409,7 @@ test('reloading a reaction drill preserves work remaining and waits for a fresh 
   assert.equal(directionsSaid(resumed).length, 0);
   resumed.advance(1);
   assert.equal(directionsSaid(resumed).length, 1);
-  assert.equal(resumed.get('.ex-value').textContent, '24″');
+  assert.equal(resumed.get('.ex-value').textContent, '24');
 });
 
 test('reaction remains disabled for invalid, counted, and bilateral configurations', () => {
@@ -469,7 +469,7 @@ test('exercise title opens technique before illustrations arrive and pauses work
   assert.equal(p.persistence.data.checkpoint.state.remainingMs, 28000);
   p.get('.info-close').click();
   p.advance(1);
-  assert.equal(p.get('.ex-value').textContent, '27″');
+  assert.equal(p.get('.ex-value').textContent, '27');
 });
 
 test('speech failures are visible and narration resumes after returning without losing workout time', () => {
@@ -561,7 +561,7 @@ test('stale authored side pauses cannot split counted work or change the univers
     item({ id: 'next', name: 'Next' }),
   ]);
   p.advance(3);
-  assert.equal(p.get('.ex-value').textContent, '× 6 per side');
+  assert.equal(p.get('.ex-value').textContent, '× 6');
   assert.equal(p.get('.phase').textContent, 'round 1/1');
   p.get('.ctl-done').click();
   assert.equal(p.get('.rest-count').textContent, 15);
@@ -569,9 +569,9 @@ test('stale authored side pauses cannot split counted work or change the univers
   assertWorkingSide(p, 1);
   p.advance(5);
   assert.equal(p.persistence.data.checkpoint.state.phase, 'side-change');
-  assert.equal(p.get('.ex-value').textContent, '3″');
+  assert.equal(p.get('.ex-value').textContent, '5');
   assert.ok(hidden(p.get('.rest-overlay')));
-  p.advance(3);
+  p.advance(5);
   assertWorkingSide(p, 2);
   p.advance(5);
   assert.equal(p.get('.rest-count').textContent, 20);
@@ -582,45 +582,52 @@ test('stale authored side pauses cannot split counted work or change the univers
 test('counted sides use one Done tap and timed sides get one preparation', () => {
   const p = player([item({ perSide: true }), item({ unit: 'seconds', value: 5, perSide: true })]);
   p.advance(3);
-  assert.equal(p.get('.ex-value').textContent, '× 6 per side');
+  assert.equal(p.get('.ex-value').textContent, '× 6');
   p.get('.ctl-done').click();
-  p.advance(8);
+  p.advance(10);
   assertWorkingSide(p, 2);
   assert.ok(hidden(p.get('.rest-overlay')));
   p.advance(5);
   assert.equal(p.completed.length, 1);
 });
 
-test('self-managed timed sides keep one screen and 40 seconds of work around three-second preparation', () => {
+test('self-managed timed sides keep one screen and 40 seconds of work around five-second preparation', () => {
   const p = player([
     item({ perSide: true }),
     item({ id: 'hold', name: 'Hold', unit: 'seconds', value: 20, perSide: true }),
     item({ id: 'next', name: 'Next' }),
   ], { selfManagedSides: true, voiceMode: 'normal', cues: { switch_side: 'Change sides.', halfway: 'Halfway' } });
   p.advance(3);
-  assert.equal(p.get('.ex-value').textContent, '× 6 per side');
+  assert.equal(p.get('.ex-value').textContent, '× 6');
   p.get('.ctl-done').click();
-  assert.equal(p.get('.ex-value').textContent, '40″');
+  assert.equal(p.get('.ex-value').textContent, '40');
   assert.equal(p.get('.phase').textContent, 'round 1/1');
   p.advance(19);
-  assert.equal(p.get('.ex-value').textContent, '21″');
+  assert.equal(p.get('.ex-value').textContent, '21');
   p.advance(1);
   assert.equal(p.persistence.data.checkpoint.state.phase, 'side-change');
   assert.equal(p.get('.side-change-cue').textContent, 'Change sides.');
   assert.ok(!hidden(p.get('.side-change-cue')));
   assert.equal(p.get('.phase').textContent, 'round 1/1');
   assert.equal(p.get('.ex-name').textContent, 'Hold');
-  assert.equal(p.get('.ex-value').textContent, '3″');
+  assert.equal(p.get('.ex-value').textContent, '5');
   assert.ok(hidden(p.get('.rest-overlay')));
-  assert.equal(p.spoken.at(-1), 'Change sides. 3, 2, 1.');
-  p.advance(3);
-  assert.equal(p.get('.ex-value').textContent, '20″');
+  assert.equal(p.spoken.at(-1), 'Change sides.');
+  // The count is spoken one number a second, each on its own second.
+  p.advance(2);
+  assert.deepEqual([p.spoken.at(-1), p.get('.ex-value').textContent], ['3', '3']);
+  p.advance(1);
+  assert.deepEqual([p.spoken.at(-1), p.get('.ex-value').textContent], ['2', '2']);
+  p.advance(1);
+  assert.deepEqual([p.spoken.at(-1), p.get('.ex-value').textContent], ['1', '1']);
+  p.advance(1);
+  assert.equal(p.get('.ex-value').textContent, '20');
   assertWorkingSide(p, 2);
   assert.equal(p.get('.phase').textContent, 'round 1/1');
-  assert.equal(p.spoken.at(-1), 'Change sides. 3, 2, 1.'); // no Go cuts off the instruction
+  assert.equal(p.spoken.at(-1), '1'); // no Go after the count
   p.advance(19);
   assert.equal(p.get('.ex-name').textContent, 'Hold');
-  assert.equal(p.get('.ex-value').textContent, '1″');
+  assert.equal(p.get('.ex-value').textContent, '1');
   p.advance(1);
   assert.equal(p.get('.ex-name').textContent, 'Next');
   assert.equal(p.spoken.filter(x => x.includes('Change sides')).length, 1);
@@ -630,13 +637,13 @@ test('self-managed timed sides keep one screen and 40 seconds of work around thr
 test('self-managed second side resumes its saved remainder without repeating the first side', () => {
   const items = [item({ unit: 'seconds', value: 20, perSide: true }), item({ name: 'Next' })];
   const first = player(items, { selfManagedSides: true });
-  first.advance(32); // ready + first20 + preparation3 + second6
+  first.advance(34); // ready + first20 + preparation5 + second6
   first.hide(); first.cleanup();
   assert.equal(first.persistence.data.checkpoint.state.remainingMs, 14000);
   const second = player(items, { selfManagedSides: true }, { persistence: first.persistence });
-  assert.equal(second.get('.ex-value').textContent, '14″');
+  assert.equal(second.get('.ex-value').textContent, '14');
   second.advance(30);
-  assert.equal(second.get('.ex-value').textContent, '14″');
+  assert.equal(second.get('.ex-value').textContent, '14');
   second.get('.resume-continue').click();
   second.advance(14);
   assert.equal(second.get('.ex-name').textContent, 'Next');
@@ -647,14 +654,14 @@ test('a difficulty change preserves both running side durations across reload', 
   const first = player(items, { selfManagedSides: true });
   first.advance(8); first.get('.lvl-up').click(); first.hide(); first.cleanup();
   const second = player(items, { selfManagedSides: true }, { persistence: first.persistence });
-  assert.equal(second.get('.ex-value').textContent, '35″');
+  assert.equal(second.get('.ex-value').textContent, '35');
   assertWorkingSide(second, 1);
-  second.get('.resume-continue').click(); second.advance(18);
-  assert.equal(second.get('.ex-value').textContent, '20″');
+  second.get('.resume-continue').click(); second.advance(20);
+  assert.equal(second.get('.ex-value').textContent, '20');
   assertWorkingSide(second, 2);
   second.advance(20);
   assert.equal(second.get('.ex-name').textContent, 'Next');
-  assert.equal(second.get('.ex-value').textContent, '11″');
+  assert.equal(second.get('.ex-value').textContent, '11');
 });
 
 for (const selfManagedSides of [false, true]) {
@@ -662,7 +669,7 @@ for (const selfManagedSides of [false, true]) {
     const items = [item({ unit: 'seconds', value: 20, perSide: true }), item({ name: 'Next' })];
     const extra = { selfManagedSides, voiceMode: 'normal' };
     const first = player(items, extra);
-    first.advance(24.4);
+    first.advance(26.4);
     first.hide(); first.cleanup();
     assert.equal(first.persistence.data.checkpoint.state.phase, 'side-change');
     assert.equal(first.persistence.data.checkpoint.state.remainingMs, 1600);
@@ -671,12 +678,12 @@ for (const selfManagedSides of [false, true]) {
     assert.equal(second.get('.phase').textContent, 'round 1/1');
     assert.equal(second.get('.side-change-cue').textContent, 'Change sides');
     assert.ok(!hidden(second.get('.side-change-cue')));
-    assert.equal(second.get('.ex-value').textContent, '2″');
+    assert.equal(second.get('.ex-value').textContent, '2');
     second.advance(30);
     second.get('.resume-continue').click();
-    assert.equal(second.spoken.at(-1), '2, 1.');
+    assert.equal(second.spoken.at(-1), '2');
     second.advance(2);
-    assert.equal(second.get('.ex-value').textContent, '20″');
+    assert.equal(second.get('.ex-value').textContent, '20');
     assert.equal(second.persistence.data.checkpoint.state.side, 2);
     assert.equal(second.spoken.filter(x => x.includes('Change sides')).length, 0);
     second.advance(20);
@@ -688,13 +695,13 @@ test('side-change details, Skip and Back preserve the exercise and intended side
   const p = player([item({ name: 'Before' }), item({ name: 'Hold', unit: 'seconds', value: 20, perSide: true }), item({ name: 'Next' })], { selfManagedSides: true });
   p.advance(3); p.get('.ctl-done').click(); p.advance(21);
   p.get('.ex-visual').click(); p.advance(10); p.get('.info-close').click();
-  assert.equal(p.get('.ex-value').textContent, '2″');
+  assert.equal(p.get('.ex-value').textContent, '4');
   p.get('.ctl-prev').click(); p.advance(3);
   assert.equal(p.get('.ex-name').textContent, 'Hold');
-  assert.equal(p.get('.ex-value').textContent, '40″');
+  assert.equal(p.get('.ex-value').textContent, '40');
   p.advance(20); p.get('.ctl-skip').click();
   assert.equal(p.get('.ex-name').textContent, 'Hold');
-  assert.equal(p.get('.ex-value').textContent, '20″');
+  assert.equal(p.get('.ex-value').textContent, '20');
   p.advance(20);
   assert.equal(p.get('.ex-name').textContent, 'Next');
 });
@@ -788,14 +795,14 @@ test('hiding freezes a fractional timer, stops narration and requires an explici
 test('reload during the second timed side preserves its side and remaining time', () => {
   const items = [item({ unit: 'seconds', value: 5, perSide: true, rest: 20 }), item({ name: 'Next' })];
   const first = player(items);
-  first.advance(13); // ready, first side, preparation, two seconds of the second side
+  first.advance(15); // ready, first side, preparation, two seconds of the second side
   first.hide(); first.cleanup();
   const second = player(items, {}, { persistence: first.persistence });
   assertWorkingSide(second, 2);
-  assert.equal(second.get('.ex-value').textContent, '3″');
+  assert.equal(second.get('.ex-value').textContent, '3');
   assert.ok(!hidden(second.get('.resume-overlay')));
   second.advance(60);
-  assert.equal(second.get('.ex-value').textContent, '3″');
+  assert.equal(second.get('.ex-value').textContent, '3');
   second.get('.resume-continue').click();
   second.advance(3);
   assert.equal(second.get('.rest-count').textContent, 20);
@@ -899,7 +906,7 @@ test('switching away with exercise details open cannot accidentally resume on cl
   assert.equal(p.persistence.data.checkpoint.state.remainingMs, 15000);
   assert.ok(!hidden(p.get('.resume-overlay')));
   p.get('.resume-continue').click(); p.advance(1);
-  assert.equal(p.get('.ex-value').textContent, '14″');
+  assert.equal(p.get('.ex-value').textContent, '14');
 });
 
 test('session difficulty and a manual replacement restore from canonical payload data', () => {
@@ -908,7 +915,7 @@ test('session difficulty and a manual replacement restore from canonical payload
   first.advance(3); first.get('.lvl-up').click(); first.get('.ex-visual').click(); first.get('.info-replace').click(); first.advance(4); first.cleanup();
   const second = player(items, {}, { persistence: first.persistence });
   assert.equal(second.get('.ex-name').textContent, 'Alternative');
-  assert.equal(second.get('.ex-value').textContent, '18″'); // +10% 22 sec - 4
+  assert.equal(second.get('.ex-value').textContent, '18'); // +10% 22 sec - 4
   assert.match(second.get('.lvl-label').textContent, /\+1/);
   second.get('.resume-restart').click(); second.advance(3);
   assert.equal(second.get('.ex-name').textContent, 'Exercise');
@@ -922,7 +929,7 @@ for (const mismatch of [{ userId: 2 }, { resumeKey: 'new-plan:0:1' }, { position
     const second = player(items, mismatch, { persistence: first.persistence });
     assert.ok(hidden(second.get('.resume-overlay')));
     second.advance(3);
-    assert.equal(second.get('.ex-value').textContent, '20″');
+    assert.equal(second.get('.ex-value').textContent, '20');
   });
 }
 
@@ -990,7 +997,7 @@ test('an expired first side of the final exercise still requires the second side
   assert.equal(p.completed.length, 0);
   assert.equal(p.persistence.data.checkpoint.state.side, 1);
   p.elapse(24 * 60 * 60); p.show(); p.get('.resume-continue').click();
-  p.advance(3); // side change
+  p.advance(5); // side change
   assert.equal(p.completed.length, 0);
   p.advance(5);
   assert.equal(p.completed.length, 1);
@@ -1077,7 +1084,7 @@ test('duplicate resume events do not create extra timers or wake locks; late loc
   assert.equal(requests, 1);
   p.get('.resume-continue').click(); p.show();
   p.advance(1);
-  assert.equal(p.get('.ex-value').textContent, '14″');
+  assert.equal(p.get('.ex-value').textContent, '14');
   p.cleanup();
   resolveWake({ released: false, release() { releases++; return Promise.resolve(); }, addEventListener() {} });
   await settle();
@@ -1101,7 +1108,7 @@ test('real shared storage restores a paused timer in a fresh page and records th
       return { ok: true, json: async () => ({ saved: true, eventId: event.eventId, position: 1, streak: 2 }) };
     },
   });
-  assert.equal(second.get('.ex-value').textContent, '15″');
+  assert.equal(second.get('.ex-value').textContent, '15');
   second.advance(60);
   assert.equal(requests.length, 0);
   second.get('.resume-continue').click(); second.advance(15);
@@ -1292,7 +1299,8 @@ test('alternating demonstration shows both legs through neutral without adding w
   for (let n = 0; n < 4; n++) { p.advance(1); positions.push(demoPosition(p)); }
   assert.deepEqual(positions, ['0% 50%', '50% 50%', '0% 50%', '100% 50%', '0% 50%']);
   assert.ok(hidden(p.get('.ex-svg')));
-  assert.match(p.get('.ex-value').textContent, /6.*per side/);
+  assert.equal(p.get('.ex-value').textContent, '× 6');
+  assert.equal(p.get('.ex-each').textContent, 'per side');
   p.get('.ctl-done').click();
   assert.equal(p.get('.ex-index').textContent, '2/2');
   assert.equal(p.get('.ex-visual').style.backgroundImage, 'none');
@@ -1396,9 +1404,22 @@ test('compass demonstration visits all four directions with a return to neutral'
   assert.ok(shown.slice(4).every(x => x[0] === 'url("/poses/back-left")'));
 });
 
+test('the ring of a timed side is empty just as its count reaches zero', () => {
+  const p = player([item({ unit: 'seconds', value: 5 }), item({ name: 'Next' })]);
+  p.advance(3); // get ready
+  const ring = () => [p.get('.ex-value').textContent, Math.round(Number(p.get('.ring-arc').style.strokeDashoffset))];
+  // Each whole second sends the arc on to where the next one will find it.
+  assert.deepEqual(ring(), ['5', 20]);
+  p.advance(1);
+  assert.deepEqual(ring(), ['4', 40]);
+  p.advance(3);
+  assert.deepEqual(ring(), ['1', 100]); // empty when the last second runs out
+  assert.equal(p.get('.ex-value').classList.contains('last'), false);
+});
+
 test('separate timed sides restart the demonstration when the side changes', () => {
   const p = player([item({ unit: 'seconds', value: 5, perSide: true, animation: demo('movement') })]);
-  p.advance(11);
+  p.advance(13);
   assertWorkingSide(p, 2);
   assert.equal(demoPosition(p), '0% 50%');
   p.advance(1);

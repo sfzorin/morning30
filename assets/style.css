@@ -47,31 +47,24 @@ h1, h2, h3 { margin: 0 0 .4em; }
   gap: .4em;
   padding: 14px 22px;
   border: none;
-  border-radius: 999px;
+  /* Firm corners and a flat fill: no sheen, rim or glow. Pressed, a button
+     lightens (an orange one darkens) and sinks a little. */
+  border-radius: 12px;
   font-size: 17px;
   font-weight: 600;
   cursor: pointer;
-  /* A grey button stands a little off the card: a soft top-down gradient,
-     a thin rim and a lit top edge. Pressed, it lightens and sinks. */
-  background: linear-gradient(180deg, #2e3c55, #243046);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px var(--line);
+  background: #2a3850;
   color: var(--fg);
   transition: transform .12s ease, opacity .2s ease, box-shadow .12s ease;
   -webkit-tap-highlight-color: transparent;
   text-align: center;
 }
-.btn:active { transform: scale(.96); background: linear-gradient(180deg, #3a4c6e, #314260); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 0 0 1px #3d4f6b; }
-/* Every orange button is lit the same way: a sheen along the top and a glow
-   in the colour of its part of the workout (blue in the warm-up). */
-.btn.primary,
-.btn.primary:active {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #1f1300;
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), 0 7px 22px rgba(249, 115, 22, .32);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), 0 7px 22px color-mix(in srgb, var(--accent2) 32%, transparent);
-}
-.btn.primary:active { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), 0 2px 8px rgba(249, 115, 22, .2); }
-.btn.danger, .btn.danger:active { background: transparent; color: var(--danger); border: 1px solid var(--danger); box-shadow: none; }
+.btn:active { transform: scale(.97); background: #34445f; }
+/* An orange button is filled with the colour of its part of the workout
+   (blue in the warm-up), its label bold. */
+.btn.primary { background: var(--accent2); color: #1f1300; font-weight: 800; }
+.btn.primary:active { background: color-mix(in srgb, var(--accent2) 90%, #000); }
+.btn.danger, .btn.danger:active { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
 .btn:disabled { opacity: .4; cursor: default; transform: none; }
 .btn.big { font-size: 20px; padding: 18px 28px; width: 100%; margin-top: 8px; }
 
@@ -244,27 +237,12 @@ h1, h2, h3 { margin: 0 0 .4em; }
 .wk-day.future b { color: #64748b; }
 .wk-day.today b { box-shadow: inset 0 0 0 2px var(--accent); color: var(--fg); }
 
-/* ---- 30-day courses ---- */
-.courses { margin-bottom: 18px; }
-.course-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.course-card {
-  display: flex; flex-direction: column; gap: 4px; align-items: flex-start; justify-content: space-between;
-  min-height: 76px; padding: 12px 14px; text-align: start;
-  background: var(--card); color: var(--fg); border: 2px solid transparent; border-radius: 14px;
-  font: inherit; cursor: pointer;
-}
-.course-card.on { border-color: var(--accent); background: var(--card2); }
 /* Cards answer a press: they lighten a little and sink, like the buttons. */
-.course-card, .cell, .lib-item, .prog-row, .sel-row { transition: transform .12s ease, background .12s ease; -webkit-tap-highlight-color: transparent; }
-.course-card:active, .cell:active { transform: scale(.97); background: #2a3854; }
-.add-card:active { background: transparent; }
-.course-card[href] { text-decoration: none; }
-.course-title { font-weight: 700; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
-.course-meta { color: var(--muted); font-size: 13px; }
-.course-confirm { margin-top: 12px; }
+.cell, .lib-item, .prog-row, .sel-row { transition: transform .12s ease, background .12s ease; -webkit-tap-highlight-color: transparent; }
+.cell:active { transform: scale(.97); background: #2a3854; }
 
 /* ---- Section headings ---- */
-.calendar h3, .cycle h3, .courses h3 { color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .5px; }
+.calendar h3, .cycle h3 { color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .5px; }
 .hero-cycle { color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: .5px; text-transform: uppercase; }
 
 /* ---- Date calendar (streak / habit) ---- */
@@ -533,7 +511,7 @@ body:has(.player) {
 /* ---- Player ---- */
 .player {
   --player-top-padding: max(8px, env(safe-area-inset-top));
-  --player-head-height: calc(max(44px, 3rem) + 18px);
+  --player-head-height: calc(max(44px, 3rem) + 28px);
   position: fixed;
   inset: 0;
   width: 100%;
@@ -550,7 +528,8 @@ body:has(.player) {
   grid-template-columns: 44px minmax(0, 1fr);
   grid-template-rows: minmax(44px, 1fr) 8px;
   align-items: center;
-  gap: 2px 10px;
+  /* Room between the close button and the bar under it. */
+  gap: 12px 10px;
   padding-bottom: 8px;
   flex: 0 0 var(--player-head-height);
   order: -2;
@@ -678,9 +657,7 @@ body:has(.player) {
 .ring-head { transform-origin: 52px 52px; transition: transform 1s linear; }
 .ring-glow { fill: var(--accent); opacity: .7; filter: blur(3px); transition: fill .3s ease; }
 .ring-dot { fill: #fff; }
-/* The last three seconds turn warm and beat with the phone's buzz. */
-.ex-dial.last { --accent: #fb923c; }
-.ex-dial.last .ex-value { color: #fb923c; }
+/* The last three seconds beat with the phone's buzz; the colour stays. */
 .ex-value.beat { animation: beat .32s ease-out; }
 @keyframes beat { from { transform: scale(1.14); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
@@ -689,6 +666,42 @@ body:has(.player) {
 }
 .side-change-cue { font-size: 17px; font-weight: 600; color: var(--ok); }
 .ex-value.timer { font-variant-numeric: tabular-nums; }
+.ex-each { font-size: 17px; color: var(--muted); }
+.ex-each:empty, .ex-dose:empty { visibility: hidden; }
+
+/* The workout: the exercise and the rest before it share their places. The
+   picture stands at the top at one size; under it the name, a line for the
+   dose (used by the rest), and the count centred in what is left; then a slot
+   for "Done" or easier/harder, and the two buttons at the bottom. */
+.workout {
+  /* What the picture leaves: the head, the name on two lines, the dose, room
+     for the clock, the slot and the buttons. */
+  --picture: max(80px, min(100vw - 72px, 330px, 100vh - 450px));
+  --picture: max(80px, min(100vw - 72px, 330px, 100svh - 450px));
+  --frame-top: 16px;
+}
+.workout .stage { justify-content: flex-start; gap: 0; padding-top: var(--frame-top); overflow: hidden; }
+.workout .ex-name, .rest-name { margin-top: 12px; font-size: 23px; font-weight: 800; line-height: 1.15; padding: 0 10px; text-align: center; }
+.workout .ex-dose, .workout .rest-next { flex: none; height: 24px; line-height: 24px; font-size: 17px; color: var(--muted); }
+.workout .ex-readout { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.workout .ex-value { font-size: 60px; line-height: 1.1; }
+.workout .ex-dial.ringed { width: auto; height: min(160px, 100%); aspect-ratio: 1; }
+.workout .ring-track, .workout .ring-arc { stroke-width: 5.85; }
+.workout .done-row { flex: none; height: 52px; align-items: center; }
+.workout .done-row .ctl-done { padding: 15px 12px; }
+.workout .rest-overlay:not(.resume-overlay) {
+  justify-content: flex-start;
+  gap: 0;
+  overflow: hidden;
+  background: none;
+  padding: var(--frame-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
+}
+.rest-mid { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.rest-box { position: relative; height: min(160px, 100%); aspect-ratio: 1; display: grid; place-items: center; }
+.rest-box .rest-title { position: absolute; top: 14px; inset-inline: -60px; font-size: 15px; letter-spacing: 1.2px; }
+.workout .rest-count { font-size: 60px; line-height: 1.1; }
+.workout .rest-overlay .lvl-row { flex: none; height: 52px; padding: 0; }
+.workout .rest-actions { margin-top: 0; padding: 12px 0 8px; }
 
 /* Exercise detail card */
 .info-overlay {
@@ -737,6 +750,9 @@ body:has(.player) {
   .stage { gap: 6px; }
   .controls { padding: 8px 0 4px; }
   .done-row .ctl-done { padding: 14px 12px; }
+  .workout { --frame-top: 8px; }
+  .workout .stage { gap: 0; }
+  .workout .rest-actions { padding: 8px 0 4px; }
 }
 
 .rest-actions { display: flex; gap: 10px; width: 100%; margin-top: 4px; }
@@ -925,11 +941,6 @@ body:has(.player) {
 .row-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; color: var(--fg); text-decoration: none; font-size: 15px; }
 .row-value { color: var(--muted); font-size: 14px; text-align: end; overflow-wrap: anywhere; }
 
-/* ---- Home: programs block and the day link ---- */
-.courses-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-.courses-head h3 { margin: 0; }
-.all-link { color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-
 /* ---- Lists, chips, toggles ---- */
 .lib-grp { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin: 16px 2px 6px; }
 .lib-item.open { border-color: var(--accent); }
@@ -941,25 +952,15 @@ body:has(.player) {
 .item-menu > button:last-child { border-bottom: 0; }
 .item-menu .danger { color: var(--danger); }
 .remove-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; color: var(--muted); font-size: 14px; }
-.remove-ask button { border: 1px solid var(--danger); background: none; color: var(--danger); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.remove-ask button { border: 1px solid var(--danger); background: none; color: var(--danger); border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
 .add-link { display: inline-block; color: var(--accent); font-weight: 600; text-decoration: none; margin: 8px 2px 4px; }
 .today .btn.big { display: block; text-align: center; margin-top: 18px; }
 .search { width: 100%; margin: 4px 0 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: none; color: var(--fg); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .12s ease; -webkit-tap-highlight-color: transparent; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--card); color: var(--fg); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .12s ease; -webkit-tap-highlight-color: transparent; }
 .chip:active { transform: scale(.96); }
-/* A chosen chip is tinted, ringed and checked, like the concerns in settings. */
-.chip.on { background: rgba(251, 146, 60, .16); border-color: var(--accent); color: var(--accent); font-weight: 600; padding-inline-start: 9px; }
-.chip.on::before, .fit-chip input:checked + span::before {
-  content: "";
-  flex: none;
-  width: 14px;
-  height: 14px;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
-  animation: pop-in .26s cubic-bezier(.34, 1.56, .64, 1);
-}
+/* A chosen filter is filled orange, like a chosen concern in settings. */
+.chip.on { background: var(--accent2); color: #1f1300; font-weight: 700; }
 @keyframes pop-in { from { transform: scale(.4); } to { transform: scale(1); } }
 .toggles { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 12px; }
 .toggle { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 14px; cursor: pointer; padding: 0; }
@@ -1188,25 +1189,23 @@ body:has(.player) {
 .day-count { color: var(--accent); font-weight: 600; text-decoration: none; padding: 6px 2px; margin: -6px -2px; }
 /* The whole settings row is the link, not just its text. */
 .row-link { padding: 14px 0; margin: -14px 0; min-height: 44px; }
-.add-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; text-decoration: none; border: 1.5px dashed var(--line); background: transparent; color: var(--accent); }
-.add-card .ic { width: 22px; height: 22px; }
-.add-card .course-title { color: var(--accent); }
-.course-list > .add-card:only-child {
-  grid-column: 1 / -1;
-  justify-self: start;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 12px;
-}
-.course-list > .add-card:only-child .ic { flex: none; }
 
 /* ---- Program page ---- */
 .settings-head .prog-name-input { flex: 1; margin: 0 0 0 4px; }
 .settings-head h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.change-program { display: block; text-align: center; margin-top: 14px; text-decoration: none; }
+/* The user's programs: the heading with the plus that adds one, then a
+   row each, the current one bold with a tick. */
+.mine-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 6px; }
+.mine-head .sgroup { margin: 0 4px; }
+.mine-add { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); flex: none; }
+.mine-add .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+.mine .srow { padding: 0; }
+.mine-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0; background: none; border: 0; color: var(--fg); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mine-row.on { cursor: default; }
+.mine-row:not(.on):active { opacity: .6; }
+.mine-name { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+.mine-row.on .mine-name { font-weight: 700; }
+.mine-row .ic, .mine-tick { width: 18px; height: 18px; flex: none; color: var(--accent); stroke-width: 2.6; }
 .reset-card { margin-top: 14px; }
 .danger-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -1235,9 +1234,8 @@ body:has(.player) {
 .fit-born legend { padding: 0; }
 .fit-nums .text-input { width: 100%; min-width: 0; margin: 0; min-height: 44px; }
 .fit-form .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.fit-chip span { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
-.fit-chip input:checked + span { border-color: var(--accent); background: rgba(251, 146, 60, .14); color: var(--accent); padding-inline-start: 9px; }
-.fit-chip input:checked + span::before { width: 16px; height: 16px; }
+.fit-chip span { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.fit-chip input:checked + span { border-color: var(--accent2); background: var(--accent2); color: #1f1300; font-weight: 700; }
 @media (max-width: 340px) {
   .fit-nums { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
   .fit-nums > label { grid-column: span 1; }
@@ -1287,6 +1285,26 @@ body:has(.player) {
   .stage .ex-value { font-size: 24px; }
   .ex-dial.ringed { width: 64px; height: 64px; }
   .ring-track, .ring-arc { stroke-width: 8; }
+  .workout .stage { padding-top: 0; }
+  .workout .stage .ex-name { margin-top: 0; font-size: 18px; }
+  .workout .stage .ex-dose { display: none; }
+  .workout .ex-dial.ringed { width: 64px; height: 64px; }
+  .workout .ring-track, .workout .ring-arc { stroke-width: 8; }
+  .workout .rest-overlay:not(.resume-overlay) {
+    display: grid;
+    grid-template-columns: min(25%, 100px) minmax(0, 1fr);
+    align-content: safe center;
+    gap: 2px 8px;
+    padding-top: 0;
+  }
+  .workout .rest-visual { grid-area: 1 / 1 / span 3; justify-self: center; width: min(24vh, 100%); }
+  .rest-name { grid-area: 1 / 2; margin-top: 0; font-size: 18px; }
+  .workout .rest-next { grid-area: 2 / 2; }
+  .rest-mid { grid-area: 3 / 2; }
+  .rest-box { height: auto; aspect-ratio: auto; display: flex; align-items: baseline; gap: 10px; }
+  .rest-box .rest-title { position: static; }
+  .workout .rest-count { font-size: 40px; }
+  .workout .rest-overlay .lvl-row, .workout .rest-actions { grid-column: 1 / -1; }
   .fit-test .stage::after { display: none; }
   .fit-test .ex-name { grid-area: 1 / 2; }
   .fit-test .fit-hint { grid-area: 2 / 2; }
@@ -1331,7 +1349,7 @@ body:has(.player) {
 .coach-thread { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 16px 0; }
 .coach-lead { color: var(--muted); margin: 0; }
 .coach-examples { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip-btn { border: 1px solid var(--line); background: none; color: var(--fg); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.chip-btn { border: 1px solid var(--line); background: none; color: var(--fg); border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
 .bubble { max-width: 86%; padding: 10px 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .bubble p { margin: 0; }
 .bubble.me { align-self: flex-end; background: var(--accent); color: #1f1300; border-radius: 16px 16px 4px 16px; }

@@ -941,10 +941,7 @@ class _FileButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     child: DecoratedBox(
-      decoration: const ShapeDecoration(
-        color: Palette.card2,
-        shape: StadiumBorder(side: BorderSide(color: Palette.line)),
-      ),
+      decoration: const ShapeDecoration(color: buttonGrey, shape: buttonShape),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
         child: Text(
