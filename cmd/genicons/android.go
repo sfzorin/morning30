@@ -30,7 +30,12 @@ func writeAndroidForeground() {
     </group>
 </vector>
 `, brand.Sun, brand.CenterXY-r, brand.CenterXY, r, r, 2*r, r, r, 2*r)
-	if err := os.WriteFile("apps/android/app/src/main/res/drawable/ic_launcher_foreground.xml", []byte(out.String()), 0o644); err != nil {
-		panic(err)
+	for _, dst := range []string{
+		"apps/android/app/src/main/res/drawable/ic_launcher_foreground.xml",
+		"apps/flutter/android/app/src/main/res/drawable/ic_launcher_foreground.xml",
+	} {
+		if err := os.WriteFile(dst, []byte(out.String()), 0o644); err != nil {
+			panic(err)
+		}
 	}
 }

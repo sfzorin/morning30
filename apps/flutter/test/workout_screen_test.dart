@@ -59,7 +59,19 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(awake, [true]);
-    await tester.pump(const Duration(seconds: 3));
+    // Tapping the picture/name on "GET READY" opens the upcoming exercise card and pauses the countdown.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('2'), findsOneWidget);
+    await tester.tap(find.text('Круги плечами'));
+    await settle();
+    expect(find.text('КАК ДЕЛАТЬ'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.tap(find.bySemanticsLabel('Закрыть'));
+    await settle();
+    expect(find.text('КАК ДЕЛАТЬ'), findsNothing);
+    expect(find.text('ПРИГОТОВЬСЯ'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(find.text('Круги плечами'), findsOneWidget);
     expect(find.text('ПРИГОТОВЬСЯ'), findsNothing);

@@ -340,9 +340,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> with WidgetsBindingObserv
               ],
             ),
           ),
-        if (s.infoOpen && item != null)
+        if (s.infoOpen && s.infoItem != null)
           Positioned.fill(
-            child: _InfoCard(session: s, item: item, accent: accent, strings: widget.model.strings),
+            child: _InfoCard(session: s, item: s.infoItem!, accent: accent, strings: widget.model.strings),
           ),
       ],
     );
@@ -742,14 +742,21 @@ class _Rest extends StatelessWidget {
     );
     return _Frame(
       short: short,
-      picture: (side) => SizedBox.square(
-        dimension: side,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: ExercisePicture(art: item.art, frame: 0),
+      picture: (side) => Pressable(
+        onTap: session.openInfo,
+        label: item.name,
+        child: SizedBox.square(
+          dimension: side,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: ExercisePicture(art: item.art, frame: 0),
+          ),
         ),
       ),
-      name: _Name(session.restName, landscape: landscape),
+      name: Pressable(
+        onTap: session.openInfo,
+        child: _Name(session.restName, landscape: landscape),
+      ),
       dose: Text(
         session.restDose,
         textAlign: TextAlign.center,

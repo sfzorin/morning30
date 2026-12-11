@@ -6,7 +6,8 @@
     <application
         android:label="morning30"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher_adaptive"
+        android:roundIcon="@mipmap/ic_launcher_adaptive">
         <activity
             android:name=".MainActivity"
             android:exported="true"

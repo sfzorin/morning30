@@ -1,9 +1,9 @@
 # morning30 — the phone app
 
 The app that runs entirely on the phone: it opens, shows the day and runs a
-workout with no network. It replaces the site wrappers in `../ios`,
-`../android` and `../macos` screen by screen; until it is complete, those
-remain the apps in the stores.
+workout with no network. It replaces the earlier site wrappers in `../ios` and
+`../android` under the same `com.morning30.app` store identifier, carrying over
+existing sign-ins and morning reminders automatically.
 
 ## Content
 

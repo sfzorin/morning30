@@ -291,6 +291,39 @@ void main() {
     });
   });
 
+  test('the technique card opens during get-ready and rest, pausing the countdown and allowing replacement', () {
+    run((time, s, host, voice) {
+      // 1 second into get-ready (2s left): open card for upcoming first exercise.
+      wait(time, 1);
+      expect((s.phase, s.restCount, s.infoItem!.name), (Phase.ready, '2', 'Круги плечами'));
+      s.openInfo();
+      expect((s.infoOpen, s.paused, s.restCount), (true, true, '2'));
+      wait(time, 15);
+      expect((s.phase, s.restCount), (Phase.ready, '2'));
+      s.closeInfo();
+      expect((s.infoOpen, s.paused, s.restCount), (false, false, '2'));
+      wait(time, 2);
+      expect((s.phase, s.current!.name), (Phase.exercise, 'Круги плечами'));
+
+      // Advance to the rest right before L10 (index 9, replaceable by L01).
+      while (!(s.restVisible && s.nextIndex == 9)) {
+        s.restVisible ? s.skipRest() : s.skip();
+      }
+      final beforeCount = int.parse(s.restCount);
+      wait(time, 2);
+      final pausedCount = '${beforeCount - 2}';
+      expect((s.phase, s.restCount, s.infoItem!.id), (Phase.rest, pausedCount, 'L10'));
+      s.openInfo();
+      wait(time, 20);
+      expect(s.restCount, pausedCount);
+      s.replace();
+      expect((s.infoOpen, s.paused, s.phase, s.restCount, s.upNext!.id), (false, false, Phase.rest, pausedCount, 'L01'));
+      expect(host.saved!['swaps'], {'9': 'L01'});
+      wait(time, beforeCount - 2);
+      expect((s.phase, s.current!.id), (Phase.exercise, 'L01'));
+    });
+  });
+
   test('leaving the app holds the workout until "Continue", even after the app was closed', () {
     final host = Host();
     run((time, s, h, voice) {

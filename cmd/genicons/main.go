@@ -94,6 +94,7 @@ func main() {
 	write(1024, filepath.Join("apps", "ios", "Morning30", "Assets.xcassets", "AppIcon.appiconset", "icon-1024.png"))
 	for dir, s := range map[string]int{"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192} {
 		write(s, filepath.Join("apps", "android", "app", "src", "main", "res", "mipmap-"+dir, "ic_launcher.png"))
+		write(s, filepath.Join("apps", "flutter", "android", "app", "src", "main", "res", "mipmap-"+dir, "ic_launcher.png"))
 	}
 	writeAndroidForeground()
 	println("wrote icons")

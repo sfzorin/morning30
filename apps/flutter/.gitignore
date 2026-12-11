@@ -52,3 +52,4 @@ app.*.map.json
 # the tests compare against. Regenerate instead of committing ~46 MB of copies.
 /assets/content/
 /test/fixtures/
+/ios/Flutter/Signing.xcconfig

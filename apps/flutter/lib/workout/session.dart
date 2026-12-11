@@ -187,6 +187,11 @@ class WorkoutSession extends ChangeNotifier {
   /// What the rest or "get ready" screen leads into, shown on it.
   PlayerItem? get upNext => restVisible && nextIndex < items.length ? items[nextIndex] : null;
 
+  /// The exercise shown on the technique card: the upcoming one during a
+  /// rest or get-ready countdown, otherwise the current one on the stage.
+  PlayerItem? get infoItem =>
+      (phase == Phase.rest || phase == Phase.ready) ? (nextIndex < items.length ? items[nextIndex] : null) : current;
+
   /// How much of a timed side is left, 1 down to 0; null when the step has
   /// no clock running for it (repetitions, breaths, a rest).
   double? get timeLeft {
@@ -1037,7 +1042,8 @@ class WorkoutSession extends ChangeNotifier {
   /// Opens the technique card. Reading is not part of the workout: the clock
   /// stops until the card is closed.
   void openInfo() {
-    if (resumeNeeded || finished || current == null) return;
+    final it = infoItem;
+    if (resumeNeeded || finished || it == null) return;
     _infoWasPaused = _paused;
     _freezeClock();
     if (finished) {
@@ -1051,8 +1057,9 @@ class WorkoutSession extends ChangeNotifier {
     _shutUp();
     _checkpoint();
     infoOpen = true;
+    if (phase == Phase.rest || phase == Phase.ready) frameIndex = 0;
     // Opening the card asks to see the movement, so it always plays.
-    _playFrames(current!, inInfo: true);
+    _playFrames(it, inInfo: true);
     _changed();
   }
 
@@ -1072,16 +1079,35 @@ class WorkoutSession extends ChangeNotifier {
     _changed();
   }
 
-  /// Puts the gentler exercise in place of the current one and starts it.
+  /// Puts the gentler exercise in place of the current (or upcoming) one.
   void replace() {
-    final it = current;
+    final inRest = phase == Phase.rest || phase == Phase.ready;
+    final target = inRest ? nextIndex : index;
+    final it = target < items.length ? items[target] : null;
     if (resumeNeeded || finished || it == null || it.replacement == null) return;
-    swaps[index] = it.replacement!.id;
-    items[index] = it.replacement!;
+    swaps[target] = it.replacement!.id;
+    items[target] = it.replacement!;
     infoOpen = false;
-    _paused = false;
+    _stopFrames();
+    frameIndex = 0;
     _shutUp();
-    _startItem(index);
+    if (inRest) {
+      _paused = _infoWasPaused;
+      if (!_paused) {
+        _restorePhase();
+      } else {
+        final up = items[target];
+        restNext = '${_t('next')}: ${up.name} · ${_valueDisplay(up, up.perSide)}';
+        restName = up.name;
+        restDose = _valueDisplay(up, up.perSide);
+        _checkpoint();
+      }
+      frozen = _paused;
+    } else {
+      _paused = false;
+      frozen = false;
+      _startItem(index);
+    }
     _changed();
   }
 

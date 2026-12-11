@@ -16,13 +16,13 @@ Shared with the site:
   (workouts shorter than a minute are skipped), which writes it to Apple Health
   or Health Connect. The apps only write workouts and never read health data.
 
-## The phone app (`apps/flutter`) — in progress
+## The phone app (`apps/flutter`)
 
-The apps below open the site, so they need the network and the browser to
-start. `apps/flutter` is their replacement: one Flutter app that keeps the
-programs, exercises, pictures and the user's progress on the phone and runs a
-workout with no network. It is built screen by screen to look exactly like
-the site; until it covers everything, the apps below stay in the stores.
+`apps/flutter` is the offline phone app for Android and iOS (`com.morning30.app`,
+`version: 1.1.0+4`): it keeps the programs, exercises, pictures and the user's
+progress on the phone, runs workouts with no network, syncs optional accounts
+via `/api/app/*`, and carries over sign-in and reminders from the earlier web
+wrapper builds (`apps/android` and `apps/ios`).
 
 Its content is not written by hand: `./dev.sh app-content` exports it from
 the server's Go code (`cmd/appcontent`), and the app's tests compare the
