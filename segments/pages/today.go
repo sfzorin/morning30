@@ -125,7 +125,7 @@ func todayListView(sess auth.Session, l i18n.Lang, st todayState) h.Node {
 
 			var thumb h.Node
 			if src := firstFrame(app.ExerciseFrames(cat, it.ID, fig)); src != "" {
-				thumb = h.Img(h.Class("lib-thumb"), h.Attr("loading", "lazy"), h.Src(src), h.Attr("alt", ""))
+				thumb = h.Img(h.Class("lib-thumb"), h.Attr("width", "48"), h.Attr("height", "48"), h.Attr("loading", "lazy"), h.Attr("decoding", "async"), h.Src(src), h.Attr("alt", ""))
 			} else {
 				thumb = h.Span(h.Class("lib-thumb"))
 			}
@@ -244,7 +244,7 @@ func todayReplaceView(sess auth.Session, l i18n.Lang, st todayState) h.Node {
 		for _, e := range g.List {
 			var thumb h.Node
 			if src := firstFrame(app.ExerciseFrames(cat, e.ID, fig)); src != "" {
-				thumb = h.Img(h.Class("lib-thumb"), h.Attr("loading", "lazy"), h.Src(src), h.Attr("alt", ""))
+				thumb = h.Img(h.Class("lib-thumb"), h.Attr("width", "44"), h.Attr("height", "44"), h.Attr("loading", "lazy"), h.Attr("decoding", "async"), h.Src(src), h.Attr("alt", ""))
 			} else {
 				thumb = h.Span(h.Class("lib-thumb"))
 			}
