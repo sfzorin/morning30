@@ -1425,3 +1425,46 @@ test('separate timed sides restart the demonstration when the side changes', () 
   p.advance(1);
   assert.equal(demoPosition(p), '50% 50%');
 });
+
+test('tapping picture or title during get-ready and rest opens upcoming exercise card and pauses countdown', () => {
+  const first = item({ id: 'first', name: 'First Exercise', rest: 10 });
+  const second = item({
+    id: 'second', name: 'Upcoming Plank', unit: 'seconds', value: 30, animation: demo('movement'),
+    repl: { id: 'easier', name: 'Knee Plank', unit: 'seconds', value: 20, scale: false, perSide: false, svg: '/poses/knee' },
+  });
+  const p = player([first, second]);
+
+  // 1. Tapping picture during initial 3-2-1 get-ready opens card for first exercise and pauses countdown
+  p.advance(1);
+  assert.equal(String(p.get('.rest-count').textContent), '2');
+  p.get('.rest-visual').click();
+  assert.ok(!hidden(p.get('.info-overlay')));
+  assert.equal(p.get('.info-name').textContent, 'First Exercise');
+  p.advance(25);
+  assert.equal(p.persistence.data.checkpoint.state.remainingMs, 2000);
+  p.get('.info-close').click();
+  assert.ok(hidden(p.get('.info-overlay')));
+  p.advance(2);
+  assert.equal(p.get('.ex-name').textContent, 'First Exercise');
+
+  // 2. Finish first exercise -> enter 10s rest before second exercise
+  p.get('.ctl-done').click();
+  p.advance(3);
+  assert.equal(String(p.get('.rest-count').textContent), '7');
+  assert.equal(p.get('.rest-name').textContent, 'Upcoming Plank');
+
+  // Tapping picture during rest opens card for UPCOMING exercise (not first), animates it, and pauses rest
+  p.get('.rest-visual').click();
+  assert.ok(!hidden(p.get('.info-overlay')));
+  assert.equal(p.get('.info-name').textContent, 'Upcoming Plank');
+  assert.ok(!hidden(p.get('.info-replace')));
+  p.advance(20);
+  assert.equal(p.persistence.data.checkpoint.state.remainingMs, 7000);
+
+  // Replacing from the card during rest updates the rest preview and resumes countdown into the replacement
+  p.get('.info-replace').click();
+  assert.ok(hidden(p.get('.info-overlay')));
+  assert.equal(p.get('.rest-name').textContent, 'Knee Plank');
+  p.advance(7);
+  assert.equal(p.get('.ex-name').textContent, 'Knee Plank');
+});

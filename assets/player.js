@@ -156,6 +156,7 @@
     restBack: $(".rest-back"),
     restTitle: $(".rest-title"),
     restName: $(".rest-name"),
+    restVisual: $(".rest-visual"),
     restImg: $(".rest-img"),
     dial: $(".ex-dial"),
     ring: $(".ex-ring"),
@@ -360,7 +361,8 @@
         var preload = new Image();
         preload.onerror = function () {
           failedAnimations[src] = true;
-          if (!disposed && items[i] === it) {
+          var active = (state.phase === "rest" || state.phase === "ready") ? items[state.nextIndex] : items[i];
+          if (!disposed && active === it) {
             showFrames(it);
             if (vis(el.infoOverlay)) playFrames(it, true);
           }
@@ -1205,9 +1207,13 @@
       list.appendChild(li);
     }
   }
+  function infoIndex() {
+    return (state.phase === "rest" || state.phase === "ready") ? state.nextIndex : i;
+  }
   function openInfo() {
     if (resumeNeeded || finished) return;
-    var it = items[i];
+    var inRest = state.phase === "rest" || state.phase === "ready";
+    var it = items[infoIndex()];
     if (!it) return;
     infoWasPaused = paused;
     if (el.voiceStatus) el.voiceStatus.classList.add("hidden");
@@ -1216,7 +1222,8 @@
     paused = true;
     clearNarr(); clearReaction(); stopFrames(); shutUp();
     checkpoint();
-    paintFrame(it, frameIdx);
+    if (inRest) showFrames(it);
+    else paintFrame(it, frameIdx);
     el.infoName.textContent = it.name;
     el.infoDesc.textContent = it.desc || "";
     fillList(el.infoHow, it.howTo);
@@ -1258,18 +1265,23 @@
   }
   function doReplace() {
     if (resumeNeeded || finished) return;
-    var it = items[i];
+    var inRest = state.phase === "rest" || state.phase === "ready";
+    var idx = infoIndex();
+    var it = items[idx];
     if (!it || !it.repl) return;
-    state.swaps[i] = it.repl.id;
-    items[i] = replacementItem(it);
+    state.swaps[idx] = it.repl.id;
+    items[idx] = replacementItem(it);
     el.infoOverlay.classList.add("hidden");
     if (el.voiceStatus) el.voiceStatus.classList.toggle("hidden", !el.voiceStatus.textContent);
     paused = false;
     shutUp();
-    startItem(i);
+    if (inRest) restorePhase();
+    else startItem(idx);
   }
   if (el.visual || el.svg) (el.visual || el.svg).addEventListener("click", openInfo);
   if (el.name) el.name.addEventListener("click", openInfo);
+  if (el.restVisual || el.restImg) (el.restVisual || el.restImg).addEventListener("click", openInfo);
+  if (el.restName) el.restName.addEventListener("click", openInfo);
   if (el.infoClose) el.infoClose.addEventListener("click", closeInfo);
   if (el.infoReplace) el.infoReplace.addEventListener("click", doReplace);
 

@@ -354,8 +354,8 @@ func (w workoutPage) view() (string, h.Node) {
 		),
 		h.Div(
 			h.Class("rest-overlay hidden"),
-			h.Div(h.Class("rest-visual"), h.Img(h.Class("rest-img"), h.Attr("alt", ""))),
-			h.Div(h.Class("rest-name")),
+			h.Button(h.Class("rest-visual"), h.Type("button"), h.AriaLabel(i18n.T(l, "info.how")), h.Img(h.Class("rest-img"), h.Attr("alt", ""))),
+			h.Button(h.Class("rest-name"), h.Type("button")),
 			h.Div(h.Class("rest-next")),
 			h.Div(
 				h.Class("rest-mid"),
