@@ -144,20 +144,6 @@
 
   var app = load();
   if (!app) return;
-  if (app.platform === "android" && !window.__m30AndroidLinks) {
-    window.__m30AndroidLinks = true;
-    // On route links Doors pushes the URL before its server hook has updated the
-    // screen. If the connection was suspended, the URL can already match while
-    // the old screen is still visible, so tapping again does nothing. In the
-    // Android app let Chrome load the link and own the corresponding Back entry.
-    window.addEventListener("click", function (event) {
-      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      var link = event.target.closest && event.target.closest("a[data-d0c][href^='/']");
-      if (link && link.origin === location.origin && !link.target && !link.hasAttribute("download")) {
-        event.stopImmediatePropagation();
-      }
-    }, true);
-  }
   listenForWorkouts(app);
   var row = document.querySelector("[data-app-reminder]");
   if (!row) return;

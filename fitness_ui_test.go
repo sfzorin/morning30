@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/doors-dev/doors"
 	"morning30/internal/app"
 	"morning30/internal/db"
 	"morning30/internal/fitness"
 	"morning30/internal/i18n"
+	"morning30/segments/pages"
 )
 
 func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
@@ -27,10 +27,8 @@ func TestSettingsAlwaysOffersFitnessTestAlongsideLatestResult(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := doors.NewApp(func(_ context.Context, _ doors.Request) App {
-		return App{auth: doors.NewSource(app.SessionFromUser(guest))}
-	})
-	t.Cleanup(func() { handler.Drain(nil) })
+	sess := app.SessionFromUser(guest)
+	handler := pages.NewHandler(pages.Config{DB: database, Session: &sess})
 	render := func(url string) string {
 		t.Helper()
 		w := httptest.NewRecorder()
@@ -144,10 +142,8 @@ func TestHomeOffersTheTestAfterTheThirtiethDay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := doors.NewApp(func(_ context.Context, _ doors.Request) App {
-		return App{auth: doors.NewSource(app.SessionFromUser(guest))}
-	})
-	t.Cleanup(func() { handler.Drain(nil) })
+	sess := app.SessionFromUser(guest)
+	handler := pages.NewHandler(pages.Config{DB: database, Session: &sess})
 	home := func() string {
 		t.Helper()
 		w := httptest.NewRecorder()
@@ -197,10 +193,8 @@ func TestWeightHistoryOpensUnderTheWeightRow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := doors.NewApp(func(_ context.Context, _ doors.Request) App {
-		return App{auth: doors.NewSource(app.SessionFromUser(guest))}
-	})
-	t.Cleanup(func() { handler.Drain(nil) })
+	sess := app.SessionFromUser(guest)
+	handler := pages.NewHandler(pages.Config{DB: database, Session: &sess})
 	ctx := context.Background()
 	profile := fitness.Profile{BirthYear: time.Now().Year() - 40, Sex: "m", Height: 180, Weight: 90}
 	if err := app.SaveFitnessProfile(guest.ID, profile); err != nil {

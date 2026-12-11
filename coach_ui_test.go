@@ -1,18 +1,17 @@
 package main
 
 import (
-	"context"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/doors-dev/doors"
 	"morning30/internal/app"
 	"morning30/internal/coach"
 	"morning30/internal/db"
 	"morning30/internal/i18n"
+	"morning30/segments/pages"
 )
 
 func TestCoachShowsHowToOpenChat(t *testing.T) {
@@ -29,10 +28,7 @@ func TestCoachShowsHowToOpenChat(t *testing.T) {
 		t.Fatal(err)
 	}
 	sess := app.SessionFromUser(guest)
-	handler := doors.NewApp(func(_ context.Context, _ doors.Request) App {
-		return App{auth: doors.NewSource(sess)}
-	})
-	t.Cleanup(func() { handler.Drain(nil) })
+	handler := pages.NewHandler(pages.Config{DB: database, Session: &sess})
 	t.Setenv("AI_API_KEY", "local-test")
 
 	check := func(want string) {
@@ -95,10 +91,7 @@ func TestCoachAsksForSharingPermissionOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	sess := app.SessionFromUser(guest)
-	handler := doors.NewApp(func(_ context.Context, _ doors.Request) App {
-		return App{auth: doors.NewSource(sess)}
-	})
-	t.Cleanup(func() { handler.Drain(nil) })
+	handler := pages.NewHandler(pages.Config{DB: database, Session: &sess})
 	t.Setenv("AI_API_KEY", "local-test")
 
 	asks := func() bool {

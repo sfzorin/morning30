@@ -1,33 +1,27 @@
 // Package assets manages embedded static files for the application.
 // Files are embedded at compile time using Go's embed directive,
-// then served via Doors middleware or used as managed resources.
+// then served with content-hashed immutable URLs or under /static/.
 package assets
 
 import (
-	"bytes"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"io/fs"
+	"net/http"
 )
 
-// Style is the embedded CSS content served as a Doors managed resource.
+// Style is the embedded CSS content.
 //
 //go:embed style.css
 var Style []byte
 
-// EditorView remembers the chosen day even before the editor is hydrated.
+// UI is the progressive-enhancement client script for swaps, autosave, and modals.
 //
-//go:embed editor-view.js
-var editorView []byte
+//go:embed ui.js
+var UI []byte
 
-// EarlyControls runs while the document is parsed, before Doors attaches event handlers.
-//
-//go:embed early-controls.js
-var earlyControls []byte
-
-// Install the editor listener before the general early-click listener, in a single request.
-var EarlyControls = bytes.Join([][]byte{editorView, earlyControls}, []byte("\n"))
-
-// Player is the client-side workout engine, served as a managed inline script.
+// Player is the client-side workout engine, served as an inline script.
 //
 //go:embed player.js
 var Player []byte
@@ -65,8 +59,13 @@ func WorkoutHome() []byte {
 //go:embed exupload.js
 var ExUpload []byte
 
+// CoachScroll keeps the AI coach conversation scrolled to its newest message.
+//
+//go:embed coach.js
+var CoachScroll []byte
+
 // static holds the static/ directory tree (icons, manifest, sw, exercise SVGs),
-// embedded recursively and exposed via Static() for the UseFS middleware.
+// embedded recursively and exposed via Static().
 //
 //go:embed static
 var static embed.FS
@@ -80,7 +79,43 @@ func Static() fs.FS {
 	return sub
 }
 
-// CoachScroll keeps the AI coach conversation scrolled to its newest message.
-//
-//go:embed coach.js
-var CoachScroll []byte
+var (
+	stylePath = hashedAssetPath("main", "css", Style)
+	uiPath    = hashedAssetPath("ui", "js", UI)
+)
+
+func hashedAssetPath(name, ext string, content []byte) string {
+	sum := sha256.Sum256(content)
+	return "/static/_/" + name + "." + hex.EncodeToString(sum[:6]) + "." + ext
+}
+
+// StylePath returns the content-hashed URL for style.css.
+func StylePath() string { return stylePath }
+
+// UIPath returns the content-hashed URL for ui.js.
+func UIPath() string { return uiPath }
+
+// StaticHandler returns an http.Handler serving /static/... including
+// content-hashed CSS/JS bundles and embedded PWA icons/manifest/service worker.
+func StaticHandler() http.Handler {
+	fileServer := http.StripPrefix("/static/", http.FileServer(http.FS(Static())))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case stylePath:
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			_, _ = w.Write(Style)
+			return
+		case uiPath:
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			_, _ = w.Write(UI)
+			return
+		case "/static/sw.js":
+			w.Header().Set("Cache-Control", "no-cache")
+		default:
+			w.Header().Set("Cache-Control", "public, max-age=86400")
+		}
+		fileServer.ServeHTTP(w, r)
+	})
+}

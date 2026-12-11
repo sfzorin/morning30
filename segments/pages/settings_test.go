@@ -1,14 +1,11 @@
 package pages
 
 import (
-	"context"
 	"errors"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 
-	"github.com/doors-dev/doors"
 	"morning30/internal/app"
 	"morning30/internal/auth"
 	"morning30/internal/content"
@@ -93,22 +90,7 @@ func TestEditorCopiesInheritedPhaseBeforeChangingSelectedDay(t *testing.T) {
 	}
 }
 
-// changeRequest is a minimal change event from one settings control.
-type changeRequest struct {
-	doors.RequestEvent[doors.ChangeEvent]
-	ev doors.ChangeEvent
-}
-
-func (r changeRequest) Event() doors.ChangeEvent { return r.ev }
-
-func number(v int) changeRequest {
-	f := float64(v)
-	return changeRequest{ev: doors.ChangeEvent{Value: strconv.Itoa(v), Number: &f}}
-}
-
-func text(v string) changeRequest { return changeRequest{ev: doors.ChangeEvent{Value: v}} }
-
-func settingsTestPage(t *testing.T) (*db.DB, settingsPage, doors.Source[auth.Session]) {
+func settingsTestUser(t *testing.T) (*db.DB, auth.Session) {
 	t.Helper()
 	database, err := db.Open(filepath.Join(t.TempDir(), "settings.db"))
 	if err != nil {
@@ -121,29 +103,31 @@ func settingsTestPage(t *testing.T) (*db.DB, settingsPage, doors.Source[auth.Ses
 	if err != nil {
 		t.Fatal(err)
 	}
-	sess := auth.Session{UserID: u.ID, Name: u.Name, Lang: u.Lang, Rest: u.Rest, VoiceMode: u.VoiceMode, Voice: u.Voice}
-	source := doors.NewSource(sess)
-	return database, settingsPage{sess: sess, auth: source}, source
+	sess := auth.Session{Authorized: true, UserID: u.ID, Name: u.Name, Lang: u.Lang, Rest: u.Rest, VoiceMode: u.VoiceMode, Voice: u.Voice}
+	return database, sess
 }
 
-// Rest, voice and account name are saved when their controls change.
 func TestSettingsAutosaveRestVoiceAndName(t *testing.T) {
-	database, page, session := settingsTestPage(t)
-	status := doors.NewSource("")
-	ctx := context.Background()
+	database, sess := settingsTestUser(t)
 	for _, rests := range []content.Rests{{Warmup: 0, Main: 5, Cooldown: 10}, {Warmup: 30, Main: 35, Cooldown: 0}, {Warmup: -5, Main: 95, Cooldown: 80}} {
-		page.saveRest("warmup", doors.NewSource(0), status)(ctx, number(rests.Warmup))
-		page.saveRest("main", doors.NewSource(0), status)(ctx, number(rests.Main))
-		page.saveRest("cooldown", doors.NewSource(0), status)(ctx, number(rests.Cooldown))
+		if status := saveRestForUser(&sess, "warmup", rests.Warmup); status != "" {
+			t.Fatalf("warmup status: %s", status)
+		}
+		if status := saveRestForUser(&sess, "main", rests.Main); status != "" {
+			t.Fatalf("main status: %s", status)
+		}
+		if status := saveRestForUser(&sess, "cooldown", rests.Cooldown); status != "" {
+			t.Fatalf("cooldown status: %s", status)
+		}
 		want := rests.Normalize()
-		warmup, main, cooldown := database.Rests(page.sess.UserID)
+		warmup, main, cooldown := database.Rests(sess.UserID)
 		if (content.Rests{Warmup: warmup, Main: main, Cooldown: cooldown}) != want {
 			t.Fatalf("saved rests = %d/%d/%d, want %+v", warmup, main, cooldown, want)
 		}
-		if status.Get() != "" || session.Get().Rest != want.Main {
-			t.Fatalf("status %q session %+v", status.Get(), session.Get())
+		if sess.Rest != want.Main {
+			t.Fatalf("session rest = %d, want %d", sess.Rest, want.Main)
 		}
-		workout := app.UserWorkout(page.sess.UserID, 1)
+		workout := app.UserWorkout(sess.UserID, 1)
 		for i, item := range workout.Items {
 			pause := 0
 			if i+1 < len(workout.Items) {
@@ -161,95 +145,68 @@ func TestSettingsAutosaveRestVoiceAndName(t *testing.T) {
 			}
 		}
 	}
-	page.saveSetting("voice", status)(ctx, text("min"))
-	page.saveSetting("name", status)(ctx, text("  Updated  "))
-	if s := session.Get(); s.Name != "Updated" || s.VoiceMode != "min" || !s.Voice || status.Get() != "" {
-		t.Fatalf("session %+v status %q", s, status.Get())
+	st1 := saveSettingForUser(&sess, "voice", "min")
+	st2 := saveSettingForUser(&sess, "name", "  Updated  ")
+	if sess.Name != "Updated" || sess.VoiceMode != "min" || !sess.Voice || st1 != "" || st2 != "" {
+		t.Fatalf("session %+v statuses %q/%q", sess, st1, st2)
 	}
 }
 
 func TestSettingsSaveFailureDoesNotChangeSession(t *testing.T) {
-	database, page, session := settingsTestPage(t)
-	before := session.Get()
+	database, sess := settingsTestUser(t)
+	before := sess
 	if err := database.Close(); err != nil {
 		t.Fatal(err)
 	}
-	status := doors.NewSource("")
-	page.saveSetting("name", status)(context.Background(), text("Changed"))
-	page.saveRest("main", doors.NewSource(0), status)(context.Background(), number(35))
-	if status.Get() != "settings.save_failed" {
-		t.Fatalf("failed save showed %q", status.Get())
+	st1 := saveSettingForUser(&sess, "name", "Changed")
+	st2 := saveRestForUser(&sess, "main", 35)
+	if st1 != "settings.save_failed" || st2 != "settings.save_failed" {
+		t.Fatalf("failed save showed %q / %q", st1, st2)
 	}
-	if session.Get() != before {
-		t.Fatal("failed save changed the reactive session")
+	if sess != before {
+		t.Fatal("failed save changed the session")
 	}
-}
-
-type importedProgramForm struct {
-	doors.ParsedForm
-	raw string
-}
-
-func (f importedProgramForm) FormValue(key string) string {
-	if key == "progjson" {
-		return f.raw
-	}
-	return ""
-}
-
-type importProgramRequest struct {
-	doors.RequestRawForm
-	raw      string
-	parseErr error
-	reloaded bool
-}
-
-func (r *importProgramRequest) ParseForm(int) (doors.ParsedForm, error) {
-	return importedProgramForm{raw: r.raw}, r.parseErr
-}
-
-func (r *importProgramRequest) After(doors.Actions) error {
-	r.reloaded = true
-	return nil
 }
 
 func TestInvalidProgramImportShowsErrorAndPreservesSavedProgramAndProgress(t *testing.T) {
-	database, page, _ := settingsTestPage(t)
-	if err := app.SetUserProgram(page.sess.UserID, content.ResolveDemo().Marshal()); err != nil {
+	database, sess := settingsTestUser(t)
+	if err := app.SetUserProgram(sess.UserID, content.ResolveDemo().Marshal()); err != nil {
 		t.Fatal(err)
 	}
-	if err := database.AdvancePosition(page.sess.UserID); err != nil {
+	if err := database.AdvancePosition(sess.UserID); err != nil {
 		t.Fatal(err)
 	}
-	if err := database.RecordActivity(page.sess.UserID, "2026-10-28"); err != nil {
+	if err := database.RecordActivity(sess.UserID, "2026-10-28"); err != nil {
 		t.Fatal(err)
 	}
-	before, err := database.GetProgramJSON(page.sess.UserID)
+	before, err := database.GetProgramJSON(sess.UserID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, invalid := range []importProgramRequest{
+	for _, invalid := range []struct {
+		raw      string
+		parseErr error
+	}{
 		{raw: "{"},
 		{raw: "   "},
 		{parseErr: errors.New("form too large")},
 		{raw: `{"days":[{"items":[{"id":"P01","unit":"reps","value":6,"round":1},{"id":"P01","unit":"reps","value":8,"round":2}]}]}`},
 	} {
-		status := doors.NewSource("")
-		page.importProgram(status)(context.Background(), &invalid)
-		if status.Get() != "settings.import_failed" || invalid.reloaded {
-			t.Fatalf("invalid import did not retain the form with an error: %q, reload=%v", status.Get(), invalid.reloaded)
+		errKey, ok := importProgramRaw(sess.UserID, invalid.raw, invalid.parseErr)
+		if errKey != "settings.import_failed" || ok {
+			t.Fatalf("invalid import did not retain the form with an error: %q, ok=%v", errKey, ok)
 		}
-		after, err := database.GetProgramJSON(page.sess.UserID)
+		after, err := database.GetProgramJSON(sess.UserID)
 		if err != nil || after != before {
 			t.Fatalf("invalid import overwrote the saved program: %v", err)
 		}
-		if active, err := database.ActiveProgram(page.sess.UserID); err != nil || active != "custom" {
+		if active, err := database.ActiveProgram(sess.UserID); err != nil || active != "custom" {
 			t.Fatalf("invalid import changed active program: %q %v", active, err)
 		}
-		if position, err := database.Position(page.sess.UserID); err != nil || position != 1 {
+		if position, err := database.Position(sess.UserID); err != nil || position != 1 {
 			t.Fatalf("invalid import changed position: %d %v", position, err)
 		}
-		if streak, err := database.Streak(page.sess.UserID, "2026-10-28"); err != nil || streak != 1 {
+		if streak, err := database.Streak(sess.UserID, "2026-10-28"); err != nil || streak != 1 {
 			t.Fatalf("invalid import changed streak: %d %v", streak, err)
 		}
 	}

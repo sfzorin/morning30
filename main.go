@@ -1,5 +1,5 @@
 // Command morning is a mobile-first PWA for a 30-day morning-exercise program,
-// built on the doors framework. See internal/* for content, i18n, db and auth.
+// served by a stateless Go HTTP server. See internal/* for content, i18n, db and auth.
 package main
 
 import (
@@ -9,8 +9,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"sync"
-	"time"
 
 	"morning30/assets"
 	"morning30/internal/app"
@@ -19,12 +17,9 @@ import (
 	"morning30/internal/auth"
 	"morning30/internal/db"
 	"morning30/internal/googlelogin"
-	"morning30/internal/i18n"
 	"morning30/internal/landing"
 	"morning30/path"
-
-	"github.com/doors-dev/doors"
-	"github.com/doors-dev/gox"
+	"morning30/segments/pages"
 )
 
 // bodyCore is the shared figure-math ES module: joints()/constraints (used by the 3D
@@ -76,38 +71,16 @@ func main() {
 	if appleErr != nil {
 		log.Print("Sign in with Apple disabled: invalid provider configuration")
 	}
-	a := doors.NewApp(func(ctx context.Context, r doors.Request) gox.Comp {
-		// Bootstrap the shared reactive session once per browser session.
-		src := doors.SessionStore(ctx).Init(auth.StoreKey{}, func() any {
-			lang := string(i18n.FromAcceptLanguage(r.RequestHeader().Get("Accept-Language")))
 
-			s := auth.Session{Lang: lang, Rest: 20}
-			// Existing (real or guest) session via cookie.
-			if c, err := r.GetCookie("session"); err == nil {
-				if u, ok, _ := database.SessionUser(c.Value); ok {
-					s = app.SessionFromUser(u)
-				}
-			}
-			source := doors.NewSource(s)
-			rememberBrowserSession(ctx, source)
-			return source
-		}).(doors.Source[auth.Session])
-		ua := r.RequestHeader().Get("User-Agent")
-		return App{auth: src, googleSignIn: auth.GoogleConfigured() && googlelogin.SupportedBrowser(ua), appleSignIn: apple.Available(ua)}
-	},
-		// Safari on http://localhost needs a non-secure session cookie.
-		// Mobile networks and DPI often stall half-duplex streaming POST bodies
-		// and slow down the first background sync; avoid the 30 s instance kill
-		// (410 → location.reload) that resets workouts and trips old TWA builds.
-		doors.WithConf(doors.Conf{
-			ServerSessionCookieNoSecure:     true,
-			SolitaireDisableReportStreaming: true,
-			InstanceConnectTimeout:          5 * time.Minute,
-		}),
-	)
-
-	// Serve embedded static files (icons, manifest, service worker, illustrations).
-	a.Use(doors.UseFS("/static", assets.Static(), doors.CacheControlStatic))
+	web := pages.NewHandler(pages.Config{
+		DB: database,
+		GoogleSignIn: func(r *http.Request) bool {
+			return auth.GoogleConfigured() && googlelogin.SupportedBrowser(r.Header.Get("User-Agent"))
+		},
+		AppleSignIn: func(r *http.Request) bool {
+			return apple.Available(r.Header.Get("User-Agent"))
+		},
+	})
 
 	// /body — standalone interactive 3D mannequin editor (separate from the workout app).
 	mux := http.NewServeMux()
@@ -143,10 +116,10 @@ func main() {
 
 	// Public "… in 30 days" course pages (plain HTML, no session).
 	landing.Register(mux)
-	googlelogin.Register(mux, database, endLoginSessions)
+	googlelogin.Register(mux, database, nil)
 	revokeCtx, stopRevocations := context.WithCancel(context.Background())
 	defer stopRevocations()
-	apple.Register(revokeCtx, mux, database, endLoginSessions)
+	apple.Register(revokeCtx, mux, database, nil)
 
 	// Browsers and crawlers ask for /favicon.ico on their own: answer with the sun.
 	mux.HandleFunc("/favicon.ico", func(w http.ResponseWriter, r *http.Request) {
@@ -183,10 +156,7 @@ func main() {
 	mux.HandleFunc("/api/fitness/test", app.FitnessTestHTTP)
 	appapi.Register(mux, database)
 
-	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Add("Vary", "User-Agent")
-		a.ServeHTTP(w, r)
-	}))
+	mux.Handle("/", web)
 
 	addr := ":8080"
 	if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
@@ -195,38 +165,5 @@ func main() {
 	log.Printf("morning30 listening on %s", addr)
 	if err := http.ListenAndServe(addr, mux); err != nil {
 		log.Fatal(err)
-	}
-}
-
-// Open Doors sessions cache their user independently of the database cookie.
-// Close old tabs when OAuth changes identity, including any tabs still acting
-// as a guest whose account was just upgraded.
-var browserSessions sync.Map
-
-type browserSession struct {
-	ctx  context.Context
-	auth doors.Source[auth.Session]
-}
-
-func rememberBrowserSession(ctx context.Context, src doors.Source[auth.Session]) {
-	id := doors.SessionId(ctx)
-	sessionCtx := doors.SessionContext(ctx)
-	browserSessions.Store(id, browserSession{sessionCtx, src})
-	context.AfterFunc(sessionCtx, func() { browserSessions.Delete(id) })
-}
-
-func endLoginSessions(current string, upgradedGuest int64) {
-	if value, ok := browserSessions.Load(current); ok {
-		doors.SessionEnd(value.(browserSession).ctx)
-	}
-	if upgradedGuest != 0 {
-		browserSessions.Range(func(_, value any) bool {
-			browser := value.(browserSession)
-			user := browser.auth.Get()
-			if user.IsGuest && user.UserID == upgradedGuest {
-				doors.SessionEnd(browser.ctx)
-			}
-			return true
-		})
 	}
 }

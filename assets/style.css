@@ -1468,3 +1468,11 @@ main:has(> .coach-fab) { padding-bottom: 96px; }
 .program-editor[data-view-pending] .editor-draft { opacity: .65; }
 .program-editor[data-view-pending] :is(.editor-tools, .editor-add, .editor-files) { visibility: hidden; }
 .program-editor[data-view-pending] .editor-save button { opacity: .45; cursor: progress; }
+
+a.chip, a.toggle, a.seg, a.figure-choice, a.prog-main, a.lib-open, a.add-btn, a.icon-mini, a.star, .item-menu > a, .stepper > a { text-decoration: none; }
+a.seg { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+a.add-btn, a.icon-mini, a.star, .stepper > a { display: inline-flex; align-items: center; justify-content: center; }
+.stepper > a { width: 40px; height: 40px; border-radius: 50%; background: var(--card2); color: var(--accent); font-size: 22px; font-weight: 700; }
+.item-menu > a { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); color: var(--fg); font-size: 15px; padding: 11px 12px; }
+.item-menu > a:last-child { border-bottom: 0; }
+button.guest-link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }

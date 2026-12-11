@@ -1,17 +1,16 @@
 package main
 
 import (
-	"context"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/doors-dev/doors"
 	"morning30/internal/app"
 	"morning30/internal/auth"
 	"morning30/internal/db"
+	"morning30/segments/pages"
 )
 
 func TestGoogleEntryPoints(t *testing.T) {
@@ -37,12 +36,13 @@ func TestGoogleEntryPoints(t *testing.T) {
 
 	render := func(path string, sess auth.Session, enabled bool) string {
 		t.Helper()
-		handler := doors.NewApp(func(_ context.Context, _ doors.Request) App {
-			return App{auth: doors.NewSource(sess), googleSignIn: enabled}
+		handler := pages.NewHandler(pages.Config{
+			DB:           database,
+			Session:      &sess,
+			GoogleSignIn: func(*http.Request) bool { return enabled },
 		})
 		recorder := httptest.NewRecorder()
 		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
-		handler.Drain(nil)
 		if recorder.Code != http.StatusOK {
 			t.Fatalf("GET %s returned %d", path, recorder.Code)
 		}

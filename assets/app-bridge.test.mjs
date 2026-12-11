@@ -91,19 +91,4 @@ test('Android export is offered only on the finished workout and never consumes 
   documentHandlers.get('m30:workout')({ detail });
   assert.match(exportLink.href, /^intent:\/\/health\?start=1000&end=61000&kind=stretch&title=Mobility#/);
   assert.equal(location.href, 'https://morning.test/');
-
-  const route = { origin: location.origin, target: '', hasAttribute: () => false };
-  let hookStopped = false, browserDefaultPrevented = false;
-  const click = {
-    button: 0,
-    target: { closest: selector => selector.includes('data-d0c') ? route : null },
-    preventDefault() { browserDefaultPrevented = true; },
-    stopImmediatePropagation() { hookStopped = true; },
-  };
-  for (const handler of windowClicks) handler(click);
-  assert.equal(hookStopped, true);
-  assert.equal(browserDefaultPrevented, false);
-  hookStopped = false;
-  for (const handler of windowClicks) handler({ ...click, ctrlKey: true });
-  assert.equal(hookStopped, false);
 });
