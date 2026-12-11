@@ -187,11 +187,20 @@ func TestPrivacyAndAssetLinks(t *testing.T) {
 			t.Errorf("privacy %s: %d, missing %q", lang, rec.Code, want)
 		}
 	}
+	t.Setenv("ANDROID_CERT_SHA256", "")
+	empty := httptest.NewRecorder()
+	mux.ServeHTTP(empty, httptest.NewRequest("GET", "/.well-known/assetlinks.json", nil))
+	if empty.Body.String() != "[]" || empty.Header().Get("Cache-Control") != "no-cache" {
+		t.Errorf("empty assetlinks: body=%q cache=%q", empty.Body.String(), empty.Header().Get("Cache-Control"))
+	}
 	t.Setenv("ANDROID_CERT_SHA256", "AA:BB")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest("GET", "/.well-known/assetlinks.json", nil))
 	if !strings.Contains(rec.Body.String(), `"package_name":"com.morning30.app"`) || !strings.Contains(rec.Body.String(), "AA:BB") {
 		t.Errorf("assetlinks: %s", rec.Body.String())
+	}
+	if got := rec.Header().Get("Cache-Control"); got != "public, max-age=604800" {
+		t.Errorf("assetlinks Cache-Control = %q, want public, max-age=604800", got)
 	}
 }
 

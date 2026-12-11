@@ -196,11 +196,16 @@ func serveAssetLinks(w http.ResponseWriter, _ *http.Request) {
 			prints = append(prints, p)
 		}
 	}
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if len(prints) == 0 {
+		w.Header().Set("Cache-Control", "no-cache")
 		_, _ = w.Write([]byte("[]"))
 		return
 	}
+	// Google's Digital Asset Links service derives its verification maxAge from
+	// Cache-Control; without it, Android re-verifies after an hour and networks
+	// that drop or stall the check trigger TWA QualityEnforcer after ~30 s.
+	w.Header().Set("Cache-Control", "public, max-age=604800")
 	_ = json.NewEncoder(w).Encode([]map[string]any{{
 		"relation": []string{"delegate_permission/common.handle_all_urls"},
 		"target":   map[string]any{"namespace": "android_app", "package_name": pkg, "sha256_cert_fingerprints": prints},

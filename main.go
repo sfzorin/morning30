@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"time"
 
 	"morning30/assets"
 	"morning30/internal/app"
@@ -95,7 +96,14 @@ func main() {
 		return App{auth: src, googleSignIn: auth.GoogleConfigured() && googlelogin.SupportedBrowser(ua), appleSignIn: apple.Available(ua)}
 	},
 		// Safari on http://localhost needs a non-secure session cookie.
-		doors.WithConf(doors.Conf{ServerSessionCookieNoSecure: true}),
+		// Mobile networks and DPI often stall half-duplex streaming POST bodies
+		// and slow down the first background sync; avoid the 30 s instance kill
+		// (410 → location.reload) that resets workouts and trips old TWA builds.
+		doors.WithConf(doors.Conf{
+			ServerSessionCookieNoSecure:     true,
+			SolitaireDisableReportStreaming: true,
+			InstanceConnectTimeout:          5 * time.Minute,
+		}),
 	)
 
 	// Serve embedded static files (icons, manifest, service worker, illustrations).

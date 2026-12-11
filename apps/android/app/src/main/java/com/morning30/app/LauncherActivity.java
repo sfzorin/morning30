@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import androidx.browser.customtabs.CustomTabsCallback;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 import com.google.androidbrowserhelper.trusted.TwaLauncher;
@@ -48,6 +49,14 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
     protected TwaLauncher createTwaLauncher() {
         launcher = super.createTwaLauncher();
         return launcher;
+    }
+
+    @Override
+    protected CustomTabsCallback getCustomTabsCallback() {
+        // The library's default QualityEnforcer closes the browser window and throws
+        // an uncaught RuntimeException whenever Digital Asset Links verification times
+        // out (~30 s when Google APIs are blocked) or a page load hits a transient error.
+        return new CustomTabsCallback();
     }
 
     // The browser covers this screen as soon as it takes over, which pauses it:
