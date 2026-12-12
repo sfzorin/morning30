@@ -2,6 +2,8 @@
 
 Для карточки **iOS App** выберите категорию **Health & Fitness**. Bundle ID проекта — `com.morning30.app`, версия — `1.0`, сборка — `2`, минимальная версия системы — iOS/iPadOS 16. Если в App Store Connect уже есть сборка этой версии с тем же номером, следующей загрузке потребуется больший номер в `CURRENT_PROJECT_VERSION` проекта.
 
+Morning30 выпускает компания Dannie LT UAB. Зарегистрированное наименование — UAB DANNIE LT, код компании 305698163. По вопросам приложения и конфиденциальности пользователи могут написать на [info@dnn.cc](mailto:info@dnn.cc).
+
 ## Языки карточки
 
 Тексты готовы для 27 из 28 языков интерфейса morning30. Для английского выбрана локаль США, для испанского — Испания, для португальского — Бразилия. Упрощённый и традиционный китайский представлены отдельно. Персидский доступен в приложении. В списке языков карточки Apple отдельной локали для него нет. [Локали App Store](https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/) · [Коды локалей Apple](https://developer.apple.com/documentation/appstoreconnectapi/managing-metadata-in-your-app-by-using-locale-shortcodes)

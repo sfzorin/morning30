@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"morning30/internal/brand"
 	"morning30/internal/i18n"
 )
 
@@ -26,9 +27,9 @@ type privacySection struct {
 var privacyTexts = map[string]privacyText{
 	"en": {
 		Title:   "Privacy policy",
-		Updated: "Last updated: 7 December 2026",
+		Updated: "Last updated: 12 December 2026",
 		Sections: []privacySection{
-			{"Who we are", []string{"morning30.com is a free, open-source home workout app (website and apps for iPhone and Android). The code is public at github.com/sfzorin/morning30."}},
+			{"Who we are", []string{"morning30.com is a free, open-source home workout app (website and apps for iPhone and Android). The code is public at github.com/sfzorin/morning30.", "The app and website are operated by " + brand.LegalName + ", a Lithuanian company (company code " + brand.CompanyCode + "). Its registered address is " + brand.RegisteredAddress + ", Lithuania."}},
 			{"What we store", []string{
 				"If you register with a password, we store your email address, a one-way hash of your password, the name you enter and your chosen language.",
 				"If you choose Sign in with Google, Google gives us your account identifier, verified email address and profile name. We use these to identify your morning30 account and restore your workout history on other devices. Your workouts and health profile stay in morning30 during sign-in.",
@@ -47,14 +48,14 @@ var privacyTexts = map[string]privacyText{
 			{"How long we keep it", []string{"Until you delete your account. You can do that at any time in Settings → Delete account, on the website and in the apps. Deleting removes your account, profile and workout history from our database at once. If you signed in with Apple, we retain an encrypted token and a one-way identifier until Apple accepts its revocation, retrying if the service is unavailable."}},
 			{"Health information", []string{"Workouts, notes about how they went and your fitness answers are used only to run the app for you. This is a general fitness app, not a medical device. It does not diagnose or treat conditions. Consult a qualified healthcare professional about medical concerns or before starting exercise for a health condition."}},
 			{"Children", []string{"Programs for children are meant to be used with a parent. If you enter a child’s details or fitness results, we store them with the account used for the program, including guest accounts. Personalized chat is available with permission for general programs when the user’s own profile lists an age of 18 or older. In a children’s program a parent can request an exercise replacement. The AI service receives a preset goal and exercise options from the public catalog. The child’s profile, program, history and health information stay in morning30. Reducing repetitions or time uses no AI service. People can skip the age question and still use the workouts. Parents can delete this information by deleting the account."}},
-			{"Contact", []string{"For privacy questions or requests, email s.f.zorin@gmail.com."}},
+			{"Contact", []string{"For privacy questions or requests, contact us using the email below."}},
 		},
 	},
 	"ru": {
 		Title:   "Политика конфиденциальности",
-		Updated: "Обновлено 7 декабря 2026 г.",
+		Updated: "Обновлено 12 декабря 2026 г.",
 		Sections: []privacySection{
-			{"Кто мы", []string{"morning30.com — бесплатное приложение с открытым кодом для домашних тренировок: сайт и приложения для iPhone и Android. Код открыт на github.com/sfzorin/morning30."}},
+			{"Кто мы", []string{"morning30.com — бесплатное приложение с открытым кодом для домашних тренировок: сайт и приложения для iPhone и Android. Код открыт на github.com/sfzorin/morning30.", "Приложением и сайтом управляет литовская компания " + brand.LegalName + ". Регистрационный код компании " + brand.CompanyCode + ". Юридический адрес: " + brand.RegisteredAddress + ", Литва."}},
 			{"Что мы храним", []string{
 				"При регистрации с паролем мы сохраняем вашу электронную почту, необратимый хеш пароля, указанное имя и выбранный язык.",
 				"При входе через Google мы получаем от Google идентификатор аккаунта, подтверждённую почту и имя профиля. Эти сведения позволяют открыть ваш аккаунт morning30 и историю тренировок на другом устройстве. При входе тренировки и сведения о здоровье остаются в morning30.",
@@ -73,7 +74,7 @@ var privacyTexts = map[string]privacyText{
 			{"Сколько мы храним данные", []string{"Пока вы не удалите аккаунт. Это можно сделать в любой момент: Настройки → Удалить аккаунт, на сайте и в приложениях. Аккаунт, профиль и история тренировок сразу удаляются из нашей базы. Если вы входили через Apple, до отзыва доступа мы сохраняем зашифрованный токен и хеш идентификатора. Если сервер Apple недоступен, мы повторяем запрос."}},
 			{"Данные о здоровье", []string{"Тренировки, отметки о самочувствии и ответы о себе используются только для работы приложения. Это приложение для общей физической подготовки. Оно не является медицинским изделием и не предназначено для диагностики или лечения. Если вас беспокоит здоровье или вы выбираете упражнения при заболевании, проконсультируйтесь с врачом."}},
 			{"Дети", []string{"Детские программы рассчитаны на занятия вместе с родителями. Если вы указываете данные ребёнка или результаты его теста, они сохраняются в аккаунте, с которого вы занимаетесь, в том числе в гостевом. Персональный чат доступен с согласия пользователя в общей программе, если в его собственном профиле указан возраст от 18 лет. В детской программе родитель может запросить замену упражнения. ИИ-сервис получает выбранную задачу и варианты упражнений из общего каталога. Профиль ребёнка, его программа, история и сведения о здоровье остаются в morning30. Уменьшение числа повторений или времени выполняется без обращения к ИИ-сервису. Возраст можно пропустить и продолжить заниматься. Родитель может удалить эти сведения вместе с аккаунтом."}},
-			{"Связь", []string{"По вопросам конфиденциальности пишите на s.f.zorin@gmail.com."}},
+			{"Связь", []string{"По вопросам конфиденциальности напишите нам по адресу ниже."}},
 		},
 	},
 }
@@ -135,6 +136,7 @@ h2{font-size:18px;margin-top:28px}a{color:#fb923c}.muted{color:#94a3b8}</style>
 {{if .Text.Updated}}<p class="muted">{{.Text.Updated}}</p>{{end}}
 {{if eq .Path "/delete-account"}}<p><a href="/settings">{{.Settings}}</a></p>{{end}}
 {{range .Text.Sections}}<h2>{{.Heading}}</h2>{{range .Body}}<p>{{.}}</p>{{end}}{{end}}
+<p>` + brand.Publisher + ` · <a href="mailto:` + brand.Contact + `">` + brand.Contact + `</a></p>
 <nav>{{range .Links}}<p><a href="{{.URL}}">{{.Label}}</a></p>{{end}}</nav>
 </main><script>
 const backLink = document.querySelector('.info-head a');
@@ -165,7 +167,6 @@ func serveAppInfo(w http.ResponseWriter, r *http.Request) {
 	case "/support":
 		text = supportTexts[language]
 	}
-	links = append(links, infoLink{"s.f.zorin@gmail.com", "mailto:s.f.zorin@gmail.com"})
 	for _, link := range []infoLink{
 		{deletionTexts[language].Title, "/delete-account"},
 		{supportTexts[language].Title, "/support"},

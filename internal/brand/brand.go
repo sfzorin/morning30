@@ -9,6 +9,15 @@ import (
 	"strings"
 )
 
+// Public identity displayed by the app and its website.
+const (
+	Publisher         = "Dannie LT UAB"
+	LegalName         = "UAB DANNIE LT"
+	Contact           = "info@dnn.cc"
+	CompanyCode       = "305698163"
+	RegisteredAddress = "Kalvarijų g. 125, LT-08221 Vilnius"
+)
+
 // Geometry on a 100×100 canvas.
 const (
 	Background = "#0f172a" // app icon tile

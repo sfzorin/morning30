@@ -25,7 +25,8 @@ Android App Bundle собирается для пакета `com.morning30.app`.
 | --- | --- |
 | Тип и категория | App · Health & Fitness |
 | Цена и реклама | Бесплатно, рекламы в приложении нет |
-| Контакт для пользователей | s.f.zorin@gmail.com |
+| Компания, выпускающая Morning30 | Dannie LT UAB |
+| Контакт для пользователей | info@dnn.cc |
 | Сайт поддержки | https://morning30.com/support |
 | Политика конфиденциальности | https://morning30.com/privacy |
 | Запрос на удаление аккаунта | https://morning30.com/delete-account |

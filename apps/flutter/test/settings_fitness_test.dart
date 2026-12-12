@@ -38,6 +38,8 @@ void main() {
       'Русский',
       'Политика конфиденциальности',
       'Поддержка',
+      'Dannie LT UAB',
+      'info@dnn.cc',
       'Сбросить прогресс',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);

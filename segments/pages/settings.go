@@ -11,6 +11,7 @@ import (
 	"morning30/assets"
 	"morning30/internal/app"
 	"morning30/internal/auth"
+	"morning30/internal/brand"
 	"morning30/internal/catalog"
 	"morning30/internal/content"
 	"morning30/internal/db"
@@ -287,6 +288,7 @@ func (s *server) renderSettingsScreen(w http.ResponseWriter, r *http.Request, se
 				h.Class("settings-card"),
 				h.Div(h.Class("srow"), h.A(h.Class("row-link"), h.Href("/privacy?lang="+string(l)), h.Text(i18n.T(l, "app.privacy")))),
 				h.Div(h.Class("srow"), h.A(h.Class("row-link"), h.Href("/support?lang="+string(l)), h.Text(i18n.T(l, "app.support")))),
+				h.Div(h.Class("srow"), h.Span(h.Text(brand.Publisher)), h.A(h.Class("row-link"), h.Href("mailto:"+brand.Contact), h.Text(brand.Contact))),
 			),
 			h.Div(
 				h.ID("reset-card"),

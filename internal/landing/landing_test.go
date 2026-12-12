@@ -207,15 +207,21 @@ func TestPrivacyAndAssetLinks(t *testing.T) {
 func TestStoreHelpPages(t *testing.T) {
 	mux := newMux(t)
 	for _, path := range []string{"/support", "/delete-account", "/privacy"} {
-		rec := get(mux, "GET", path+"?lang=ru", "Accept-Language", "en")
-		body := rec.Body.String()
-		for _, want := range []string{`<html lang="ru"`, `rel="canonical" href="` + Origin + path + `"`, `href="mailto:s.f.zorin@gmail.com"`} {
-			if rec.Code != http.StatusOK || !strings.Contains(body, want) {
-				t.Errorf("%s: %d, missing %q", path, rec.Code, want)
+		for _, lang := range []string{"en", "ru"} {
+			rec := get(mux, "GET", path+"?lang="+lang, "Accept-Language", "en")
+			body := rec.Body.String()
+			want := []string{`<html lang="` + lang + `"`, `rel="canonical" href="` + Origin + path + `"`, `href="mailto:info@dnn.cc"`, "Dannie LT UAB"}
+			if path == "/privacy" {
+				want = append(want, "UAB DANNIE LT", "305698163", "Kalvarijų g. 125, LT-08221 Vilnius")
 			}
-		}
-		if path == "/delete-account" && !strings.Contains(body, `href="/settings"`) {
-			t.Error("missing link to account settings")
+			if path == "/delete-account" {
+				want = append(want, `href="/settings"`)
+			}
+			for _, text := range want {
+				if rec.Code != http.StatusOK || !strings.Contains(body, text) {
+					t.Errorf("%s (%s): %d, missing %q", path, lang, rec.Code, text)
+				}
+			}
 		}
 	}
 }

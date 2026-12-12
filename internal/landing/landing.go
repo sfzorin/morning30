@@ -211,7 +211,7 @@ func coursePage(l i18n.Lang, c content.Course) page {
 			p.Cards = append(p.Cards, card{Title: o.TitleIn(string(l)), URL: CoursePath(string(l), o), Minutes: span(l, o.Resolve())})
 		}
 	}
-	org := map[string]any{"@type": "Organization", "name": "morning30.com", "url": Origin + "/"}
+	org := map[string]any{"@type": "Organization", "name": brand.Publisher, "legalName": brand.LegalName, "email": brand.Contact, "url": Origin + "/"}
 	p.JSONLD = jsonLD([]any{
 		map[string]any{
 			"@context": "https://schema.org", "@type": "Course", "name": p.Heading, "description": p.Desc,

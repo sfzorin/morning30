@@ -26,7 +26,7 @@ typedef OpenLink = Future<void> Function(Uri url);
 
 /// Opens a page in the browser over the app.
 Future<void> openInBrowser(Uri url) async {
-  await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+  await launchUrl(url, mode: url.scheme == 'mailto' ? LaunchMode.externalApplication : LaunchMode.inAppBrowserView);
 }
 
 class SettingsScreen extends StatefulWidget {
@@ -216,6 +216,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: [
                             _LinkRow(label: s.t('app.privacy'), onTap: () => widget.openLink(site('privacy'))),
                             _LinkRow(label: s.t('app.support'), onTap: () => widget.openLink(site('support'))),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Dannie LT UAB', style: ts(15)),
+                                  _LinkRow(label: 'info@dnn.cc', onTap: () => widget.openLink(Uri.parse('mailto:info@dnn.cc'))),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 22),

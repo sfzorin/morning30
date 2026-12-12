@@ -127,7 +127,8 @@ The [Mac distribution guide](macos/README.md) covers the direct download for App
 
 - [Google Play release checklist, copy and screenshots](android/play/README.md)
 - [App Store Connect release checklist, copy and screenshots](ios/app-store/README.md)
-- Contact for user support and privacy requests: s.f.zorin@gmail.com.
+- The app and website are operated by Dannie LT UAB (UAB DANNIE LT, company code 305698163). The registered address is Kalvarijų g. 125, LT-08221 Vilnius, Lithuania.
+- User support, privacy and account deletion requests go to [info@dnn.cc](mailto:info@dnn.cc).
 - [Privacy policy](https://morning30.com/privacy) · [Support](https://morning30.com/support) · [Account deletion](https://morning30.com/delete-account).
 - Account details, guest or account identifiers, optional fitness profiles, workouts, preferences, custom programs and coach conversations are stored on the server to provide the user's program. Check the current policy when completing both stores' privacy forms.
 - The optional AI coach sends conversation and program context to OpenRouter and its configured model provider after consent. Check the live providers and their data practices before submitting privacy declarations.
